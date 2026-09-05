@@ -12,7 +12,6 @@ Open `src/first-song.strudel`, then:
 needed. The first playback may ask for audio permission and download the
 extension's sounds.
 
-
 # Strudel Composition Library
 
 ## Goal
@@ -106,3 +105,15 @@ expect(chord.notes).toEqual(["G", "B", "D"])
 ```
 
 Do not add Song, Track, Scene, Mixer, Arrangement, or instrument abstractions until the first bricks are working and tested.
+
+## Development
+
+The TypeScript composition library uses Node.js and its development
+dependencies:
+
+```sh
+npm install
+npm test
+npm run check
+npm run lint
+```
