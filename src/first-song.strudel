@@ -1,0 +1,15 @@
+// Sélectionne tout ou place le curseur ici, puis Ctrl+Entrée pour jouer.
+// Ctrl+. arrête le son.
+
+setcpm(112)
+
+stack(
+  s("bd ~ bd ~, ~ sd ~ sd").gain(0.9),
+  s("hh*8").gain(0.35),
+  note("<c4 e4 f4 g4>")
+    .sound("sawtooth")
+    .attack(0.02)
+    .release(0.18)
+    .lpf(1200)
+    .gain(0.45)
+).room(0.15)
