@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Strudel Composition Library</title>
+  </head>
+  <body>
+    <h1>Strudel Composition Library</h1>
+    <p>Chord demo: C major, G minor, G minor, A major seventh.</p>
+    <button id="play">Play chords</button>
+    <p><a href="/first-song.html">Open the first song</a></p>
+    <script type="module">
+      import { playChordDemo } from '/src/chords/demo.ts';
+
+      document.querySelector('#play').addEventListener('click', () => {
+        void playChordDemo();
+      });
+    </script>
+  </body>
+</html>

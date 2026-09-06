@@ -7,6 +7,6 @@ export default tseslint.config(
   tseslint.configs.recommended,
   prettier,
   {
-    ignores: ["node_modules", "coverage"],
+    ignores: ["node_modules", "coverage", "dist"],
   },
 );

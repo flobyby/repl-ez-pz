@@ -1,16 +1,5 @@
 export type Note =
-  | 'A'
-  | 'A#'
-  | 'B'
-  | 'C'
-  | 'C#'
-  | 'D'
-  | 'D#'
-  | 'E'
-  | 'F'
-  | 'F#'
-  | 'G'
-  | 'G#';
+  'A' | 'A#' | 'B' | 'C' | 'C#' | 'D' | 'D#' | 'E' | 'F' | 'F#' | 'G' | 'G#';
 
 const chromaticNotes: readonly Note[] = [
   'C',
@@ -36,12 +25,31 @@ export class Chord {
 
   /** Builds a major triad: root, major third, perfect fifth. */
   static major(root: Note): Chord {
+    return Chord.fromIntervals(root, [0, 4, 7]);
+  }
+
+  /** Builds a minor triad: root, minor third, perfect fifth. */
+  static minor(root: Note): Chord {
+    return Chord.fromIntervals(root, [0, 3, 7]);
+  }
+
+  /** Builds a major seventh chord: root, major third, perfect fifth, major seventh. */
+  static major7(root: Note): Chord {
+    return Chord.fromIntervals(root, [0, 4, 7, 11]);
+  }
+
+  private static fromIntervals(
+    root: Note,
+    intervals: readonly number[],
+  ): Chord {
     const rootIndex = chromaticNotes.indexOf(root);
 
-    return new Chord(root, [
+    return new Chord(
       root,
-      chromaticNotes[(rootIndex + 4) % chromaticNotes.length],
-      chromaticNotes[(rootIndex + 7) % chromaticNotes.length],
-    ]);
+      intervals.map(
+        (interval) =>
+          chromaticNotes[(rootIndex + interval) % chromaticNotes.length],
+      ),
+    );
   }
 }
