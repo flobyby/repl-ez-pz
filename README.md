@@ -17,7 +17,7 @@ Strudel remains responsible for sound generation and playback. The library shoul
 - [ ] Song arrangement defined in advance
 - [ ] Tempo / musical timing
 - [ ] Reusable sections and patterns
-- [ ] Sound library page to browse and play synths and samples
+- [x] Sound library page to browse and play synths and samples
 
 ### Musical helpers
 
@@ -124,3 +124,9 @@ grant the browser audio permission. The chord progression is built with
 Create a TypeScript file in `src/songs/` that default-exports a `Song`. Vite
 automatically discovers these files and lists them on the home page. Keep the
 song description in this module and lazy-load Strudel in `play()`.
+
+## Sound library
+
+Open `/sound-library.html` from the Vite server to preview the configured
+synthesizers and Dirt drum samples. The page also lists known packs that are
+not installed, so no extra assets or dependencies are added until requested.
