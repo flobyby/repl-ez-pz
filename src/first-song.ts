@@ -1,8 +1,10 @@
-import { initStrudel, note, s, stack } from '@strudel/web';
+import { initStrudel, note, s, samples, stack } from '@strudel/web';
 
 /** Initializes Strudel and plays the first Vite-backed song. */
 export async function playFirstSong(): Promise<void> {
-  await initStrudel();
+  await initStrudel({
+    prebake: () => samples('github:tidalcycles/dirt-samples'),
+  });
 
   stack(
     s('bd ~ bd ~, ~ sd ~ sd').gain(0.9),

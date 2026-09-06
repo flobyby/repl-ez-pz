@@ -11,12 +11,13 @@ Strudel remains responsible for sound generation and playback. The library shoul
 ### Composition
 
 - [ ] Songs
-- [ ] Song selection page with a list of songs and a play control for each song
+- [x] Song selection page with a list of songs and a play control for each song
 - [ ] Tracks
 - [ ] Scenes / sections
 - [ ] Song arrangement defined in advance
 - [ ] Tempo / musical timing
 - [ ] Reusable sections and patterns
+- [ ] Sound library page to browse and play synths and samples
 
 ### Musical helpers
 
@@ -114,9 +115,12 @@ npm install
 npm run dev
 ```
 
-Open the local URL displayed by Vite. The main page plays the library-backed
-chord demo: C major, G minor, G minor, A major seventh. It is built with
+Open the local URL displayed by Vite, select a song, then click **Play** to
+grant the browser audio permission. The chord progression is built with
 `Chord.major`, `Chord.minor`, and `Chord.major7` from `src/chords/chord.ts`.
 
-`/first-song.html` opens the first song. Both demos run through Vite and
-`@strudel/web`; click their play button to grant the browser audio permission.
+## Adding a song
+
+Create a TypeScript file in `src/songs/` that default-exports a `Song`. Vite
+automatically discovers these files and lists them on the home page. Keep the
+song description in this module and lazy-load Strudel in `play()`.

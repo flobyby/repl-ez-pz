@@ -9,8 +9,14 @@ declare module '@strudel/web' {
     play(): Pattern;
   }
 
-  export function initStrudel(): Promise<unknown>;
+  export interface InitStrudelOptions {
+    prebake?(): unknown;
+  }
+
+  export function initStrudel(options?: InitStrudelOptions): Promise<unknown>;
+  export function hush(): void;
   export function note(pattern: string): Pattern;
+  export function samples(source: string): unknown;
   export function s(pattern: string): Pattern;
   export function stack(...patterns: Pattern[]): Pattern;
 }
