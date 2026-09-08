@@ -6,3 +6,5 @@ export { voiceChord } from './voicings/lib/voicing.js';
 export type { Pitch, VoicingOptions } from './voicings/lib/voicing.js';
 export { polyphony } from './polyphony/lib/polyphony.js';
 export type { Polyphony } from './polyphony/lib/polyphony.js';
+export { createTrack } from './tracks/lib/track.js';
+export type { Track, TrackOptions } from './tracks/lib/track.js';

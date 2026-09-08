@@ -12,7 +12,7 @@ Strudel remains responsible for sound generation and playback. The library shoul
 
 - [ ] Songs
 - [x] Song selection page with a list of songs and a play control for each song
-- [ ] Tracks
+- [x] Tracks (named pitched parts with gain, mute, and simultaneous playback)
 - [ ] Scenes / sections
 - [ ] Song arrangement defined in advance
 - [ ] Tempo / musical timing
@@ -160,6 +160,30 @@ range from zero to the chord's note count minus one. Polyphony can also accept
 custom pitches, including doubled notes; an empty group is a rest. Strudel
 serialization is separate in `src/polyphony/strudel.ts`. Each example group lasts
 one cycle. Automatic voice leading and strumming are not included.
+
+## Tracks
+
+Track functions live in `src/tracks/lib/`, with tests in `tests/tracks/` and
+an example in `src/tracks/example.ts`. Select **Tracks** on the home page to
+hear a chord part and bass part together.
+
+```ts
+const chords = createTrack({
+  name: 'Chords',
+  steps: createProgression('C', ['I', 'V', 'IV', 'vi']).map((chord) =>
+    polyphony(voiceChord(chord)),
+  ),
+  gain: 0.25,
+});
+```
+
+Each step contains simultaneous pitches or a rest (`polyphony([])`). Tracks
+copy their input steps and default to gain 1 and `muted: false`; gain ranges
+from 0 to 1. The Strudel adapter in `src/tracks/strudel.ts` assigns a sound to
+each track, and the example song stacks the resulting patterns for playback.
+Each step lasts one cycle; tracks loop independently at their own lengths.
+This initial version supports pitched parts. Drum/sample tracks, variable
+durations, and section arrangements remain future work.
 
 ## Sound library
 
