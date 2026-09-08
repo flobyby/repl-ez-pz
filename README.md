@@ -21,10 +21,10 @@ Strudel remains responsible for sound generation and playback. The library shoul
 
 ### Musical helpers
 
-- [ ] Chord library
+- [x] Chord library (major, minor, and major seventh chords)
 - [x] Chord progressions (major-key degrees, explicit major/minor quality)
-- [ ] Voicings / inversions
-- [ ] Polyphony
+- [x] Voicings / inversions (explicit octaves, inversions, and open spacing)
+- [x] Polyphony (simultaneous pitches and rests)
 - [ ] Optional short strum/delay between notes
 - [ ] Drum loop library
 - [ ] Instrument helpers such as `bass()`, `guitar()`, `piano()`, etc.
@@ -138,6 +138,28 @@ Notes use sharp-only enharmonic spelling. The example plays one chord per cycle.
 Create a TypeScript file in `src/songs/` that default-exports a `Song`. Vite
 automatically discovers these files and lists them on the home page. Keep the
 song description in this module and lazy-load Strudel in `play()`.
+
+## Voicings and polyphony
+
+Pure functions live in `src/voicings/lib/` and `src/polyphony/lib/`, with
+`example.ts` in each feature folder and unit tests in the matching `tests/` folders.
+The home page includes **Voicings and inversions** and **Polyphony** example songs.
+
+```ts
+const chord = Chord.major('C');
+voiceChord(chord); // C4, E4, G4
+voiceChord(chord, { inversion: 1 }); // E4, G4, C5
+voiceChord(chord, { octave: 3, octaveOffsets: [0, 1, 0] }); // C3, G3, E4
+const together = polyphony(voiceChord(chord));
+```
+
+`octave` sets the root octave before inversion. Inversion moves bottom notes up
+an octave; `octaveOffsets` then shifts individual voices, and results are sorted
+from low to high. An offset is required for every voice when provided. Inversions
+range from zero to the chord's note count minus one. Polyphony can also accept
+custom pitches, including doubled notes; an empty group is a rest. Strudel
+serialization is separate in `src/polyphony/strudel.ts`. Each example group lasts
+one cycle. Automatic voice leading and strumming are not included.
 
 ## Sound library
 
