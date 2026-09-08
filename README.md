@@ -22,7 +22,7 @@ Strudel remains responsible for sound generation and playback. The library shoul
 ### Musical helpers
 
 - [ ] Chord library
-- [ ] Chord progressions
+- [x] Chord progressions (major-key degrees, explicit major/minor quality)
 - [ ] Voicings / inversions
 - [ ] Polyphony
 - [ ] Optional short strum/delay between notes
@@ -120,6 +120,20 @@ grant the browser audio permission. The chord progression is built with
 `Chord.major`, `Chord.minor`, and `Chord.major7` from `src/chords/chord.ts`.
 
 ## Adding a song
+
+The degree progression example lives in `src/progressions/example.ts`, with
+pure functions in `src/progressions/lib/` and a playable song in
+`src/songs/degree-progression.ts`:
+
+```ts
+createProgression('C', ['I', 'V', 'IV', 'vi']); // C, G, F, Am
+createProgression('G', ['I', 'V', 'IV', 'vi']); // G, D, C, Em
+```
+
+Roots follow the major scale. Uppercase degrees select major chords and
+lowercase degrees select minor chords; `VI` and `vi` have different qualities.
+Minor keys, diminished chords, and altered degrees are not yet supported.
+Notes use sharp-only enharmonic spelling. The example plays one chord per cycle.
 
 Create a TypeScript file in `src/songs/` that default-exports a `Song`. Vite
 automatically discovers these files and lists them on the home page. Keep the
