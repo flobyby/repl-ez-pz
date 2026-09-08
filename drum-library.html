@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Drum Loop Library</title>
+  </head>
+  <body>
+    <h1>Drum loop library</h1>
+    <p>
+      Choose a groove to preview. Each loop repeats one bar. Samples download
+      when first played.
+    </p>
+    <p id="status" aria-live="polite"></p>
+    <button id="stop">Stop</button>
+    <div id="loops"></div>
+    <p>
+      <a href="/">Back to songs</a> ·
+      <a href="/sound-library.html">Sound library</a>
+    </p>
+    <script type="module" src="/src/drum-library-page.ts"></script>
+  </body>
+</html>

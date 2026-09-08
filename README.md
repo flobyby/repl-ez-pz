@@ -26,7 +26,7 @@ Strudel remains responsible for sound generation and playback. The library shoul
 - [x] Voicings / inversions (explicit octaves, inversions, and open spacing)
 - [x] Polyphony (simultaneous pitches and rests)
 - [ ] Optional short strum/delay between notes
-- [ ] Drum loop library
+- [x] Drum loop library and preview page (six 4/4 grooves and a 3/4 waltz)
 - [ ] Instrument helpers such as `bass()`, `guitar()`, `piano()`, etc.
 
 Instrument helpers should hide Strudel synth/effect details whenever possible.
@@ -186,6 +186,20 @@ This initial version supports pitched parts. Drum/sample tracks, variable
 durations, and section arrangements remain future work.
 
 ## Sound library
+
+Open `/drum-library.html` to preview Rock Simple, Rock Syncop, Rock Four on the
+floor, Reggae, Reggae One Drop, Trap drums, and Waltz, grouped by meter. Each
+loop repeats one bar at its displayed quarter-note BPM. Stop cancels playback
+and pending previews. Samples download on first playback.
+
+Pure drum data and lookup functions live in `src/drums/lib/`, with tests in
+`tests/drums/`, an `src/drums/example.ts` example, and a **Drum loop example**
+song on the home page. Use `getDrumLoop('rock.simple')` to select a typed preset.
+Hits use zero-based 32nd-note positions: eight steps per beat, 32 per 4/4 bar,
+24 per 3/4 bar. These are starting grooves; the trap preset includes straight
+32nd-note rolls, and the reggae presets use straight offbeat hats.
+
+## Sound previews
 
 Open `/sound-library.html` from the Vite server to preview the configured
 synthesizers and Dirt drum samples. The page also lists known packs that are

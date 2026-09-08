@@ -1,5 +1,6 @@
 declare module '@strudel/web' {
   interface Pattern {
+    cps(cyclesPerSecond: number): Pattern;
     sound(name: string): Pattern;
     release(seconds: number): Pattern;
     gain(amount: number): Pattern;

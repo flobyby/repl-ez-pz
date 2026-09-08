@@ -8,3 +8,9 @@ export { polyphony } from './polyphony/lib/polyphony.js';
 export type { Polyphony } from './polyphony/lib/polyphony.js';
 export { createTrack } from './tracks/lib/track.js';
 export type { Track, TrackOptions } from './tracks/lib/track.js';
+export {
+  drumLoops,
+  getDrumLoop,
+  drumLoopCyclesPerSecond,
+} from './drums/lib/loops.js';
+export type { DrumLoop, DrumLoopId, DrumVoice } from './drums/lib/loops.js';

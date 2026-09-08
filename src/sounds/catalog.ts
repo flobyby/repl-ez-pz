@@ -19,6 +19,15 @@ export interface AvailablePack {
 
 export const dirtSamplesSource = 'github:tidalcycles/dirt-samples';
 
+/** Bank names from the configured Dirt-Samples strudel.json manifest. */
+export const drumSampleIds = {
+  kick: 'bd',
+  snare: 'sd',
+  hiHat: 'hh',
+  rimshot: 'rm',
+  clap: 'realclaps',
+} as const;
+
 const synthesizerGroups: readonly SoundGroup[] = [
   {
     title: 'Oscillators',
@@ -44,19 +53,18 @@ const drumGroups: readonly SoundGroup[] = [
   {
     title: 'Drums',
     sounds: [
-      { id: 'bd', label: 'Kick drum', source: 'sample' },
-      { id: 'sd', label: 'Snare drum', source: 'sample' },
-      { id: 'rim', label: 'Rimshot', source: 'sample' },
-      { id: 'cp', label: 'Clap', source: 'sample' },
+      { id: drumSampleIds.kick, label: 'Kick drum', source: 'sample' },
+      { id: drumSampleIds.snare, label: 'Snare drum', source: 'sample' },
+      { id: drumSampleIds.rimshot, label: 'Rimshot', source: 'sample' },
+      { id: drumSampleIds.clap, label: 'Clap', source: 'sample' },
     ],
   },
   {
     title: 'Hi-hats and cymbals',
     sounds: [
-      { id: 'hh', label: 'Closed hi-hat', source: 'sample' },
-      { id: 'oh', label: 'Open hi-hat', source: 'sample' },
-      { id: 'cr', label: 'Crash cymbal', source: 'sample' },
-      { id: 'rd', label: 'Ride cymbal', source: 'sample' },
+      { id: drumSampleIds.hiHat, label: 'Closed hi-hat', source: 'sample' },
+      { id: 'ho', label: 'Open hi-hat', source: 'sample' },
+      { id: 'cr', label: 'Ride cymbal', source: 'sample' },
     ],
   },
   {
@@ -65,12 +73,8 @@ const drumGroups: readonly SoundGroup[] = [
       { id: 'ht', label: 'High tom', source: 'sample' },
       { id: 'mt', label: 'Medium tom', source: 'sample' },
       { id: 'lt', label: 'Low tom', source: 'sample' },
-      { id: 'sh', label: 'Shaker', source: 'sample' },
       { id: 'cb', label: 'Cowbell', source: 'sample' },
-      { id: 'tb', label: 'Tambourine', source: 'sample' },
       { id: 'perc', label: 'Percussion', source: 'sample' },
-      { id: 'misc', label: 'Miscellaneous', source: 'sample' },
-      { id: 'fx', label: 'Effects', source: 'sample' },
     ],
   },
 ];
