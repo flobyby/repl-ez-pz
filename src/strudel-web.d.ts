@@ -1,6 +1,7 @@
 declare module '@strudel/web' {
   interface Pattern {
     slow(factor: number): Pattern;
+    restartJoin(): Pattern;
     cps(cyclesPerSecond: number): Pattern;
     sound(name: string): Pattern;
     release(seconds: number): Pattern;
@@ -21,4 +22,5 @@ declare module '@strudel/web' {
   export function samples(source: string): unknown;
   export function s(pattern: string): Pattern;
   export function stack(...patterns: Pattern[]): Pattern;
+  export function pure(value: Pattern): Pattern;
 }

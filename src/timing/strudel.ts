@@ -41,6 +41,12 @@ export async function playTimedEnsemble(
   // Validate before loading audio or samples.
   createTiming(timing.bpm, timing.timeSignature);
   for (const track of parts.drums) drumTrackGridSize(track, timing);
+  await initializeTimedAudio(parts);
+  toStrudelEnsemble(parts, timing).play();
+}
+
+/** Shared sample initialization for ensemble and section playback. */
+export async function initializeTimedAudio(parts: TimedParts): Promise<void> {
   await initStrudel({
     prebake: () =>
       Promise.all([
@@ -50,5 +56,4 @@ export async function playTimedEnsemble(
           : []),
       ]),
   });
-  toStrudelEnsemble(parts, timing).play();
 }

@@ -27,3 +27,8 @@ export {
 export type { Timing, TimeSignature, Duration } from './timing/lib/timing.js';
 export { createDrumTrack, drumTrackGridSize } from './tracks/lib/drum-track.js';
 export type { DrumTrack, DrumTrackOptions } from './tracks/lib/drum-track.js';
+export {
+  createSection,
+  sectionDurationInBeats,
+} from './sections/lib/section.js';
+export type { Section, SectionOptions } from './sections/lib/section.js';

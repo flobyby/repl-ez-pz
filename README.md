@@ -13,7 +13,7 @@ Strudel remains responsible for sound generation and playback. The library shoul
 - [ ] Songs
 - [x] Song selection page with a list of songs and a play control for each song
 - [x] Tracks (named pitched parts with gain, mute, and simultaneous playback)
-- [ ] Scenes / sections
+- [x] Scenes / sections (reusable track groups with song-bar lengths)
 - [ ] Song arrangement defined in advance
 - [x] Tempo / musical timing (shared BPM, beats/bars, per-track meter overrides)
 - [ ] Reusable sections and patterns
@@ -184,6 +184,33 @@ each track, and the example song stacks the resulting patterns for playback.
 Each step lasts one cycle; tracks loop independently at their own lengths.
 Timed ensembles also support drum tracks through `createDrumTrack`. Variable
 durations within a single track and section arrangements remain future work.
+
+## Sections
+
+`createSection()` groups pitched and drum tracks into a reusable section.
+Its positive whole-number `bars` length uses the parent song's time signature,
+even when individual tracks have meter overrides. Empty sections represent silence.
+
+```ts
+const verse = createSection({
+  name: 'Verse',
+  bars: 8,
+  tracks: [chordTrack, bassTrack],
+  drums: [drumTrack],
+});
+sectionDurationInBeats(verse, createTiming(100, timeSignature(4))); // 32
+```
+
+The pure model lives in `src/sections/lib/`, with tests in `tests/sections/`
+and `src/sections/example.ts` examples. `playSection()` in `src/sections/strudel.ts`
+previews a repeating section. Track patterns repeat within its length and restart
+from their beginning at each section boundary. Events beyond the boundary are
+discarded; existing sound release tails may remain audible. Sound selection is an
+optional `(track) => TrackSound` callback, defaulting to triangle.
+
+The home page includes **Sections: verse** and **Sections: polymeter boundary**.
+The latter resets a 7/4 drum part every two 4/4 bars (eight beats). Sequencing
+multiple sections into a song remains the next feature.
 
 ## Shared timing and polymeter
 
