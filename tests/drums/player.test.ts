@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDrumLoop } from '../../src/drums/lib/loops.js';
+import { DrumKit } from '../../src/drums/lib/kits.js';
+import { drumMachineSamplesSource } from '../../src/drums/kit-samples.js';
 
 const audio = vi.hoisted(() => ({
   hush: vi.fn(),
@@ -22,6 +24,47 @@ beforeEach(() => {
 });
 
 describe('drum preview player', () => {
+  it('loads the 909 pack only when selected and reuses it', async () => {
+    const { playDrumLoop } = await import('../../src/drums/player.js');
+    const loop = getDrumLoop('rock.simple');
+    await playDrumLoop(loop, DrumKit.TR808);
+    expect(audio.samples).not.toHaveBeenCalled();
+    expect(audio.s).toHaveBeenLastCalledWith(expect.stringContaining('808bd'));
+    await playDrumLoop(loop, DrumKit.TR909);
+    await playDrumLoop(loop, DrumKit.TR909);
+    expect(audio.samples).toHaveBeenCalledExactlyOnceWith(
+      drumMachineSamplesSource,
+    );
+    expect(audio.s).toHaveBeenLastCalledWith(
+      expect.stringContaining('RolandTR909_bd'),
+    );
+  });
+  it('cancels a 909 preview stopped while its kit loads', async () => {
+    let finish!: () => void;
+    audio.samples.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { playDrumLoop, stopDrumLoop } =
+      await import('../../src/drums/player.js');
+    const pending = playDrumLoop(getDrumLoop('waltz'), DrumKit.TR909);
+    await vi.waitFor(() => expect(audio.samples).toHaveBeenCalled());
+    stopDrumLoop();
+    finish();
+    expect(await pending).toBe(false);
+    expect(audio.play).not.toHaveBeenCalled();
+  });
+  it('can retry a failed kit download', async () => {
+    audio.samples.mockRejectedValueOnce(new Error('kit unavailable'));
+    const { playDrumLoop } = await import('../../src/drums/player.js');
+    await expect(
+      playDrumLoop(getDrumLoop('waltz'), DrumKit.TR909),
+    ).rejects.toThrow('kit unavailable');
+    await expect(
+      playDrumLoop(getDrumLoop('waltz'), DrumKit.TR909),
+    ).resolves.toBe(true);
+  });
   it('never stops the audio engine before initialization finishes', async () => {
     let ready = false;
     let finish!: () => void;

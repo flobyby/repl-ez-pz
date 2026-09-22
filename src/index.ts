@@ -14,3 +14,16 @@ export {
   drumLoopCyclesPerSecond,
 } from './drums/lib/loops.js';
 export type { DrumLoop, DrumLoopId, DrumVoice } from './drums/lib/loops.js';
+export { DrumKit, drumKits } from './drums/lib/kits.js';
+export {
+  createTiming,
+  timeSignature,
+  beats,
+  bars,
+  beatsPerBar,
+  durationInBeats,
+  durationInSeconds,
+} from './timing/lib/timing.js';
+export type { Timing, TimeSignature, Duration } from './timing/lib/timing.js';
+export { createDrumTrack, drumTrackGridSize } from './tracks/lib/drum-track.js';
+export type { DrumTrack, DrumTrackOptions } from './tracks/lib/drum-track.js';

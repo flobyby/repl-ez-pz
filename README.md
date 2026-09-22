@@ -15,7 +15,7 @@ Strudel remains responsible for sound generation and playback. The library shoul
 - [x] Tracks (named pitched parts with gain, mute, and simultaneous playback)
 - [ ] Scenes / sections
 - [ ] Song arrangement defined in advance
-- [ ] Tempo / musical timing
+- [x] Tempo / musical timing (shared BPM, beats/bars, per-track meter overrides)
 - [ ] Reusable sections and patterns
 - [x] Sound library page to browse and play synths and samples
 
@@ -182,8 +182,52 @@ copy their input steps and default to gain 1 and `muted: false`; gain ranges
 from 0 to 1. The Strudel adapter in `src/tracks/strudel.ts` assigns a sound to
 each track, and the example song stacks the resulting patterns for playback.
 Each step lasts one cycle; tracks loop independently at their own lengths.
-This initial version supports pitched parts. Drum/sample tracks, variable
-durations, and section arrangements remain future work.
+Timed ensembles also support drum tracks through `createDrumTrack`. Variable
+durations within a single track and section arrangements remain future work.
+
+## Shared timing and polymeter
+
+Pure timing helpers live in `src/timing/lib/`, with tests in `tests/timing/`
+and examples in `src/timing/example.ts`. The **Shared timing**, **Polymeter:
+4/4 against 7/4**, and **Polyrhythm: three against two** songs demonstrate playback.
+
+```ts
+const timing = createTiming(100, timeSignature(4));
+const chords = createTrack({
+  name: 'Chords',
+  steps: [polyphony(voiceChord(Chord.major('C')))],
+  stepDuration: bars(1), // Inherits 4/4: four quarter-note beats per step.
+});
+const drums = createDrumTrack({
+  name: 'Drums',
+  timeSignature: timeSignature(7),
+  subdivisions: 1,
+  hits: {
+    kick: [0, 4],
+    snare: [2, 6],
+    hiHat: [0, 1, 2, 3, 4, 5, 6],
+    rimshot: [],
+  },
+});
+// In the Strudel playback adapter:
+await playTimedEnsemble(
+  {
+    pitched: [{ track: chords, sound: 'triangle' }],
+    drums: [drums],
+  },
+  timing,
+);
+```
+
+`playTimedEnsemble` is exported from `src/timing/strudel.ts`. All tracks inherit
+the ensemble meter unless `timeSignature` is specified. BPM always counts quarter
+notes: 6/8 contains three quarter-note beats. `beats(2 / 3)` gives three notes over
+two beats; `bars(1)` follows the individual track's meter. Each track uses a uniform
+step duration, defaulting to one bar. A drum track contains one bar of grid hits;
+out-of-bar hits are rejected. Drum presets' preview BPM does not override ensemble
+tempo. The whole ensemble shares one playback clock, so 4/4 and 7/4 realign after
+28 beats. Legacy `toStrudelTrack(track, sound)` keeps its cycle-based behavior;
+pass timing or use the ensemble adapter for beat-based playback.
 
 ## Sound library
 
@@ -200,6 +244,26 @@ Hits use zero-based 32nd-note positions: eight steps per beat, 32 per 4/4 bar,
 32nd-note rolls, and the reggae presets use straight offbeat hats.
 
 ## Sound previews
+
+Each drum loop has its own kit selector: Original, 808, 909, or Acoustic.
+Changing the active loop's kit restarts that loop with the new sound. The
+selection is also a typed parameter, independent of rhythm data:
+
+```ts
+import { DrumKit, getDrumLoop } from './src/index.js';
+import { playDrumLoop } from './src/drums/player.js';
+
+await playDrumLoop(getDrumLoop('waltz'), DrumKit.Acoustic);
+await playDrumLoop(getDrumLoop('trap'), DrumKit.TR808);
+```
+
+Kit identities live in `src/drums/lib/kits.ts`; sample mappings stay in the
+Strudel adapter layer. The example song uses `DrumKit.TR808`. The 909 pack
+loads on demand from the [Strudel sample collection](https://github.com/felixroos/dough-samples).
+Acoustic uses Gretsch samples, with a soft snare in place of a dedicated rimshot.
+Selections last until the page is reloaded.
+
+## Individual sound previews
 
 Open `/sound-library.html` from the Vite server to preview the configured
 synthesizers and Dirt drum samples. The page also lists known packs that are

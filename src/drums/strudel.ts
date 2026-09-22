@@ -1,23 +1,33 @@
 import type { DrumLoop, DrumVoice } from './lib/loops.js';
-import { drumSampleIds } from '../sounds/catalog.js';
-
-const samples: Readonly<Record<DrumVoice, string>> = {
-  kick: drumSampleIds.kick,
-  snare: drumSampleIds.snare,
-  hiHat: drumSampleIds.hiHat,
-  rimshot: drumSampleIds.rimshot,
-};
+import { DrumKit } from './lib/kits.js';
+import { drumKitSamples } from './kit-samples.js';
 
 /** Each lane spans exactly one bar; commas combine simultaneous drum lanes. */
-export function toStrudelDrumLoop(loop: DrumLoop): string {
-  const voices = Object.keys(samples) as DrumVoice[];
+export function toStrudelDrumLoop(
+  loop: DrumLoop,
+  kit: DrumKit = DrumKit.Default,
+): string {
+  return toStrudelDrumGrid(
+    loop.hits,
+    loop.beatsPerBar * loop.subdivisions,
+    kit,
+  );
+}
+
+/** Serializes an already validated, one-bar grid without setting tempo. */
+export function toStrudelDrumGrid(
+  hitsByVoice: DrumLoop['hits'],
+  gridSize: number,
+  kit: DrumKit,
+): string {
+  const samples = drumKitSamples[kit];
+  const voices: readonly DrumVoice[] = ['kick', 'snare', 'hiHat', 'rimshot'];
   const lanes = voices
-    .filter((voice) => loop.hits[voice].length > 0)
+    .filter((voice) => hitsByVoice[voice].length > 0)
     .map((voice) => {
-      const hits = new Set(loop.hits[voice]);
-      const steps = Array.from(
-        { length: loop.beatsPerBar * loop.subdivisions },
-        (_, index) => (hits.has(index) ? samples[voice] : '~'),
+      const hits = new Set(hitsByVoice[voice]);
+      const steps = Array.from({ length: gridSize }, (_, index) =>
+        hits.has(index) ? samples[voice] : '~',
       );
       return `[${steps.join(' ')}]`;
     });

@@ -102,7 +102,8 @@ export const drumLoops: readonly DrumLoop[] = [
   {
     id: 'waltz',
     name: 'Waltz',
-    description: 'Kick on 1, snare on 2 and 3, hats on each beat with no offbeats.',
+    description:
+      'Kick on 1, snare on 2 and 3, hats on each beat with no offbeats.',
     beatsPerBar: 3,
     beatUnit: 4,
     bpm: 90,
