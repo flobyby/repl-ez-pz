@@ -14,7 +14,7 @@ import {
 /** Loops the complete arrangement; every section occurrence starts at phase zero. */
 export function toStrudelArrangement(
   arrangement: Arrangement,
-  sound: SectionSoundSelector = () => 'triangle',
+  sound: SectionSoundSelector = (track) => track.instrument ?? 'triangle',
 ) {
   const checked = createArrangement(arrangement.entries, arrangement.timing);
   const duration = arrangementDurationInBeats(checked);
@@ -39,7 +39,7 @@ export function toStrudelArrangement(
 
 export async function playArrangement(
   arrangement: Arrangement,
-  sound: SectionSoundSelector = () => 'triangle',
+  sound: SectionSoundSelector = (track) => track.instrument ?? 'triangle',
 ): Promise<void> {
   const checked = createArrangement(arrangement.entries, arrangement.timing);
   const pattern = toStrudelArrangement(checked, sound);

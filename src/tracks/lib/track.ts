@@ -1,4 +1,5 @@
 import { polyphony, type Polyphony } from '../../polyphony/lib/polyphony.js';
+import type { Instrument } from '../../instruments/lib/instrument.js';
 import {
   durationInBeats,
   timeSignature,
@@ -8,6 +9,7 @@ import {
 
 /** A repeating musical part, independent of its playback instrument. */
 export interface Track {
+  readonly instrument?: Instrument;
   readonly name: string;
   readonly steps: readonly Polyphony[];
   readonly gain: number;
@@ -17,6 +19,7 @@ export interface Track {
 }
 
 export interface TrackOptions {
+  readonly instrument?: Instrument;
   readonly name: string;
   /** One group per cycle. Empty groups and empty tracks are silent. */
   readonly steps: readonly Polyphony[];
@@ -41,6 +44,7 @@ export function createTrack(options: TrackOptions): Track {
   if (options.stepDuration)
     durationInBeats(options.stepDuration, meter ?? timeSignature(4));
   return {
+    ...(options.instrument ? { instrument: options.instrument } : {}),
     name,
     steps: steps.map((step) => polyphony(step.pitches)),
     gain,

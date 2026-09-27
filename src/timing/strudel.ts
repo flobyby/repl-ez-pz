@@ -11,7 +11,7 @@ import { beatsPerBar, createTiming, type Timing } from './lib/timing.js';
 export interface TimedParts {
   readonly pitched: readonly {
     readonly track: Track;
-    readonly sound: TrackSound;
+    readonly sound?: TrackSound;
   }[];
   readonly drums: readonly DrumTrack[];
 }

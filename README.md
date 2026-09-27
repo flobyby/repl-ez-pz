@@ -27,19 +27,27 @@ Strudel remains responsible for sound generation and playback. The library shoul
 - [x] Polyphony (simultaneous pitches and rests)
 - [ ] Optional short strum/delay between notes
 - [x] Drum loop library and preview page (six 4/4 grooves and a 3/4 waltz)
-- [ ] Instrument helpers such as `bass()`, `guitar()`, `piano()`, etc.
+- [x] Instrument helpers such as `bass()`, `guitar()`, `piano()`, etc.
 
-Instrument helpers should hide Strudel synth/effect details whenever possible.
+Instrument helpers hide Strudel synth/effect details behind musical roles.
 
 Example:
 
 ```ts
-bass('g2 ~ g2 d2');
-guitar(chordProgression);
-drums('dnb.basic');
+bass({ steps: bassNotes });
+guitar({ steps: chordGroups });
+piano({ steps: chordGroups });
 ```
 
 rather than requiring users to configure `sawtooth`, `triangle`, filters, envelopes, etc. manually.
+
+Helpers accept typed polyphony steps and the usual track options, with an optional
+name and default gain of 0.3. Their instrument identity survives sections and
+arrangements; timed ensembles can omit `sound` to use it. Explicit sound selectors
+still override the preset. The initial bass, guitar, and piano sounds are synthesized
+approximations using built-in oscillators, not acoustic samples; no optional packs
+are installed. Pitches and octaves remain under the composer's control.
+See `src/instruments/example.ts` and the **Instrument helpers** demo.
 
 ## Architecture principles
 

@@ -26,7 +26,7 @@ function sectionParts(
 export function toStrudelSection(
   section: Section,
   timing: Timing,
-  sound: SectionSoundSelector = () => 'triangle',
+  sound: SectionSoundSelector = (track) => track.instrument ?? 'triangle',
 ) {
   const length = sectionDurationInBeats(section, timing);
   return pure(toStrudelEnsemble(sectionParts(section, sound), timing))
@@ -37,7 +37,7 @@ export function toStrudelSection(
 export async function playSection(
   section: Section,
   timing: Timing,
-  sound: SectionSoundSelector = () => 'triangle',
+  sound: SectionSoundSelector = (track) => track.instrument ?? 'triangle',
 ): Promise<void> {
   sectionDurationInBeats(section, timing);
   const parts = sectionParts(section, sound);

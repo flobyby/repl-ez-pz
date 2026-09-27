@@ -1,4 +1,9 @@
 export { Chord } from './chords/chord.js';
+export { bass, guitar, piano } from './instruments/lib/instrument.js';
+export type {
+  Instrument,
+  InstrumentOptions,
+} from './instruments/lib/instrument.js';
 export type { Note } from './chords/chord.js';
 export { createProgression } from './progressions/lib/progression.js';
 export type { Degree } from './progressions/lib/progression.js';
