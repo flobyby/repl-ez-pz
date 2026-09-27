@@ -1,4 +1,8 @@
-import { createTrack, type Track } from '../../tracks/lib/track.js';
+import {
+  createTrack,
+  validateTrackTiming,
+  type Track,
+} from '../../tracks/lib/track.js';
 import {
   createDrumTrack,
   drumTrackGridSize,
@@ -50,6 +54,7 @@ export function sectionDurationInBeats(
 ): number {
   const checked = createSection(section);
   createTiming(timing.bpm, timing.timeSignature);
+  for (const track of checked.tracks) validateTrackTiming(track, timing);
   for (const track of checked.drums) drumTrackGridSize(track, timing);
   const duration = durationInBeats(bars(checked.bars), timing.timeSignature);
   if (!Number.isFinite(duration))

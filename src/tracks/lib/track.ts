@@ -1,7 +1,10 @@
 import { polyphony, type Polyphony } from '../../polyphony/lib/polyphony.js';
 import type { Instrument } from '../../instruments/lib/instrument.js';
+import { strum, strumPitches, type Strum } from '../../strumming/lib/strum.js';
 import {
   durationInBeats,
+  bars,
+  type Timing,
   timeSignature,
   type Duration,
   type TimeSignature,
@@ -9,6 +12,7 @@ import {
 
 /** A repeating musical part, independent of its playback instrument. */
 export interface Track {
+  readonly strum?: Strum;
   readonly instrument?: Instrument;
   readonly name: string;
   readonly steps: readonly Polyphony[];
@@ -18,7 +22,21 @@ export interface Track {
   readonly stepDuration?: Duration;
 }
 
+/** Validate inherited timing before any audio initialization. */
+export function validateTrackTiming(track: Track, timing: Timing): void {
+  const meter = track.timeSignature ?? timing.timeSignature;
+  const length = durationInBeats(track.stepDuration ?? bars(1), meter);
+  if (!Number.isFinite(length))
+    throw new RangeError('Track step duration is too large.');
+  if (track.strum) {
+    for (const step of track.steps)
+      strumPitches(step, track.strum, length, meter);
+  }
+}
+
 export interface TrackOptions {
+  /** Delays chord voices in timed playback; every strum must fit its step. */
+  readonly strum?: Strum;
   readonly instrument?: Instrument;
   readonly name: string;
   /** One group per cycle. Empty groups and empty tracks are silent. */
@@ -44,6 +62,9 @@ export function createTrack(options: TrackOptions): Track {
   if (options.stepDuration)
     durationInBeats(options.stepDuration, meter ?? timeSignature(4));
   return {
+    ...(options.strum
+      ? { strum: strum(options.strum.spacing, options.strum.direction) }
+      : {}),
     ...(options.instrument ? { instrument: options.instrument } : {}),
     name,
     steps: steps.map((step) => polyphony(step.pitches)),

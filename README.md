@@ -25,7 +25,7 @@ Strudel remains responsible for sound generation and playback. The library shoul
 - [x] Chord progressions (major-key degrees, explicit major/minor quality)
 - [x] Voicings / inversions (explicit octaves, inversions, and open spacing)
 - [x] Polyphony (simultaneous pitches and rests)
-- [ ] Optional short strum/delay between notes
+- [x] Optional short strum/delay between notes
 - [x] Drum loop library and preview page (six 4/4 grooves and a 3/4 waltz)
 - [x] Instrument helpers such as `bass()`, `guitar()`, `piano()`, etc.
 
@@ -174,7 +174,27 @@ from low to high. An offset is required for every voice when provided. Inversion
 range from zero to the chord's note count minus one. Polyphony can also accept
 custom pitches, including doubled notes; an empty group is a rest. Strudel
 serialization is separate in `src/polyphony/strudel.ts`. Each example group lasts
-one cycle. Automatic voice leading and strumming are not included.
+one cycle. Automatic voice leading is not included.
+
+## Strumming
+
+Set `strum: strum(beats(1 / 8), 'ascending')` on a track or instrument helper to
+stagger chord voices by one eighth of a quarter-note beat. Use `'descending'`
+to reverse the pitch order. `strum()` defaults to ascending with a 1/16-beat gap.
+Spacing can use `beats()` or `bars()`; bar spacing follows the track's meter.
+
+```ts
+const part = guitar({
+  steps: chordGroups,
+  strum: strum(beats(1 / 8), 'descending'),
+});
+```
+
+Strumming requires timed playback (a timed ensemble, section, or arrangement).
+Every voice must start before its step ends; oversized strums are rejected.
+Note gates end at the step boundary, although sound release tails may continue.
+Rests remain silent and single notes start immediately. The **Chord strumming**
+demo and `src/strumming/example.ts` compare ascending and descending chords.
 
 ## Tracks
 

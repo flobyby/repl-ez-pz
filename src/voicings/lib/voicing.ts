@@ -29,7 +29,7 @@ const semitones: Readonly<Record<Note, number>> = {
   B: 11,
 };
 
-function pitchHeight(pitch: Pitch): number {
+export function pitchHeight(pitch: Pitch): number {
   return pitch.octave * 12 + semitones[pitch.note];
 }
 

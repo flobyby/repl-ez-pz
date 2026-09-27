@@ -4,7 +4,7 @@ import { drumMachineSamplesSource } from '../drums/kit-samples.js';
 import { toStrudelDrumGrid } from '../drums/strudel.js';
 import { dirtSamplesSource } from '../sounds/catalog.js';
 import { drumTrackGridSize, type DrumTrack } from '../tracks/lib/drum-track.js';
-import type { Track } from '../tracks/lib/track.js';
+import { validateTrackTiming, type Track } from '../tracks/lib/track.js';
 import { toStrudelTrack, type TrackSound } from '../tracks/strudel.js';
 import { beatsPerBar, createTiming, type Timing } from './lib/timing.js';
 
@@ -41,6 +41,7 @@ export async function playTimedEnsemble(
   // Validate before loading audio or samples.
   createTiming(timing.bpm, timing.timeSignature);
   for (const track of parts.drums) drumTrackGridSize(track, timing);
+  for (const { track } of parts.pitched) validateTrackTiming(track, timing);
   await initializeTimedAudio(parts);
   toStrudelEnsemble(parts, timing).play();
 }
