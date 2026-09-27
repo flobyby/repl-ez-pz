@@ -1,5 +1,6 @@
 import type { Song } from './song.js';
 import { SongPlayer } from './song-player.js';
+import { mountDiscoveryTour } from './discovery/tour.js';
 
 type SongModule = { default: Song };
 
@@ -10,22 +11,34 @@ const songModules = import.meta.glob<SongModule>('./songs/*.ts', {
 const songList = document.querySelector<HTMLUListElement>('#songs');
 const status = document.querySelector<HTMLParagraphElement>('#status');
 const stopButton = document.querySelector<HTMLButtonElement>('#stop');
+const tourButton = document.querySelector<HTMLButtonElement>('#discover');
 const player = new SongPlayer(async () => {
   const { hush } = await import('@strudel/web');
 
   hush();
 });
 
-if (songList === null || status === null || stopButton === null) {
+if (
+  songList === null ||
+  status === null ||
+  stopButton === null ||
+  tourButton === null
+) {
   throw new Error('The home page is missing a required element.');
 }
+mountDiscoveryTour(tourButton);
 
-const songs = Object.values(songModules)
-  .map(({ default: song }) => song)
-  .sort((left, right) => left.title.localeCompare(right.title));
+const songs = Object.entries(songModules)
+  .map(([path, { default: song }]) => ({
+    song,
+    id: `song-${path.slice('./songs/'.length, -3)}`,
+  }))
+  .sort((left, right) => left.song.title.localeCompare(right.song.title));
 
-for (const song of songs) {
+for (const { song, id } of songs) {
   const item = document.createElement('li');
+  item.id = id;
+  item.tabIndex = -1;
   const title = document.createElement('h2');
   const description = document.createElement('p');
   const button = document.createElement('button');

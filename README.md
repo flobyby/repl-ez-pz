@@ -119,6 +119,13 @@ Open the local URL displayed by Vite, select a song, then click **Play** to
 grant the browser audio permission. The chord progression is built with
 `Chord.major`, `Chord.minor`, and `Chord.major7` from `src/chords/chord.ts`.
 
+Click **Take a discovery tour** on the home page for an introduction to playback,
+chords, tracks, shared timing, arrangements, and sound libraries. The tour opens
+only on demand and never starts audio. Use Back/Next, Finish, Close tour, or Escape;
+reopening starts from the beginning. Demo links close the tour and focus the
+relevant song. Tour content is in `src/discovery/example.ts`, with navigation
+logic in `src/discovery/lib/` and the dialog in `src/discovery/tour.ts`.
+
 ## Adding a song
 
 The degree progression example lives in `src/progressions/example.ts`, with

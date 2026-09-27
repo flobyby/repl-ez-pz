@@ -8,11 +8,14 @@
   <body>
     <h1>Strudel Composition Library</h1>
     <p>Choose a song to play.</p>
+    <button id="discover" type="button" aria-haspopup="dialog">
+      Take a discovery tour
+    </button>
     <p><a href="/sound-library.html">Open the sound library</a></p>
     <p><a href="/drum-library.html">Open the drum loop library</a></p>
     <p id="status" aria-live="polite"></p>
     <button id="stop">Stop</button>
-    <ul id="songs"></ul>
+    <ul id="songs" tabindex="-1"></ul>
     <script type="module" src="/src/home.ts"></script>
   </body>
 </html>
