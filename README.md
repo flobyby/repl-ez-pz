@@ -10,11 +10,11 @@ Strudel remains responsible for sound generation and playback. The library shoul
 
 ### Composition
 
-- [ ] Songs
+- [x] Songs (section arrangements with shared timing)
 - [x] Song selection page with a list of songs and a play control for each song
 - [x] Tracks (named pitched parts with gain, mute, and simultaneous playback)
 - [x] Scenes / sections (reusable track groups with song-bar lengths)
-- [ ] Song arrangement defined in advance
+- [x] Song arrangement defined in advance
 - [x] Tempo / musical timing (shared BPM, beats/bars, per-track meter overrides)
 - [ ] Reusable sections and patterns
 - [x] Sound library page to browse and play synths and samples
@@ -183,7 +183,7 @@ from 0 to 1. The Strudel adapter in `src/tracks/strudel.ts` assigns a sound to
 each track, and the example song stacks the resulting patterns for playback.
 Each step lasts one cycle; tracks loop independently at their own lengths.
 Timed ensembles also support drum tracks through `createDrumTrack`. Variable
-durations within a single track and section arrangements remain future work.
+durations within a single track remain future work.
 
 ## Sections
 
@@ -209,8 +209,33 @@ discarded; existing sound release tails may remain audible. Sound selection is a
 optional `(track) => TrackSound` callback, defaulting to triangle.
 
 The home page includes **Sections: verse** and **Sections: polymeter boundary**.
-The latter resets a 7/4 drum part every two 4/4 bars (eight beats). Sequencing
-multiple sections into a song remains the next feature.
+The latter resets a 7/4 drum part every two 4/4 bars (eight beats).
+
+## Song arrangements
+
+`createArrangement()` sequences reusable sections with optional positive whole-number
+repeat counts and one shared timing. Each occurrence restarts its tracks, including
+polymeter parts. Empty sections provide timed breaks; the arrangement itself must
+contain at least one section.
+
+```ts
+const arrangement = createArrangement(
+  [{ section: intro }, { section: verse, repeat: 2 }, { section: chorus }],
+  createTiming(100),
+);
+arrangementDurationInBeats(arrangement);
+// In the playback adapter:
+await playArrangement(arrangement);
+```
+
+The pure model is in `src/arrangements/lib/`, with `src/arrangements/example.ts`
+and tests in `tests/arrangements/`. `playArrangement()` and `toStrudelArrangement()`
+live in `src/arrangements/strudel.ts` and accept the same optional sound selector
+as sections. The complete arrangement loops until stopped; automatic one-shot
+playback is not implemented. Sound release tails can cross section boundaries.
+The **Song arrangements** demo plays a 15-bar intro, repeated verse, silent break,
+and repeated polymeter section. The existing `Song` interface remains the demo
+page's playback descriptor.
 
 ## Shared timing and polymeter
 

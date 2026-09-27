@@ -32,3 +32,11 @@ export {
   sectionDurationInBeats,
 } from './sections/lib/section.js';
 export type { Section, SectionOptions } from './sections/lib/section.js';
+export {
+  createArrangement,
+  arrangementDurationInBeats,
+} from './arrangements/lib/arrangement.js';
+export type {
+  Arrangement,
+  ArrangementEntry,
+} from './arrangements/lib/arrangement.js';

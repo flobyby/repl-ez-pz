@@ -23,4 +23,5 @@ declare module '@strudel/web' {
   export function s(pattern: string): Pattern;
   export function stack(...patterns: Pattern[]): Pattern;
   export function pure(value: Pattern): Pattern;
+  export function timeCat(...sections: [number, Pattern][]): Pattern;
 }
