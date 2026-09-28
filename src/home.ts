@@ -12,11 +12,16 @@ const songList = document.querySelector<HTMLUListElement>('#songs');
 const status = document.querySelector<HTMLParagraphElement>('#status');
 const stopButton = document.querySelector<HTMLButtonElement>('#stop');
 const tourButton = document.querySelector<HTMLButtonElement>('#discover');
-const player = new SongPlayer(async () => {
-  const { hush } = await import('@strudel/web');
+const player = new SongPlayer(
+  async () => {
+    const { hush } = await import('@strudel/web');
 
-  hush();
-});
+    hush();
+  },
+  (song) => {
+    if (status) status.textContent = `Finished: ${song.title}`;
+  },
+);
 
 if (
   songList === null ||

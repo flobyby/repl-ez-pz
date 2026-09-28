@@ -10,13 +10,23 @@ declare module '@strudel/web' {
     lpf(frequency: number): Pattern;
     room(amount: number): Pattern;
     play(): Pattern;
+    filterWhen(test: (time: { valueOf(): number }) => boolean): Pattern;
   }
 
   export interface InitStrudelOptions {
     prebake?(): unknown;
   }
 
-  export function initStrudel(options?: InitStrudelOptions): Promise<unknown>;
+  export interface StrudelEngine {
+    setCps(cyclesPerSecond: number): void;
+    setPattern(pattern: Pattern, autostart?: boolean): Promise<unknown>;
+    stop(): void;
+    scheduler: { now(): number; started: boolean };
+  }
+
+  export function initStrudel(
+    options?: InitStrudelOptions,
+  ): Promise<StrudelEngine>;
   export function hush(): void;
   export function note(pattern: string): Pattern;
   export function samples(source: string): unknown;

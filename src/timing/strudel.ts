@@ -47,8 +47,8 @@ export async function playTimedEnsemble(
 }
 
 /** Shared sample initialization for ensemble and section playback. */
-export async function initializeTimedAudio(parts: TimedParts): Promise<void> {
-  await initStrudel({
+export async function initializeTimedAudio(parts: TimedParts) {
+  return initStrudel({
     prebake: () =>
       Promise.all([
         ...(parts.drums.length ? [samples(dirtSamplesSource)] : []),

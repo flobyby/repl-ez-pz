@@ -5,6 +5,11 @@ import {
 } from '../sections/example.js';
 import { createSection } from '../sections/lib/section.js';
 import { createArrangement } from './lib/arrangement.js';
+import type { ArrangementPlaybackOptions } from './strudel.js';
+
+export const exampleOneShotOptions = {
+  mode: 'once',
+} satisfies ArrangementPlaybackOptions;
 
 export const exampleArrangement = createArrangement(
   [

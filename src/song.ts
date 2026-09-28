@@ -2,5 +2,5 @@
 export interface Song {
   readonly title: string;
   readonly description: string;
-  play(): Promise<void>;
+  play(context?: { onEnded(): void; signal: AbortSignal }): Promise<void>;
 }

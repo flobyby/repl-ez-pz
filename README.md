@@ -284,16 +284,24 @@ const arrangement = createArrangement(
 arrangementDurationInBeats(arrangement);
 // In the playback adapter:
 await playArrangement(arrangement);
+// Or play through once and stop automatically:
+await playArrangement(arrangement, undefined, { mode: 'once' });
 ```
 
 The pure model is in `src/arrangements/lib/`, with `src/arrangements/example.ts`
 and tests in `tests/arrangements/`. `playArrangement()` and `toStrudelArrangement()`
 live in `src/arrangements/strudel.ts` and accept the same optional sound selector
-as sections. The complete arrangement loops until stopped; automatic one-shot
-playback is not implemented. Sound release tails can cross section boundaries.
+as sections. Looping remains the default; pass `{ mode: 'once' }` as the third
+argument to play exactly one arrangement, including repeats and silent breaks.
+One-shot patterns exclude later loops, and playback stops using the audio clock,
+so delayed browser timers cannot trigger another loop. Release tails can ring out.
+`playArrangement()` resolves when playback starts; optional `onEnded` runs on
+natural completion, not manual Stop. An optional `signal` cancels pending loading
+or active one-shot playback. The pure composition model is unchanged.
 The **Song arrangements** demo plays a 15-bar intro, repeated verse, silent break,
 and repeated polymeter section. The existing `Song` interface remains the demo
-page's playback descriptor.
+page's playback descriptor. **Song arrangements — play once** plays the same
+15 bars once (36 seconds at 100 BPM) and shows a Finished status.
 
 ## Shared timing and polymeter
 
