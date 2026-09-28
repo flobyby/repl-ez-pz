@@ -1,4 +1,5 @@
-import { polyphony, type Polyphony } from '../../polyphony/lib/polyphony.js';
+import { polyphony } from '../../polyphony/lib/polyphony.js';
+import { timedStep, type TrackStep } from './step.js';
 import type { Instrument } from '../../instruments/lib/instrument.js';
 import { strum, strumPitches, type Strum } from '../../strumming/lib/strum.js';
 import {
@@ -15,7 +16,7 @@ export interface Track {
   readonly strum?: Strum;
   readonly instrument?: Instrument;
   readonly name: string;
-  readonly steps: readonly Polyphony[];
+  readonly steps: readonly TrackStep[];
   readonly gain: number;
   readonly muted: boolean;
   readonly timeSignature?: TimeSignature;
@@ -24,14 +25,35 @@ export interface Track {
 
 /** Validate inherited timing before any audio initialization. */
 export function validateTrackTiming(track: Track, timing: Timing): void {
+  trackStepDurationsInBeats(track, timing);
+}
+
+/** Resolve step overrides, then track defaults, against the applicable meter. */
+export function trackStepDurationsInBeats(
+  track: Track,
+  timing: Timing,
+): readonly number[] {
   const meter = track.timeSignature ?? timing.timeSignature;
-  const length = durationInBeats(track.stepDuration ?? bars(1), meter);
-  if (!Number.isFinite(length))
-    throw new RangeError('Track step duration is too large.');
-  if (track.strum) {
-    for (const step of track.steps)
-      strumPitches(step, track.strum, length, meter);
-  }
+  let total = 0;
+  return track.steps.map((step) => {
+    const length = durationInBeats(
+      step.duration ?? track.stepDuration ?? bars(1),
+      meter,
+    );
+    total += length;
+    if (!Number.isFinite(total))
+      throw new RangeError('Track duration is too large.');
+    if (track.strum) strumPitches(step, track.strum, length, meter);
+    return length;
+  });
+}
+
+/** Total loop length, including rests. An empty track has zero duration. */
+export function trackDurationInBeats(track: Track, timing: Timing): number {
+  return trackStepDurationsInBeats(track, timing).reduce(
+    (total, length) => total + length,
+    0,
+  );
 }
 
 export interface TrackOptions {
@@ -39,8 +61,8 @@ export interface TrackOptions {
   readonly strum?: Strum;
   readonly instrument?: Instrument;
   readonly name: string;
-  /** One group per cycle. Empty groups and empty tracks are silent. */
-  readonly steps: readonly Polyphony[];
+  /** Polyphony groups, optionally with individual durations for timed playback. */
+  readonly steps: readonly TrackStep[];
   /** Linear volume between 0 and 1. Defaults to 1. */
   readonly gain?: number;
   readonly muted?: boolean;
@@ -67,7 +89,9 @@ export function createTrack(options: TrackOptions): Track {
       : {}),
     ...(options.instrument ? { instrument: options.instrument } : {}),
     name,
-    steps: steps.map((step) => polyphony(step.pitches)),
+    steps: steps.map((step) =>
+      step.duration ? timedStep(step, step.duration) : polyphony(step.pitches),
+    ),
     gain,
     muted,
     ...(meter

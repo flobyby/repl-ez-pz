@@ -14,6 +14,12 @@ export type { Pitch, VoicingOptions } from './voicings/lib/voicing.js';
 export { polyphony } from './polyphony/lib/polyphony.js';
 export type { Polyphony } from './polyphony/lib/polyphony.js';
 export { createTrack } from './tracks/lib/track.js';
+export { timedStep } from './tracks/lib/step.js';
+export type { TrackStep } from './tracks/lib/step.js';
+export {
+  trackDurationInBeats,
+  trackStepDurationsInBeats,
+} from './tracks/lib/track.js';
 export type { Track, TrackOptions } from './tracks/lib/track.js';
 export {
   drumLoops,

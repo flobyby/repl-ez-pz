@@ -1,7 +1,10 @@
 import { note, timeCat } from '@strudel/web';
 import { toStrudelStrum } from '../strumming/strudel.js';
-import { toStrudelPolyphonySequence } from '../polyphony/strudel.js';
-import type { Track } from './lib/track.js';
+import {
+  toStrudelPolyphony,
+  toStrudelPolyphonySequence,
+} from '../polyphony/strudel.js';
+import { trackStepDurationsInBeats, type Track } from './lib/track.js';
 import { bars, durationInBeats, type Timing } from '../timing/lib/timing.js';
 import type { Instrument } from '../instruments/lib/instrument.js';
 import {
@@ -20,20 +23,31 @@ export function toStrudelTrack(
 ) {
   if (track.strum && !timing)
     throw new RangeError('Strumming requires shared timing.');
+  const hasStepDurations = track.steps.some(
+    (step) => step.duration !== undefined,
+  );
+  if (hasStepDurations && !timing)
+    throw new RangeError('Step durations require shared timing.');
   const meter = track.timeSignature ?? timing?.timeSignature;
   const length =
     timing && meter ? durationInBeats(track.stepDuration ?? bars(1), meter) : 1;
   const strum = track.strum;
+  const durations = timing ? trackStepDurationsInBeats(track, timing) : [];
   let pattern;
-  if (strum && meter && track.steps.length) {
-    const steps = track.steps.map((step) =>
-      toStrudelStrum(step, strum, length, meter),
+  if ((strum || hasStepDurations) && meter && track.steps.length) {
+    const steps = track.steps.map((step, index) =>
+      strum
+        ? toStrudelStrum(step, strum, durations[index], meter)
+        : note(toStrudelPolyphony(step)),
     );
     pattern = track.muted
       ? note('~')
-      : timeCat(...steps.map((step): [number, typeof step] => [1, step])).slow(
-          steps.length * length,
-        );
+      : timeCat(
+          ...steps.map((step, index): [number, typeof step] => [
+            durations[index],
+            step,
+          ]),
+        ).slow(durations.reduce((total, duration) => total + duration, 0));
   } else {
     pattern = note(track.muted ? '~' : toStrudelPolyphonySequence(track.steps));
     if (timing) pattern = pattern.slow(length);

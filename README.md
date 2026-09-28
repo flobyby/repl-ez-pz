@@ -217,8 +217,31 @@ copy their input steps and default to gain 1 and `muted: false`; gain ranges
 from 0 to 1. The Strudel adapter in `src/tracks/strudel.ts` assigns a sound to
 each track, and the example song stacks the resulting patterns for playback.
 Each step lasts one cycle; tracks loop independently at their own lengths.
-Timed ensembles also support drum tracks through `createDrumTrack`. Variable
-durations within a single track remain future work.
+Timed ensembles also support drum tracks through `createDrumTrack`.
+
+### Variable step durations
+
+Use `timedStep(group, duration)` to give a note, chord, or rest its own length.
+Ordinary polyphony groups inherit the track's `stepDuration` (default: one bar).
+Overrides require timed playback; the legacy cycle-based adapter rejects them.
+
+```ts
+const melody = piano({
+  stepDuration: beats(0.5),
+  steps: [
+    polyphony([{ note: 'C', octave: 4 }]), // Half a beat.
+    timedStep(polyphony([]), beats(1)), // One-beat rest.
+    timedStep(polyphony([{ note: 'G', octave: 4 }]), beats(2)),
+  ],
+});
+trackDurationInBeats(melody, createTiming()); // 3.5
+```
+
+Beat durations count quarter notes; bar durations follow the track's meter.
+All durations must be finite and positive. Strums must fit each individual step.
+The loop length is the sum of all step lengths, including rests; sections still
+restart the track at their own boundaries. The **Variable note durations** demo
+and `src/tracks/example.ts` provide a four-beat phrase.
 
 ## Sections
 
@@ -309,8 +332,8 @@ await playTimedEnsemble(
 `playTimedEnsemble` is exported from `src/timing/strudel.ts`. All tracks inherit
 the ensemble meter unless `timeSignature` is specified. BPM always counts quarter
 notes: 6/8 contains three quarter-note beats. `beats(2 / 3)` gives three notes over
-two beats; `bars(1)` follows the individual track's meter. Each track uses a uniform
-step duration, defaulting to one bar. A drum track contains one bar of grid hits;
+two beats; `bars(1)` follows the individual track's meter. Each track has a default
+step duration of one bar, with optional per-step overrides. A drum track contains one bar of grid hits;
 out-of-bar hits are rejected. Drum presets' preview BPM does not override ensemble
 tempo. The whole ensemble shares one playback clock, so 4/4 and 7/4 realign after
 28 beats. Legacy `toStrudelTrack(track, sound)` keeps its cycle-based behavior;
