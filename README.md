@@ -162,9 +162,24 @@ createProgression('A', ['i', 'iv', 'ii°', 'V', 'i'], { mode: 'minor' });
 createProgression('C', ['I', 'vii°', 'I']); // C, B diminished, C
 ```
 
-Selecting minor changes the scale roots, not the quality rules. Harmonic/melodic
-minor scales are not yet supported. See the **Minor-key
+Selecting minor changes the scale roots, not the quality rules. See the **Minor-key
 progression** demo and `src/progressions/example.ts`.
+
+Two additional root scales are available: `{ mode: 'harmonicMinor' }` raises the
+natural-minor seventh, and `{ mode: 'melodicMinor' }` raises both the sixth and
+seventh. Melodic minor always uses its ascending form, even when degrees descend;
+choose `{ mode: 'minor' }` explicitly for natural-minor roots.
+
+```ts
+createProgression('A', ['i', 'VI', 'vii°', 'i'], { mode: 'harmonicMinor' });
+// Am, F major, G# diminished, Am
+createProgression('A', ['i', 'VI', 'vii°', 'i'], { mode: 'melodicMinor' });
+// Am, F# major, G# diminished, Am (qualities are explicit)
+```
+
+These options select roots rather than deriving diatonic chord qualities. Single
+`b`/`#` alterations apply to the chosen scale. The **Minor scales: natural,
+harmonic, melodic** demo compares all three minor modes on piano.
 
 Prefix any degree with `b` or `#` to lower or raise its scale root by one semitone.
 Quality is unchanged: `bII` is major, `bii` minor, and `#iv°` diminished.

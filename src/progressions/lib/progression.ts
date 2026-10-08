@@ -6,9 +6,10 @@ type UnalteredDegree =
 /** An optional b/# shifts a scale-degree root down/up one semitone. */
 export type Degree = UnalteredDegree | `${'b' | '#'}${UnalteredDegree}`;
 
-export type ProgressionMode = 'major' | 'minor';
+export type ProgressionMode =
+  'major' | 'minor' | 'harmonicMinor' | 'melodicMinor';
 export interface ProgressionOptions {
-  /** Root scale; minor means natural minor. Chord quality follows the degree. */
+  /** Root scale; minor is natural, melodicMinor is ascending. Quality follows the degree. */
   readonly mode?: ProgressionMode;
 }
 
@@ -30,6 +31,15 @@ const minorDegreeOffsets: Readonly<Record<MajorDegree, number>> = {
   V: 7,
   VI: 8,
   VII: 10,
+};
+
+const modeOffsets: Readonly<
+  Record<ProgressionMode, Readonly<Record<MajorDegree, number>>>
+> = {
+  major: degreeOffsets,
+  minor: minorDegreeOffsets,
+  harmonicMinor: { ...minorDegreeOffsets, VII: 11 },
+  melodicMinor: { ...minorDegreeOffsets, VI: 9, VII: 11 },
 };
 
 const notes: readonly Note[] = [
@@ -57,9 +67,11 @@ export function createProgression(
 ): readonly Chord[] {
   const tonicIndex = notes.indexOf(tonic);
   const { mode = 'major' } = options;
-  if (mode !== 'major' && mode !== 'minor')
-    throw new RangeError('Progression mode must be major or minor.');
-  const offsets = mode === 'minor' ? minorDegreeOffsets : degreeOffsets;
+  if (!Object.hasOwn(modeOffsets, mode))
+    throw new RangeError(
+      'Progression mode must select a supported root scale.',
+    );
+  const offsets = modeOffsets[mode];
 
   return degrees.map((degree) => {
     const alteration = degree.startsWith('b')

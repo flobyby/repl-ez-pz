@@ -1,4 +1,8 @@
-import { createProgression, type Degree } from './lib/progression.js';
+import {
+  createProgression,
+  type Degree,
+  type ProgressionMode,
+} from './lib/progression.js';
 
 export const exampleDegrees = [
   'I',
@@ -24,3 +28,15 @@ export const exampleAlteredProgression = createProgression('C', [
   'bVI',
   'IV',
 ]);
+
+/** The same explicit chord qualities over three minor root scales. */
+export const exampleMinorModes = (
+  [
+    'minor',
+    'harmonicMinor',
+    'melodicMinor',
+  ] as const satisfies readonly ProgressionMode[]
+).map((mode) => ({
+  mode,
+  chords: createProgression('A', ['i', 'VI', 'vii°', 'i'], { mode }),
+}));

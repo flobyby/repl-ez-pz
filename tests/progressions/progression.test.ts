@@ -5,10 +5,67 @@ import {
   exampleProgression,
   exampleMinorProgression,
   exampleAlteredProgression,
+  exampleMinorModes,
 } from '../../src/progressions/example.js';
 import { toStrudelProgression } from '../../src/progressions/strudel.js';
 
 describe('createProgression', () => {
+  it('resolves all harmonic-minor and ascending melodic-minor degree roots', () => {
+    const degrees = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const;
+    expect(
+      createProgression('A', degrees, { mode: 'harmonicMinor' }).map(
+        (chord) => chord.root,
+      ),
+    ).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G#']);
+    expect(
+      createProgression('A', degrees, { mode: 'melodicMinor' }).map(
+        (chord) => chord.root,
+      ),
+    ).toEqual(['A', 'B', 'C', 'D', 'E', 'F#', 'G#']);
+    expect(
+      createProgression('F#', degrees, { mode: 'harmonicMinor' }).map(
+        (chord) => chord.root,
+      ),
+    ).toEqual(['F#', 'G#', 'A', 'B', 'C#', 'D', 'F']);
+  });
+
+  it('retains explicit qualities and applies alterations to each selected scale', () => {
+    expect(
+      createProgression('A', ['VI', 'vi', 'vii°', 'bVII'], {
+        mode: 'melodicMinor',
+      }).map((chord) => chord.notes),
+    ).toEqual([
+      ['F#', 'A#', 'C#'],
+      ['F#', 'A', 'C#'],
+      ['G#', 'B', 'D'],
+      ['G', 'B', 'D'],
+    ]);
+    expect(
+      createProgression('A', ['bVII', '#VI'], { mode: 'harmonicMinor' }).map(
+        (chord) => chord.root,
+      ),
+    ).toEqual(['G', 'F#']);
+  });
+
+  it('compares minor modes in the feature example', () => {
+    expect(
+      exampleMinorModes.map(({ chords }) => chords.map((chord) => chord.root)),
+    ).toEqual([
+      ['A', 'F', 'G', 'A'],
+      ['A', 'F', 'G#', 'A'],
+      ['A', 'F#', 'G#', 'A'],
+    ]);
+    expect(createProgression('A', [], { mode: 'harmonicMinor' })).toEqual([]);
+    expect(createProgression('A', [], { mode: 'melodicMinor' })).toEqual([]);
+  });
+
+  it('uses the ascending melodic-minor scale regardless of degree order', () => {
+    expect(
+      createProgression('A', ['VII', 'VI', 'V'], { mode: 'melodicMinor' }).map(
+        (chord) => chord.root,
+      ),
+    ).toEqual(['G#', 'F#', 'E']);
+  });
   it('builds the borrowed-chord example with sharp-only spellings', () => {
     expect(exampleAlteredProgression.map((chord) => chord.notes)).toEqual([
       ['C', 'E', 'G'],
