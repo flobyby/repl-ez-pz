@@ -33,6 +33,11 @@ export class Chord {
     return Chord.fromIntervals(root, [0, 3, 7]);
   }
 
+  /** Builds a diminished triad: root, minor third, diminished fifth. */
+  static diminished(root: Note): Chord {
+    return Chord.fromIntervals(root, [0, 3, 6]);
+  }
+
   /** Builds a major seventh chord: root, major third, perfect fifth, major seventh. */
   static major7(root: Note): Chord {
     return Chord.fromIntervals(root, [0, 4, 7, 11]);

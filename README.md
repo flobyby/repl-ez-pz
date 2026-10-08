@@ -21,8 +21,8 @@ Strudel remains responsible for sound generation and playback. The library shoul
 
 ### Musical helpers
 
-- [x] Chord library (major, minor, and major seventh chords)
-- [x] Chord progressions (major-key degrees, explicit major/minor quality)
+- [x] Chord library (major, minor, diminished, and major seventh chords)
+- [x] Chord progressions (major/natural-minor roots, explicit major/minor/diminished quality)
 - [x] Voicings / inversions (explicit octaves, inversions, and open spacing)
 - [x] Polyphony (simultaneous pitches and rests)
 - [x] Optional short strum/delay between notes
@@ -151,7 +151,20 @@ createProgression('G', ['I', 'V', 'IV', 'vi']); // G, D, C, Em
 
 Roots follow the major scale. Uppercase degrees select major chords and
 lowercase degrees select minor chords; `VI` and `vi` have different qualities.
-Minor keys, diminished chords, and altered degrees are not yet supported.
+Pass `{ mode: 'minor' }` as the third argument for natural-minor roots (the default
+is `{ mode: 'major' }`). Chord quality still follows the degree: `v` is minor and
+`V` is major in either mode. A lowercase degree followed by `°` selects a diminished
+triad, also available directly as `Chord.diminished(root)`.
+
+```ts
+createProgression('A', ['i', 'iv', 'ii°', 'V', 'i'], { mode: 'minor' });
+// Am, Dm, B diminished, E major, Am
+createProgression('C', ['I', 'vii°', 'I']); // C, B diminished, C
+```
+
+Selecting minor changes the scale roots, not the quality rules. Harmonic/melodic
+minor scales and altered degrees are not yet supported. See the **Minor-key
+progression** demo and `src/progressions/example.ts`.
 Notes use sharp-only enharmonic spelling. The example plays one chord per cycle.
 
 Create a TypeScript file in `src/songs/` that default-exports a `Song`. Vite

@@ -3,10 +3,59 @@ import { createProgression } from '../../src/progressions/lib/progression.js';
 import {
   exampleDegrees,
   exampleProgression,
+  exampleMinorProgression,
 } from '../../src/progressions/example.js';
 import { toStrudelProgression } from '../../src/progressions/strudel.js';
 
 describe('createProgression', () => {
+  it('builds the minor example with diminished supertonic and major dominant', () => {
+    expect(exampleMinorProgression.map((chord) => chord.notes)).toEqual([
+      ['A', 'C', 'E'],
+      ['D', 'F', 'A'],
+      ['B', 'D', 'F'],
+      ['E', 'G#', 'B'],
+      ['A', 'C', 'E'],
+    ]);
+  });
+
+  it('resolves all natural-minor roots and transposes into sharp keys', () => {
+    expect(
+      createProgression('A', ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'], {
+        mode: 'minor',
+      }).map((chord) => chord.root),
+    ).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
+    expect(
+      createProgression('F#', ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'], {
+        mode: 'minor',
+      }).map((chord) => chord.root),
+    ).toEqual(['F#', 'G#', 'A', 'B', 'C#', 'D', 'E']);
+  });
+
+  it('keeps quality explicit in either mode and supports diminished major-key degrees', () => {
+    expect(
+      createProgression('A', ['v', 'V'], { mode: 'minor' }).map(
+        (chord) => chord.notes,
+      ),
+    ).toEqual([
+      ['E', 'G', 'B'],
+      ['E', 'G#', 'B'],
+    ]);
+    expect(createProgression('C', ['vii°'])[0].notes).toEqual(['B', 'D', 'F']);
+    expect(createProgression('C', ['I', 'vi'], { mode: 'major' })).toEqual(
+      createProgression('C', ['I', 'vi']),
+    );
+  });
+
+  it('accepts empty minor progressions and preserves input degrees', () => {
+    const degrees = Object.freeze(['i', 'ii°', 'i'] as const);
+    expect(
+      createProgression('A', degrees, { mode: 'minor' }).map(
+        (chord) => chord.root,
+      ),
+    ).toEqual(['A', 'B', 'A']);
+    expect(degrees).toEqual(['i', 'ii°', 'i']);
+    expect(createProgression('A', [], { mode: 'minor' })).toEqual([]);
+  });
   it('resolves the example in C major', () => {
     expect(exampleProgression.map((chord) => chord.notes)).toEqual([
       ['C', 'E', 'G'],
@@ -56,6 +105,11 @@ describe('createProgression', () => {
 });
 
 describe('toStrudelProgression', () => {
+  it('serializes minor and diminished chords using the existing adapter', () => {
+    expect(toStrudelProgression(exampleMinorProgression, 4)).toBe(
+      '<[a4,c4,e4] [d4,f4,a4] [b4,d4,f4] [e4,g#4,b4] [a4,c4,e4]>',
+    );
+  });
   it('groups simultaneous notes and sequences chords across cycles', () => {
     expect(toStrudelProgression(exampleProgression, 4)).toBe(
       '<[c4,e4,g4] [g4,b4,d4] [f4,a4,c4] [a4,c4,e4]>',

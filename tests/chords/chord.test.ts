@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { Chord } from '../../src/chords/chord.js';
 
+describe('Chord.diminished', () => {
+  it('builds diminished triads across the octave boundary', () => {
+    expect(Chord.diminished('B').notes).toEqual(['B', 'D', 'F']);
+    expect(Chord.diminished('C#').notes).toEqual(['C#', 'E', 'G']);
+    expect(Chord.diminished('G#').notes).toEqual(['G#', 'B', 'D']);
+  });
+});
+
 describe('Chord.major', () => {
   it('builds a G major triad', () => {
     const chord = Chord.major('G');

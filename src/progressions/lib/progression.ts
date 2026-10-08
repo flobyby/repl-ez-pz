@@ -1,7 +1,14 @@
 import { Chord, type Note } from '../../chords/chord.js';
 
 type MajorDegree = 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
-export type Degree = MajorDegree | Lowercase<MajorDegree>;
+export type Degree =
+  MajorDegree | Lowercase<MajorDegree> | `${Lowercase<MajorDegree>}°`;
+
+export type ProgressionMode = 'major' | 'minor';
+export interface ProgressionOptions {
+  /** Root scale; minor means natural minor. Chord quality follows the degree. */
+  readonly mode?: ProgressionMode;
+}
 
 const degreeOffsets: Readonly<Record<MajorDegree, number>> = {
   I: 0,
@@ -11,6 +18,16 @@ const degreeOffsets: Readonly<Record<MajorDegree, number>> = {
   V: 7,
   VI: 9,
   VII: 11,
+};
+
+const minorDegreeOffsets: Readonly<Record<MajorDegree, number>> = {
+  I: 0,
+  II: 2,
+  III: 3,
+  IV: 5,
+  V: 7,
+  VI: 8,
+  VII: 10,
 };
 
 const notes: readonly Note[] = [
@@ -28,19 +45,27 @@ const notes: readonly Note[] = [
   'B',
 ];
 
-/** Resolves major-scale degrees; uppercase selects major, lowercase minor.
+/** Resolves scale degrees; uppercase selects major, lowercase minor, ° diminished.
  * Notes use the existing sharp-only spelling, including enharmonic equivalents.
  */
 export function createProgression(
   tonic: Note,
   degrees: readonly Degree[],
+  options: ProgressionOptions = {},
 ): readonly Chord[] {
   const tonicIndex = notes.indexOf(tonic);
+  const { mode = 'major' } = options;
+  if (mode !== 'major' && mode !== 'minor')
+    throw new RangeError('Progression mode must be major or minor.');
+  const offsets = mode === 'minor' ? minorDegreeOffsets : degreeOffsets;
 
   return degrees.map((degree) => {
-    const majorDegree = degree.toUpperCase() as MajorDegree;
-    const root =
-      notes[(tonicIndex + degreeOffsets[majorDegree]) % notes.length];
+    const diminished = degree.endsWith('°');
+    const majorDegree = (
+      diminished ? degree.slice(0, -1) : degree
+    ).toUpperCase() as MajorDegree;
+    const root = notes[(tonicIndex + offsets[majorDegree]) % notes.length];
+    if (diminished) return Chord.diminished(root);
     return degree === majorDegree ? Chord.major(root) : Chord.minor(root);
   });
 }

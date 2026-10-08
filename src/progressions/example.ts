@@ -9,3 +9,10 @@ export const exampleDegrees = [
 
 /** C major, G major, F major, A minor. Change the tonic to transpose. */
 export const exampleProgression = createProgression('C', exampleDegrees);
+
+/** A natural minor: Am, Dm, B diminished, E major, resolving to Am. */
+export const exampleMinorProgression = createProgression(
+  'A',
+  ['i', 'iv', 'ii°', 'V', 'i'],
+  { mode: 'minor' },
+);
