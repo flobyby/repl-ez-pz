@@ -1,8 +1,10 @@
 import { Chord, type Note } from '../../chords/chord.js';
 
 type MajorDegree = 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
-export type Degree =
+type UnalteredDegree =
   MajorDegree | Lowercase<MajorDegree> | `${Lowercase<MajorDegree>}°`;
+/** An optional b/# shifts a scale-degree root down/up one semitone. */
+export type Degree = UnalteredDegree | `${'b' | '#'}${UnalteredDegree}`;
 
 export type ProgressionMode = 'major' | 'minor';
 export interface ProgressionOptions {
@@ -60,12 +62,24 @@ export function createProgression(
   const offsets = mode === 'minor' ? minorDegreeOffsets : degreeOffsets;
 
   return degrees.map((degree) => {
-    const diminished = degree.endsWith('°');
+    const alteration = degree.startsWith('b')
+      ? -1
+      : degree.startsWith('#')
+        ? 1
+        : 0;
+    const qualityDegree = alteration === 0 ? degree : degree.slice(1);
+    const diminished = qualityDegree.endsWith('°');
     const majorDegree = (
-      diminished ? degree.slice(0, -1) : degree
+      diminished ? qualityDegree.slice(0, -1) : qualityDegree
     ).toUpperCase() as MajorDegree;
-    const root = notes[(tonicIndex + offsets[majorDegree]) % notes.length];
+    const root =
+      notes[
+        (tonicIndex + offsets[majorDegree] + alteration + notes.length) %
+          notes.length
+      ];
     if (diminished) return Chord.diminished(root);
-    return degree === majorDegree ? Chord.major(root) : Chord.minor(root);
+    return qualityDegree === majorDegree
+      ? Chord.major(root)
+      : Chord.minor(root);
   });
 }

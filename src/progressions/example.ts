@@ -16,3 +16,11 @@ export const exampleMinorProgression = createProgression(
   ['i', 'iv', 'ii°', 'V', 'i'],
   { mode: 'minor' },
 );
+
+/** C, A# (B-flat), G# (A-flat), F: borrowed major chords in C. */
+export const exampleAlteredProgression = createProgression('C', [
+  'I',
+  'bVII',
+  'bVI',
+  'IV',
+]);

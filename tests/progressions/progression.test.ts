@@ -4,10 +4,58 @@ import {
   exampleDegrees,
   exampleProgression,
   exampleMinorProgression,
+  exampleAlteredProgression,
 } from '../../src/progressions/example.js';
 import { toStrudelProgression } from '../../src/progressions/strudel.js';
 
 describe('createProgression', () => {
+  it('builds the borrowed-chord example with sharp-only spellings', () => {
+    expect(exampleAlteredProgression.map((chord) => chord.notes)).toEqual([
+      ['C', 'E', 'G'],
+      ['A#', 'D', 'F'],
+      ['G#', 'C', 'D#'],
+      ['F', 'A', 'C'],
+    ]);
+  });
+
+  it('alters roots while retaining explicit major, minor, and diminished qualities', () => {
+    expect(
+      createProgression('C', ['bII', 'bii', '#iv°']).map(
+        (chord) => chord.notes,
+      ),
+    ).toEqual([
+      ['C#', 'F', 'G#'],
+      ['C#', 'E', 'G#'],
+      ['F#', 'A', 'C'],
+    ]);
+  });
+
+  it('wraps alterations across both sides of the chromatic scale', () => {
+    expect(
+      createProgression('C', ['bI', '#VII']).map((chord) => chord.root),
+    ).toEqual(['B', 'C']);
+    expect(
+      createProgression('B', ['#I', 'bII']).map((chord) => chord.root),
+    ).toEqual(['C', 'C']);
+  });
+
+  it('applies alterations relative to the selected minor scale and tonic', () => {
+    expect(
+      createProgression('A', ['VII', '#VII', 'bVI', '#vii°'], {
+        mode: 'minor',
+      }).map((chord) => chord.notes),
+    ).toEqual([
+      ['G', 'B', 'D'],
+      ['G#', 'C', 'D#'],
+      ['E', 'G#', 'B'],
+      ['G#', 'B', 'D'],
+    ]);
+    expect(
+      createProgression('G', ['I', 'bVII', 'bVI', 'IV']).map(
+        (chord) => chord.root,
+      ),
+    ).toEqual(['G', 'F', 'D#', 'C']);
+  });
   it('builds the minor example with diminished supertonic and major dominant', () => {
     expect(exampleMinorProgression.map((chord) => chord.notes)).toEqual([
       ['A', 'C', 'E'],

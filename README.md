@@ -149,7 +149,7 @@ createProgression('C', ['I', 'V', 'IV', 'vi']); // C, G, F, Am
 createProgression('G', ['I', 'V', 'IV', 'vi']); // G, D, C, Em
 ```
 
-Roots follow the major scale. Uppercase degrees select major chords and
+By default, roots follow the major scale. Uppercase degrees select major chords and
 lowercase degrees select minor chords; `VI` and `vi` have different qualities.
 Pass `{ mode: 'minor' }` as the third argument for natural-minor roots (the default
 is `{ mode: 'major' }`). Chord quality still follows the degree: `v` is minor and
@@ -163,8 +163,22 @@ createProgression('C', ['I', 'vii°', 'I']); // C, B diminished, C
 ```
 
 Selecting minor changes the scale roots, not the quality rules. Harmonic/melodic
-minor scales and altered degrees are not yet supported. See the **Minor-key
+minor scales are not yet supported. See the **Minor-key
 progression** demo and `src/progressions/example.ts`.
+
+Prefix any degree with `b` or `#` to lower or raise its scale root by one semitone.
+Quality is unchanged: `bII` is major, `bii` minor, and `#iv°` diminished.
+Alterations apply relative to the selected major or natural-minor scale, so in
+A minor `VII` has root G and `#VII` has root G-sharp. Only one prefix is supported.
+
+```ts
+createProgression('C', ['I', 'bVII', 'bVI', 'IV']); // C, A# (B-flat), G# (A-flat), F
+createProgression('A', ['i', '#vii°', 'i'], { mode: 'minor' }); // Am, G# diminished, Am
+```
+
+The **Altered scale degrees** demo plays the borrowed-chord example with automatic
+voice leading. Flat degree notation is supported; output notes still use the
+existing sharp-only spelling, so a B-flat chord is represented with root `A#`.
 Notes use sharp-only enharmonic spelling. The example plays one chord per cycle.
 
 Create a TypeScript file in `src/songs/` that default-exports a `Song`. Vite
