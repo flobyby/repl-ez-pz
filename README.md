@@ -494,6 +494,30 @@ loads on demand from the [Strudel sample collection](https://github.com/felixroo
 Acoustic uses Gretsch samples, with a soft snare in place of a dedicated rimshot.
 Selections last until the page is reloaded.
 
+## Drum pattern transformations
+
+`rotateDrumTrack(track, slots, timing?)` shifts every voice by integer grid slots,
+wrapping within its one-bar grid. Positive shifts move hits later; negative shifts
+move them earlier. `reverseDrumTrack(track, timing?)` mirrors the grid: slot zero
+becomes the last slot, and the last slot becomes zero. Reversal transforms hit
+positions; it does not reverse audio samples.
+
+```ts
+const shifted = rotateDrumTrack(drums, 8, createTiming(100));
+const reversed = reverseDrumTrack(drums, createTiming(100));
+```
+
+With eight subdivisions per quarter note, eight slots equal one beat. Both helpers
+preserve kit, gain, mute state, subdivisions, name, and meter override; they copy
+and sort hit arrays. The optional timing defaults to 120 BPM in 4/4 and supplies
+the inherited meter; a track's explicit meter takes precedence. Pass the same
+timing you will use for playback when the track inherits another meter. Inputs
+with hits outside the resolved bar or fractional grid sizes are rejected before
+transformation. Shifts must be safe integers. Empty voices remain empty.
+
+See `src/drums/example.ts` and the **Drum pattern transformations** demo for a
+syncopated 808 groove, its one-beat rotation, and its grid reversal at 100 BPM.
+
 ## Individual sound previews
 
 Open `/sound-library.html` from the Vite server to preview the configured

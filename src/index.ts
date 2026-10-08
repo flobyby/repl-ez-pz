@@ -40,6 +40,7 @@ export {
 } from './drums/lib/loops.js';
 export type { DrumLoop, DrumLoopId, DrumVoice } from './drums/lib/loops.js';
 export { DrumKit, drumKits } from './drums/lib/kits.js';
+export { rotateDrumTrack, reverseDrumTrack } from './drums/lib/transform.js';
 export {
   createTiming,
   timeSignature,
