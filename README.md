@@ -178,7 +178,33 @@ from low to high. An offset is required for every voice when provided. Inversion
 range from zero to the chord's note count minus one. Polyphony can also accept
 custom pitches, including doubled notes; an empty group is a rest. Strudel
 serialization is separate in `src/polyphony/strudel.ts`. Each example group lasts
-one cycle. Automatic voice leading is not included.
+one cycle.
+
+### Automatic voice leading
+
+`voiceLead(chords, options)` chooses closed inversions and octaves that minimize
+the sum of semitone movements between ascending voices at each transition.
+
+```ts
+const chords = createProgression('C', ['I', 'V', 'vi', 'IV']);
+const groups = voiceLead(chords).map(polyphony);
+const part = piano({ steps: groups });
+// C4 E4 G4 → B3 D4 G4 → C4 E4 A4 → C4 F4 A4
+```
+
+The inclusive range defaults to C3–B5; configure it with `minPitch` and `maxPitch`
+(each a `{ note, octave }` pitch). `octave` defaults to 4 and sets the preferred
+root position of the first chord. If that position does not fit, the nearest
+valid candidate is chosen. Ranges must span at most 10 octaves. All chords must
+have the same voice count; triads and major sevenths are supported separately.
+Empty input returns an empty sequence; impossible ranges throw `RangeError`.
+Ties favor the lower root octave, then the lower inversion. The algorithm makes
+local choices; it does not optimize the entire progression or its loop boundary,
+generate open voicings, or enforce classical counterpoint rules.
+
+See `src/voice-leading/example.ts` and the **Automatic voice leading** song for
+a piano comparison: four bars in root position followed by four bars using the
+helper. The pure helper uses the existing playback adapters without audio imports.
 
 ## Strumming
 
