@@ -1,4 +1,10 @@
 export { Chord } from './chords/chord.js';
+export {
+  createPattern,
+  repeatPattern,
+  transposePattern,
+} from './patterns/lib/pattern.js';
+export type { Pattern } from './patterns/lib/pattern.js';
 export { strum, strumPitches } from './strumming/lib/strum.js';
 export type { Strum, StrummedPitch } from './strumming/lib/strum.js';
 export { bass, guitar, piano } from './instruments/lib/instrument.js';

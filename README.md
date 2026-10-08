@@ -16,7 +16,7 @@ Strudel remains responsible for sound generation and playback. The library shoul
 - [x] Scenes / sections (reusable track groups with song-bar lengths)
 - [x] Song arrangement defined in advance
 - [x] Tempo / musical timing (shared BPM, beats/bars, per-track meter overrides)
-- [ ] Reusable sections and patterns
+- [x] Reusable sections and pitched patterns (snapshot, repeat, transpose)
 - [x] Sound library page to browse and play synths and samples
 
 ### Musical helpers
@@ -285,6 +285,33 @@ All durations must be finite and positive. Strums must fit each individual step.
 The loop length is the sum of all step lengths, including rests; sections still
 restart the track at their own boundaries. The **Variable note durations** demo
 and `src/tracks/example.ts` provide a four-beat phrase.
+
+## Reusable patterns
+
+`createPattern(steps)` captures a pitched phrase independently of its instrument.
+Use `repeatPattern(pattern, count)` to repeat it and `transposePattern(pattern,
+semitones)` to shift every voice. Pass the result's `steps` to any pitched track
+or instrument helper; existing sections and arrangements provide larger-scale reuse.
+
+```ts
+const phrase = createPattern([
+  timedStep(polyphony([{ note: 'C', octave: 4 }]), beats(1)),
+  timedStep(polyphony([]), beats(1)),
+  timedStep(polyphony([{ note: 'G', octave: 4 }]), beats(2)),
+]);
+const part = piano({
+  steps: repeatPattern(transposePattern(phrase, 7), 2).steps,
+});
+```
+
+Each operation copies pitches and duration overrides. Rests, doubled voices, and
+step ordering are preserved; transposition crosses octave boundaries and uses
+sharp spellings. Transpositions must be safe integer semitones; repeat counts
+must be positive safe integers. Empty patterns are supported. Steps without an
+explicit duration inherit their destination track's default, while bar durations
+follow that track's meter. Patterns do not carry sound, gain, meter, or strumming.
+Drum-pattern transformations are outside this initial pitched-pattern API.
+See `src/patterns/example.ts` and the **Reusable patterns** demo.
 
 ## Sections
 
