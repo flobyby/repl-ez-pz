@@ -5,12 +5,101 @@ import {
   exampleChords,
   exampleLedVoicings,
   exampleVoiceLeading,
+  exampleLoopChords,
 } from '../../src/voice-leading/example.js';
 
 const names = (pitches: ReturnType<typeof voiceChord>) =>
   pitches.map(({ note, octave }) => `${note}${octave}`);
 
 describe('voiceLead', () => {
+  it('reduces total loop movement and retains the same opening voicing', () => {
+    const greedy = voiceLead(exampleLoopChords);
+    const global = voiceLead(exampleLoopChords, {
+      strategy: 'global',
+      loop: true,
+    });
+    const cost = (groups: typeof greedy) =>
+      groups.reduce(
+        (sum, group, index) =>
+          sum +
+          group.reduce(
+            (total, pitch, voice) =>
+              total +
+              Math.abs(
+                pitchHeight(pitch) -
+                  pitchHeight(groups[(index + 1) % groups.length][voice]),
+              ),
+            0,
+          ),
+        0,
+      );
+    expect(cost(greedy)).toBe(24);
+    expect(cost(global)).toBe(12);
+    expect(global[0]).toEqual(greedy[0]);
+    expect(global.at(-1)).toEqual(global[0]);
+  });
+
+  it('matches exhaustive minimum costs for linear and looping phrases', () => {
+    const chords = [Chord.major('C'), Chord.major('D'), Chord.major('F')];
+    const options = { maxPitch: { note: 'B', octave: 4 } } as const;
+    const first = voiceLead(chords, options)[0];
+    const distance = (a: typeof first, b: typeof first) =>
+      a.reduce(
+        (sum, pitch, voice) =>
+          sum + Math.abs(pitchHeight(pitch) - pitchHeight(b[voice])),
+        0,
+      );
+    const candidates = chords.slice(1).map((chord) => {
+      const result: (typeof first)[] = [];
+      for (let octave = 2; octave <= 4; octave++)
+        for (let inversion = 0; inversion < 3; inversion++) {
+          const group = voiceChord(chord, { octave, inversion });
+          if (
+            group.every(
+              (pitch) => pitchHeight(pitch) >= 36 && pitchHeight(pitch) <= 59,
+            )
+          )
+            result.push(group);
+        }
+      return result;
+    });
+    for (const loop of [false, true]) {
+      const costs = candidates[0].flatMap((second) =>
+        candidates[1].map(
+          (third) =>
+            distance(first, second) +
+            distance(second, third) +
+            (loop ? distance(third, first) : 0),
+        ),
+      );
+      const led = voiceLead(chords, { ...options, strategy: 'global', loop });
+      const cost =
+        distance(led[0], led[1]) +
+        distance(led[1], led[2]) +
+        (loop ? distance(led[2], led[0]) : 0);
+      expect(cost).toBe(Math.min(...costs));
+      expect(led[0]).toEqual(first);
+      expect(
+        voiceLead(chords, { ...options, strategy: 'global', loop }),
+      ).toEqual(led);
+    }
+  });
+
+  it('supports empty and single-chord global loops and consistent seventh voices', () => {
+    const options = { strategy: 'global', loop: true } as const;
+    expect(voiceLead([], options)).toEqual([]);
+    expect(voiceLead([Chord.major('C')], options)).toEqual([
+      voiceChord(Chord.major('C')),
+    ]);
+    expect(
+      voiceLead([Chord.major7('C'), Chord.major7('F')], options).every(
+        (group) => group.length === 4,
+      ),
+    ).toBe(true);
+    expect(() => voiceLead(exampleLoopChords, { loop: true })).toThrow(
+      RangeError,
+    );
+  });
   it('keeps common tones and reduces movement in the example progression', () => {
     expect(exampleLedVoicings.map(names)).toEqual([
       ['C4', 'E4', 'G4'],

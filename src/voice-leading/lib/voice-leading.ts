@@ -12,6 +12,10 @@ export interface VoiceLeadingOptions {
   readonly maxPitch?: Pitch;
   /** Preferred root octave for the first chord. Defaults to 4. */
   readonly octave?: number;
+  /** Defaults to greedy. Global minimizes total movement after anchoring the first chord. */
+  readonly strategy?: 'greedy' | 'global';
+  /** Include last-to-first movement in global optimization. Defaults to false. */
+  readonly loop?: boolean;
 }
 
 const movement = (left: readonly Pitch[], right: readonly Pitch[]): number =>
@@ -21,7 +25,7 @@ const movement = (left: readonly Pitch[], right: readonly Pitch[]): number =>
     0,
   );
 
-/** Greedily minimizes movement of ascending voices using closed inversions. */
+/** Minimizes ascending-voice movement using closed inversions within a register. */
 export function voiceLead(
   chords: readonly Chord[],
   options: VoiceLeadingOptions = {},
@@ -30,7 +34,13 @@ export function voiceLead(
     minPitch = { note: 'C', octave: 3 },
     maxPitch = { note: 'B', octave: 5 },
     octave = 4,
+    strategy = 'greedy',
+    loop = false,
   } = options;
+  if (strategy !== 'greedy' && strategy !== 'global')
+    throw new RangeError('Voice-leading strategy must be greedy or global.');
+  if (loop && strategy !== 'global')
+    throw new RangeError('Loop optimization requires the global strategy.');
   for (const value of [minPitch.octave, maxPitch.octave, octave]) {
     if (!Number.isSafeInteger(value))
       throw new RangeError('Pitch octaves must be safe integers.');
@@ -49,11 +59,8 @@ export function voiceLead(
       'Voice leading requires the same voice count throughout.',
     );
 
-  const result: (readonly Pitch[])[] = [];
-  for (const chord of chords) {
-    const previous = result.at(-1) ?? voiceChord(chord, { octave });
-    let best: readonly Pitch[] | undefined;
-    let bestCost = Infinity;
+  const candidates = chords.map((chord) => {
+    const choices: (readonly Pitch[])[] = [];
     for (
       let rootOctave = minPitch.octave - 1;
       rootOctave <= maxPitch.octave;
@@ -67,17 +74,72 @@ export function voiceLead(
           )
         )
           continue;
-        const cost = movement(previous, candidate);
-        // Enumeration resolves ties by root octave, then inversion.
-        if (cost < bestCost) {
-          best = candidate;
-          bestCost = cost;
-        }
+        choices.push(candidate);
       }
     }
-    if (best === undefined)
+    if (choices.length === 0)
       throw new RangeError('No closed voicing fits the requested pitch range.');
-    result.push(best);
+    return choices;
+  });
+  if (chords.length === 0) return [];
+
+  // Anchor the first chord identically for either strategy.
+  const preferred = voiceChord(chords[0], { octave });
+  const first = candidates[0].reduce((best, candidate) =>
+    movement(preferred, candidate) < movement(preferred, best)
+      ? candidate
+      : best,
+  );
+  if (strategy === 'greedy') {
+    const result: (readonly Pitch[])[] = [first];
+    for (const choices of candidates.slice(1)) {
+      const previous = result[result.length - 1];
+      result.push(
+        choices.reduce((best, candidate) =>
+          movement(previous, candidate) < movement(previous, best)
+            ? candidate
+            : best,
+        ),
+      );
+    }
+    return result;
   }
+
+  // Dynamic programming stores the best predecessor for each voicing.
+  const layers: (readonly (readonly Pitch[])[])[] = [
+    [first],
+    ...candidates.slice(1),
+  ];
+  const predecessors: number[][] = [[0]];
+  let costs = [0];
+  for (let index = 1; index < layers.length; index++) {
+    const priorCosts = costs;
+    const parents: number[] = [];
+    costs = layers[index].map((candidate) => {
+      let bestCost = Infinity;
+      let parent = 0;
+      layers[index - 1].forEach((previous, previousIndex) => {
+        const cost = priorCosts[previousIndex] + movement(previous, candidate);
+        if (cost < bestCost) {
+          bestCost = cost;
+          parent = previousIndex;
+        }
+      });
+      parents.push(parent);
+      return bestCost;
+    });
+    predecessors.push(parents);
+  }
+  const last = layers[layers.length - 1];
+  const finalCosts = costs.map(
+    (cost, index) => cost + (loop ? movement(last[index], first) : 0),
+  );
+  let choice = finalCosts.indexOf(Math.min(...finalCosts));
+  const result: (readonly Pitch[])[] = [];
+  for (let index = layers.length - 1; index >= 0; index--) {
+    result.push(layers[index][choice]);
+    choice = predecessors[index][choice];
+  }
+  result.reverse();
   return result;
 }

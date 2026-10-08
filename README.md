@@ -240,13 +240,27 @@ root position of the first chord. If that position does not fit, the nearest
 valid candidate is chosen. Ranges must span at most 10 octaves. All chords must
 have the same voice count; triads and major sevenths are supported separately.
 Empty input returns an empty sequence; impossible ranges throw `RangeError`.
-Ties favor the lower root octave, then the lower inversion. The algorithm makes
-local choices; it does not optimize the entire progression or its loop boundary,
-generate open voicings, or enforce classical counterpoint rules.
+The default `strategy: 'greedy'` makes local choices. Use `strategy: 'global'` to
+minimize total movement across the entire progression; add `loop: true` to include
+the transition from the last chord back to the first. Loop optimization requires
+the global strategy. Both strategies anchor the first chord to the candidate
+nearest its preferred root position, so global optimization is relative to that
+fixed opening voicing.
+
+```ts
+const groups = voiceLead(chords, { strategy: 'global', loop: true }).map(
+  polyphony,
+);
+```
+
+Equal-cost choices use candidate order: lower root octave, then lower inversion.
+The helper does not generate open voicings or enforce classical counterpoint rules.
 
 See `src/voice-leading/example.ts` and the **Automatic voice leading** song for
 a piano comparison: four bars in root position followed by four bars using the
 helper. The pure helper uses the existing playback adapters without audio imports.
+The **Voice leading: smoother loops** demo compares two repetitions of C–D–C
+with greedy choices against two repetitions optimized across the loop boundary.
 
 ## Strumming
 

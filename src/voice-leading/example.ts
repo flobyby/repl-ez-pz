@@ -10,6 +10,29 @@ import { voiceLead } from './lib/voice-leading.js';
 export const exampleChords = createProgression('C', ['I', 'V', 'vi', 'IV']);
 export const exampleLedVoicings = voiceLead(exampleChords);
 
+/** Repeating C–D–C demonstrates a return to the opening voicing. */
+export const exampleLoopChords = createProgression('C', ['I', 'II', 'I']);
+export const exampleLoopVoiceLeading = createArrangement(
+  [
+    { name: 'Greedy loop', voicings: voiceLead(exampleLoopChords) },
+    {
+      name: 'Optimized loop',
+      voicings: voiceLead(exampleLoopChords, {
+        strategy: 'global',
+        loop: true,
+      }),
+    },
+  ].map(({ name, voicings }) => ({
+    section: createSection({
+      name,
+      bars: 3,
+      tracks: [piano({ steps: voicings.map(polyphony) })],
+    }),
+    repeat: 2,
+  })),
+  createTiming(100),
+);
+
 /** Four bars of root positions, then the same harmony with smaller movements. */
 export const exampleVoiceLeading = createArrangement(
   [
