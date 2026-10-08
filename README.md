@@ -116,6 +116,10 @@ npm run lint
 
 ## Running the demos
 
+See [START.md](START.md) for Windows PowerShell and WSL setup, startup,
+and switching between environments. Windows also has a `start.ps1` launcher;
+WSL uses the npm commands below with Linux Node.js and npm.
+
 Start Vite from the project root:
 
 ```sh

@@ -22,3 +22,11 @@
 - Add unit tests for every significant feature and run the relevant tests after implementation.
 - Write code and comments in English.
 - Keep an up-to-date example file in the folder for each feature.
+
+## Windows and WSL environments
+
+- Support both native Windows (PowerShell) and WSL (Linux shell). Check the active environment and available Node/npm commands before choosing shell commands; do not assume historical absolute paths still apply.
+- Use repository-relative paths in documentation and shared memory where practical. The same tracked instructions and vault apply in both environments.
+- On Windows, use `./start.ps1` from PowerShell or the npm scripts. In WSL, use Linux Node/npm and `npm run dev`; see `START.md` for installation and startup commands.
+- Keep separate dependency installations for Windows and WSL. Prefer separate checkouts, with the WSL checkout in its Linux filesystem; do not reuse `node_modules` across operating systems. Use `npm ci` to recreate dependencies from the lockfile after moving a checkout between environments.
+- Use the same npm validation scripts in both environments. Report which environment was tested; do not imply that Windows, WSL, or browser audio was verified when it was not.
