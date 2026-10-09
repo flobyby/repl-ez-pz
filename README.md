@@ -6,6 +6,32 @@ Build a small TypeScript library on top of Strudel for **musical composition**, 
 
 Strudel remains responsible for sound generation and playback. The library should provide higher-level abstractions for composing songs.
 
+## Composition studio
+
+Run `npm run dev` and open the URL printed by Vite (usually
+`http://localhost:5173/`). The home page pairs a visual chord composer with
+code, and an **Explore examples** browser with search, categories, source files,
+and shared playback controls. The existing sound/drum libraries and tour remain
+available from the header.
+
+In **Compose**, choose a key, scale, instrument, tempo, voicing, spacing, and
+chord degrees. The phrase preview and generated TypeScript update together.
+**Edit project JSON** provides an editable in-browser project definition: apply
+it to update the controls, or reset an unapplied draft. Playback uses a snapshot;
+changes take effect on the next Play. Incomplete 4/4 bars end with a rest.
+
+**Save in browser** stores one project locally; **Load saved** restores it.
+**Export JSON / Import JSON** transfers projects between browsers. Imports are
+validated before replacing the current project. These version-1 projects cover
+a single chord-progression track; visual drums, multiple tracks, and section
+editing are future extensions.
+
+Generated TypeScript uses the existing composition API and can be copied into a
+repository-root `composition.ts` for integration into a browser entry point.
+The editable panel currently accepts project JSON, not arbitrary TypeScript.
+Both visual and JSON edits share the pure model in `src/composer/lib/project.ts`;
+Strudel remains isolated in the playback adapter. See `src/composer/example.ts`.
+
 ## Main features
 
 ### Composition
@@ -430,6 +456,29 @@ explicit duration inherit their destination track's default, while bar durations
 follow that track's meter. Patterns do not carry sound, gain, meter, or strumming.
 Drum-pattern transformations are outside this initial pitched-pattern API.
 See `src/patterns/example.ts` and the **Reusable patterns** demo.
+
+### Pattern variations
+
+`reversePattern(pattern)` reverses step order, keeping each note/chord/rest with
+its duration and preserving simultaneous voice order. `stretchPattern(pattern,
+factor, defaultDuration?)` multiplies every step duration: 2 doubles the phrase
+length, while 0.5 halves it. It copies pitches without changing them.
+
+```ts
+const backwards = reversePattern(phrase);
+const slowerPhrase = stretchPattern(phrase, 2);
+const fasterPhrase = stretchPattern(phrase, 0.5, beats(1));
+```
+
+Stretch factors must be finite and positive. Steps with explicit durations keep
+their beat/bar units. Steps without durations use the supplied `defaultDuration`
+(default one bar) and become explicit timed steps. Pass the destination track's
+default when it differs; stretched steps then keep their durations even if the
+track's default changes. Bar durations still follow the destination meter. These
+timed steps require timed playback; a track's strum must still fit each step.
+Empty patterns work, and durations that overflow or underflow are rejected.
+The **Pattern variations: reverse and stretch** demo compares the original
+one-bar piano phrase, its reversal, and a two-bar stretch at 100 BPM.
 
 ## Sections
 

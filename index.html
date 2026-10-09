@@ -3,19 +3,97 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Strudel Composition Library</title>
+    <meta name="theme-color" content="#f5f3ed" />
+    <title>Composition studio · repl-ez-pz</title>
   </head>
   <body>
-    <h1>Strudel Composition Library</h1>
-    <p>Choose a song to play.</p>
-    <button id="discover" type="button" aria-haspopup="dialog">
-      Take a discovery tour
-    </button>
-    <p><a href="/sound-library.html">Open the sound library</a></p>
-    <p><a href="/drum-library.html">Open the drum loop library</a></p>
-    <p id="status" aria-live="polite"></p>
-    <button id="stop">Stop</button>
-    <ul id="songs" tabindex="-1"></ul>
+    <header class="site-header">
+      <a class="brand" href="/"
+        >repl<span>ez</span>pz <small>COMPOSITION STUDIO</small></a
+      >
+      <nav aria-label="Libraries">
+        <a href="/sound-library.html">Sounds ↗</a
+        ><a href="/drum-library.html">Drum grooves ↗</a
+        ><button id="discover" type="button" aria-haspopup="dialog">
+          Take a tour
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">A LITTLE THEORY. A LOT OF POSSIBILITY.</p>
+        <h1>Make room for<br /><em>your next idea.</em></h1>
+        <p>
+          Build a progression, explore a groove, or borrow a few lines of
+          code.<br />One musical idea, many ways to make it yours.
+        </p>
+      </section>
+      <div class="workspace-tabs" role="group" aria-label="Workspace">
+        <button id="show-composer" aria-pressed="true">
+          01 <span>Compose</span></button
+        ><button id="show-demos" aria-pressed="false">
+          02 <span>Explore examples</span>
+        </button>
+      </div>
+      <section id="composer" aria-label="Chord composer"></section>
+      <section id="demo-browser" aria-label="Example browser" hidden>
+        <div class="browser-heading">
+          <div>
+            <p class="eyebrow">THE IDEA LIBRARY</p>
+            <h2>Find your starting point.</h2>
+          </div>
+          <label class="search-label"
+            >Search examples<input
+              id="search"
+              type="search"
+              placeholder="Try chords, drums, or timing…"
+          /></label>
+        </div>
+        <div
+          id="categories"
+          class="category-filters"
+          role="group"
+          aria-label="Example categories"
+        ></div>
+        <p id="result-count" class="muted" aria-live="polite"></p>
+        <div class="browser-layout">
+          <div>
+            <ul id="songs" class="demo-grid" tabindex="-1"></ul>
+            <p id="empty-results" hidden>
+              No matching examples. Try another search or category.
+            </p>
+          </div>
+          <aside class="source-panel" aria-labelledby="source-title">
+            <p class="eyebrow">UNDER THE HOOD</p>
+            <h2 id="source-title">Example source</h2>
+            <p id="source-description" class="muted"></p>
+            <label for="source-file">Source file</label
+            ><select id="source-file"></select>
+            <div class="code-toolbar">
+              <span>TypeScript · actual project source</span
+              ><button id="copy-source">Copy code</button>
+            </div>
+            <pre
+              tabindex="0"
+              aria-label="Example TypeScript source"
+            ><code id="source-code"></code></pre>
+            <p class="muted">
+              Imports are relative to the selected source file. These examples
+              use the same library as the composer.
+            </p>
+            <p id="copy-status" role="status"></p>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer class="transport" aria-label="Playback controls">
+      <div class="transport-dot" id="transport-dot"></div>
+      <div class="transport-info">
+        <span class="eyebrow">NOW PLAYING</span>
+        <p id="status" aria-live="polite">Ready when you are.</p>
+      </div>
+      <button id="stop" disabled>■ Stop</button>
+    </footer>
     <script type="module" src="/src/home.ts"></script>
   </body>
 </html>

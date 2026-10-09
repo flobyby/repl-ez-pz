@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import ts from 'typescript';
+import * as composition from '../../src/index.js';
+import { exampleProject } from '../../src/composer/example.js';
+import {
+  parseProject,
+  readProject,
+  serializeProject,
+  projectArrangement,
+  projectCode,
+} from '../../src/composer/lib/project.js';
+import { arrangementDurationInBeats } from '../../src/arrangements/lib/arrangement.js';
+
+describe('composer projects', () => {
+  it('round-trips portable JSON without sharing caller-owned chord arrays', () => {
+    const source = {
+      ...exampleProject,
+      degrees: ['ii7', 'V7', 'Imaj7'],
+      tonic: 'Bb',
+      spacing: 'drop2',
+    };
+    const project = parseProject(source);
+    expect(readProject(serializeProject(project))).toEqual(project);
+    source.degrees[0] = 'I';
+    expect(project.degrees[0]).toBe('ii7');
+    expect(project.tonic).toBe('Bb');
+  });
+  it('compiles the project to the existing pure arrangement model with bar padding', () => {
+    const project = parseProject({
+      ...exampleProject,
+      degrees: ['I', 'V', 'IV'],
+      beatsPerChord: 1.5,
+    });
+    const arrangement = projectArrangement(project);
+    expect(arrangementDurationInBeats(arrangement)).toBe(8);
+    const track = arrangement.entries[0].section.tracks[0];
+    expect(track.instrument).toBe('piano');
+    expect(track.steps.map((step) => step.duration?.value)).toEqual([
+      1.5, 1.5, 1.5, 3.5,
+    ]);
+    expect(track.steps.at(-1)?.pitches).toEqual([]);
+  });
+  it('generates valid TypeScript that executes to the same arrangement as the preview', () => {
+    for (const project of [
+      exampleProject,
+      parseProject({
+        ...exampleProject,
+        name: 'Quotes " and </script>',
+        voicing: 'root',
+        degrees: ['I', 'V7', 'i7'],
+        instrument: 'guitar',
+        spacing: 'drop2',
+        beatsPerChord: 1.5,
+      }),
+    ]) {
+      const source = projectCode(project);
+      const transpiled = ts.transpileModule(source, {
+        compilerOptions: {
+          target: ts.ScriptTarget.ES2022,
+          module: ts.ModuleKind.ESNext,
+        },
+        reportDiagnostics: true,
+      });
+      expect(transpiled.diagnostics).toEqual([]);
+      const body = transpiled.outputText
+        .replace(/^import .*;$/gm, '')
+        .replace('await playArrangement(arrangement);', 'return arrangement;');
+      const execute = new Function(...Object.keys(composition), body);
+      expect(execute(...Object.values(composition))).toEqual(
+        projectArrangement(project),
+      );
+      expect(source).toContain(JSON.stringify(project.name));
+      expect(source).toContain(`createTiming(${project.bpm})`);
+    }
+  });
+  it('rejects invalid imports and unsupported versions before replacing a project', () => {
+    for (const data of [
+      null,
+      [],
+      { ...exampleProject, version: 2 },
+      { ...exampleProject, tonic: 'H' },
+      { ...exampleProject, degrees: ['garbage'] },
+      { ...exampleProject, degrees: [] },
+      { ...exampleProject, degrees: Array(17).fill('I') },
+      { ...exampleProject, bpm: 0 },
+      { ...exampleProject, octave: 2.5 },
+      { ...exampleProject, beatsPerChord: Infinity },
+      { ...exampleProject, instrument: 'unknown' },
+    ])
+      expect(() => parseProject(data)).toThrow();
+    expect(() => readProject('{')).toThrow();
+    expect(() => readProject(' '.repeat(100_001))).toThrow();
+  });
+  it('allows mixed chord sizes with root voicings but explains smooth-voicing restrictions', () => {
+    expect(() =>
+      parseProject({ ...exampleProject, degrees: ['I', 'V7'] }),
+    ).toThrow('equal voice counts');
+    expect(
+      parseProject({ ...exampleProject, degrees: ['I', 'V7'], voicing: 'root' })
+        .degrees,
+    ).toEqual(['I', 'V7']);
+  });
+});

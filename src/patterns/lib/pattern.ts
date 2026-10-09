@@ -2,6 +2,12 @@ import type { Note } from '../../chords/chord.js';
 import { polyphony } from '../../polyphony/lib/polyphony.js';
 import { pitchHeight } from '../../voicings/lib/voicing.js';
 import { timedStep, type TrackStep } from '../../tracks/lib/step.js';
+import {
+  bars,
+  durationInBeats,
+  timeSignature,
+  type Duration,
+} from '../../timing/lib/timing.js';
 
 /** A reusable pitched phrase; sound and inherited timing belong to its track. */
 export interface Pattern {
@@ -30,6 +36,29 @@ export function createPattern(steps: readonly TrackStep[]): Pattern {
       step.duration ? timedStep(step, step.duration) : polyphony(step.pitches),
     ),
   };
+}
+
+/** Reverses the step sequence; durations stay attached to their notes or rests. */
+export function reversePattern(pattern: Pattern): Pattern {
+  return createPattern([...pattern.steps].reverse());
+}
+
+/** Scales rhythm, resolving inherited steps against a supplied default (one bar). */
+export function stretchPattern(
+  pattern: Pattern,
+  factor: number,
+  defaultDuration: Duration = bars(1),
+): Pattern {
+  if (!Number.isFinite(factor) || factor <= 0)
+    throw new RangeError('Rhythm stretch factor must be finite and positive.');
+  if (!Number.isFinite(durationInBeats(defaultDuration, timeSignature(4))))
+    throw new RangeError('Default step duration is too large.');
+  return createPattern(
+    pattern.steps.map((step) => {
+      const duration = step.duration ?? defaultDuration;
+      return timedStep(step, { ...duration, value: duration.value * factor });
+    }),
+  );
 }
 
 /** Expands whole-phrase repetitions into independent steps. */

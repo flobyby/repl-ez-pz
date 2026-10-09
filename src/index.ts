@@ -5,6 +5,8 @@ export {
   createPattern,
   repeatPattern,
   transposePattern,
+  reversePattern,
+  stretchPattern,
 } from './patterns/lib/pattern.js';
 export type { Pattern } from './patterns/lib/pattern.js';
 export { strum, strumPitches } from './strumming/lib/strum.js';

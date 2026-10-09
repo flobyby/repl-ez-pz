@@ -3,7 +3,10 @@ import { DiscoveryTour } from './lib/tour.js';
 import './tour.css';
 
 /** Native dialog supplies modal focus containment and Escape-to-close. */
-export function mountDiscoveryTour(trigger: HTMLButtonElement): void {
+export function mountDiscoveryTour(
+  trigger: HTMLButtonElement,
+  revealDemo?: (id: string) => void,
+): void {
   const tour = new DiscoveryTour(discoverySteps);
   const dialog = document.createElement('dialog');
   dialog.className = 'discovery-tour';
@@ -72,6 +75,7 @@ export function mountDiscoveryTour(trigger: HTMLButtonElement): void {
       dialog.addEventListener(
         'close',
         () => {
+          revealDemo?.(href.slice(1));
           const target = document.getElementById(href.slice(1));
           target?.scrollIntoView({ block: 'center' });
           target?.focus({ preventScroll: true });
