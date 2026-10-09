@@ -6,9 +6,10 @@ export function mountMelodyEditor(
   container: HTMLElement,
   initial: readonly (Pitch | null)[],
   initialWeights: readonly number[],
+  initialTies: readonly boolean[],
   onChange: () => void,
 ) {
-  container.innerHTML = `<div class="timeline-heading"><div><p class="eyebrow">THE MELODY</p><h3>Choose your notes.</h3></div><button id="add-melody-step" type="button">＋ Add step</button></div><p class="field-help">Steps share the whole chord phrase in proportion to their length weights. A weight of 2 lasts twice as long as 1. Choose a note and octave, or a rest. Melody notes stay fixed when you change the key.</p><div id="melody-steps" class="melody-steps"></div>`;
+  container.innerHTML = `<div class="timeline-heading"><div><p class="eyebrow">THE MELODY</p><h3>Choose your notes.</h3></div><button id="add-melody-step" type="button">＋ Add step</button></div><p class="field-help">Steps share the whole chord phrase in proportion to their length weights. A weight of 2 lasts twice as long as 1. Choose a note and octave, or a rest. Melody notes stay fixed when you change the key. Tie identical adjacent notes to sustain without another attack.</p><div id="melody-steps" class="melody-steps"></div>`;
   const rows = container.querySelector<HTMLDivElement>('#melody-steps')!;
   const add = container.querySelector<HTMLButtonElement>('#add-melody-step')!;
   let melody = initial;
@@ -34,9 +35,31 @@ export function mountMelodyEditor(
       (input) => Number(input.value),
     );
   }
+  function readTies(): boolean[] {
+    return Array.from(
+      rows.querySelectorAll<HTMLInputElement>('.melody-tie input'),
+      (input) => input.checked,
+    );
+  }
+  function syncTies(): void {
+    const pitches = read();
+    Array.from(
+      rows.querySelectorAll<HTMLInputElement>('.melody-tie input'),
+    ).forEach((input, index) => {
+      const pitch = pitches[index];
+      const previous = pitches[index - 1];
+      input.disabled =
+        !pitch ||
+        !previous ||
+        pitch.note !== previous.note ||
+        pitch.octave !== previous.octave;
+      if (input.disabled) input.checked = false;
+    });
+  }
   function fill(
     next: readonly (Pitch | null)[],
     weights: readonly number[],
+    ties: readonly boolean[],
   ): void {
     melody = parseMelody(next);
     rows.replaceChildren();
@@ -76,16 +99,22 @@ export function mountMelodyEditor(
       remove.addEventListener('click', () => {
         const next = [...read()];
         const weights = readWeights();
+        const ties = readTies();
         next.splice(index, 1);
         weights.splice(index, 1);
-        fill(next, weights);
+        ties.splice(index, 1);
+        fill(next, weights, ties);
         onChange();
       });
       note.addEventListener('change', () => {
         octave.disabled = note.value === 'rest';
+        syncTies();
         onChange();
       });
-      octave.addEventListener('change', onChange);
+      octave.addEventListener('change', () => {
+        syncTies();
+        onChange();
+      });
       const lengthLabel = document.createElement('label');
       lengthLabel.textContent = `Length ×`;
       const length = document.createElement('input');
@@ -98,17 +127,30 @@ export function mountMelodyEditor(
       length.setAttribute('aria-label', `Length weight for step ${index + 1}`);
       length.addEventListener('input', onChange);
       lengthLabel.append(length);
-      row.append(noteLabel, octaveLabel, lengthLabel, remove);
+      const tieLabel = document.createElement('label');
+      tieLabel.className = 'melody-tie';
+      const tie = document.createElement('input');
+      tie.type = 'checkbox';
+      tie.checked = ties[index];
+      tie.setAttribute('aria-label', `Tie step ${index + 1} to previous note`);
+      tie.addEventListener('change', onChange);
+      tieLabel.append(tie, ' Tie previous');
+      row.append(noteLabel, octaveLabel, lengthLabel, remove, tieLabel);
       rows.append(row);
     });
+    syncTies();
     add.disabled = melody.length >= 32;
   }
   add.addEventListener('click', () => {
     const next = read();
     if (next.length >= 32) return;
-    fill([...next, { note: 'C', octave: 4 }], [...readWeights(), 1]);
+    fill(
+      [...next, { note: 'C', octave: 4 }],
+      [...readWeights(), 1],
+      [...readTies(), false],
+    );
     onChange();
   });
-  fill(initial, initialWeights);
-  return { read, fill, readWeights };
+  fill(initial, initialWeights, initialTies);
+  return { read, fill, readWeights, readTies };
 }

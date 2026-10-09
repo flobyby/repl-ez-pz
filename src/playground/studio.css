@@ -838,3 +838,16 @@ code,
   padding: 8px 4px;
   font-size: 12px;
 }
+
+.melody-tie {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.melody-tie input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--green);
+}

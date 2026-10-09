@@ -99,6 +99,7 @@ export function mountComposer(
     get('#melody-editor'),
     part().tracks[0].melody,
     part().tracks[0].melodyWeights,
+    part().tracks[0].melodyTies,
     update,
   );
   const labels: Record<string, string> = {
@@ -356,7 +357,7 @@ export function mountComposer(
   }
   function fillTrack(): void {
     const track = part().tracks[activeTrack];
-    melodyEditor.fill(track.melody, track.melodyWeights);
+    melodyEditor.fill(track.melody, track.melodyWeights, track.melodyTies);
     rhythm = [...track.rhythm];
     renderRhythm();
     field('trackName').value = track.name;
@@ -458,7 +459,7 @@ export function mountComposer(
   function update(): boolean {
     try {
       project = parseProject({
-        version: 7,
+        version: 8,
         name: field('name').value,
         bpm: Number(field('bpm').value),
         sections: project.sections.map((section, index) =>
@@ -473,6 +474,7 @@ export function mountComposer(
                         rhythm,
                         melody: melodyEditor.read(),
                         melodyWeights: melodyEditor.readWeights(),
+                        melodyTies: melodyEditor.readTies(),
                         instrument: field('instrument').value,
                         spacing: field('spacing').value,
                         octave: Number(field('octave').value),

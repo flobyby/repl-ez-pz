@@ -36,13 +36,14 @@ Saving is explicit; there is no cloud sync or automatic project opening.
 **Export JSON / Import JSON** transfers one portable song between browsers.
 Imported songs become unsaved projects and cannot overwrite the previously
 open library entry. Imports are validated before replacing the composition.
-Version-7 projects cover
+Version-8 projects cover
 1–16 ordered sections, each with 1–8 pitched tracks and an optional drum track.
 Version-1/2/3 files and browser saves migrate into a single section, preserving
 the original musical recipe; version-1 projects receive disabled drums.
 Version-4 sections migrate with sustained notes in each pitched track;
 version-5 rhythm patterns are preserved. Older tracks receive an inactive
-default melody. Version-6 melodies migrate with equal length weights.
+default melody. Version-6 melodies migrate with equal length weights; older melodies
+migrate with ties disabled.
 
 The **Song sections** controls select, name, add, duplicate, remove, and move
 parts earlier/later. Each section has its own key, scale, chords, beats per
@@ -93,8 +94,16 @@ keeps its own phrase; switching to chord/bass voicing retains it for later.
 Chord rhythm, spacing, and root-octave controls are inactive in melody mode.
 Instrument, volume, and mute still apply. Projects, browser saves, and generated
 TypeScript include melody notes/rests. See `exampleMelodyProject` in
-`src/composer/example.ts`. See `exampleWeightedMelodyProject` for mixed note/rest lengths. Ties and a
-piano roll remain future extensions.
+`src/composer/example.ts`. See `exampleWeightedMelodyProject` for mixed note/rest lengths. A piano roll remains a future extension.
+
+**Tie previous** joins a melody slot to the preceding identical note and octave.
+A chain of tied slots produces one note event with their combined length,
+without retriggering at the joins. Untied repeated notes remain separate
+attacks. Ties cannot begin a phrase, cross a rest, change pitch/octave, or cross
+a section/loop boundary. The control is disabled where a tie is unavailable;
+note, octave, rest, and removal edits clear ties that no longer match. Invalid
+JSON ties are rejected before replacing the open song. See
+`exampleTiedMelodyProject` in `src/composer/example.ts`.
 
 The **Build a groove** panel provides a one-bar, four-voice drum grid (kick,
 snare, hi-hat, rimshot). Toggle hits, choose a kit and volume, or use **Rock

@@ -28,6 +28,8 @@ export interface ComposerTrack {
   /** Equal note/rest slots across the entire section phrase. */
   readonly melody: readonly (Pitch | null)[];
   readonly melodyWeights: readonly number[];
+  /** Join this slot to the preceding identical pitch without another attack. */
+  readonly melodyTies: readonly boolean[];
 }
 export function defaultComposerTrack(): ComposerTrack {
   return {
@@ -41,6 +43,7 @@ export function defaultComposerTrack(): ComposerTrack {
     rhythm: [true],
     melody: [{ note: 'C', octave: 4 }],
     melodyWeights: [1],
+    melodyTies: [false],
   };
 }
 export function bassComposerTrack(): ComposerTrack {
@@ -58,6 +61,7 @@ export function melodyComposerTrack(): ComposerTrack {
     name: 'Melody',
     voicing: 'melody',
     melodyWeights: [1, 1, 1, 1],
+    melodyTies: [false, false, false, false],
     melody: [
       { note: 'C', octave: 4 },
       { note: 'E', octave: 4 },
@@ -147,6 +151,27 @@ export function parseComposerTrack(value: unknown): ComposerTrack {
     throw new RangeError(
       'Each melody step needs a length weight between 0.25 and 16.',
     );
+  if (
+    !Array.isArray(data.melodyTies) ||
+    data.melodyTies.length !== melody.length ||
+    data.melodyTies.some((tie) => typeof tie !== 'boolean')
+  )
+    throw new RangeError('Each melody step needs a true/false tie flag.');
+  data.melodyTies.forEach((tie, index) => {
+    const pitch = melody[index];
+    const previous = melody[index - 1];
+    if (
+      tie &&
+      (index === 0 ||
+        pitch === null ||
+        !previous ||
+        pitch.note !== previous.note ||
+        pitch.octave !== previous.octave)
+    )
+      throw new RangeError(
+        'A melody tie must follow the same note and octave, without a rest.',
+      );
+  });
   return {
     name: data.name.trim(),
     instrument,
@@ -158,7 +183,20 @@ export function parseComposerTrack(value: unknown): ComposerTrack {
     rhythm: [...data.rhythm],
     melody,
     melodyWeights: [...data.melodyWeights],
+    melodyTies: [...data.melodyTies],
   };
+}
+/** Merge validated tie chains into one note event, preserving total length. */
+export function melodySegments(
+  track: ComposerTrack,
+): { pitch: Pitch | null; weight: number }[] {
+  const segments: { pitch: Pitch | null; weight: number }[] = [];
+  track.melody.forEach((pitch, index) => {
+    if (track.melodyTies[index])
+      segments[segments.length - 1].weight += track.melodyWeights[index];
+    else segments.push({ pitch, weight: track.melodyWeights[index] });
+  });
+  return segments;
 }
 export function composerTrack(
   track: ComposerTrack,
@@ -195,11 +233,11 @@ export function composerTrack(
             );
   const steps =
     track.voicing === 'melody'
-      ? track.melody.map((pitch, index) =>
+      ? melodySegments(track).map(({ pitch, weight }) =>
           timedStep(
             polyphony(pitch === null ? [] : [pitch]),
             beats(
-              (chords.length * beatsPerChord * track.melodyWeights[index]) /
+              (chords.length * beatsPerChord * weight) /
                 track.melodyWeights.reduce((sum, weight) => sum + weight, 0),
             ),
           ),
@@ -231,7 +269,13 @@ export function composerTrackCode(
   if (track.voicing === 'melody')
     return `const melody${index}: readonly (Pitch | null)[] = ${JSON.stringify(track.melody)};
 const weights${index} = ${JSON.stringify(track.melodyWeights)};
-const steps${index} = melody${index}.map((pitch, step) => timedStep(polyphony(pitch === null ? [] : [pitch]), beats(chords.length * ${beatsPerChord} * weights${index}[step] / weights${index}.reduce((sum, weight) => sum + weight, 0))));
+const ties${index} = ${JSON.stringify(track.melodyTies)};
+const segments${index}: { pitch: Pitch | null; weight: number }[] = [];
+melody${index}.forEach((pitch, step) => {
+  if (ties${index}[step]) segments${index}[segments${index}.length - 1].weight += weights${index}[step];
+  else segments${index}.push({ pitch, weight: weights${index}[step] });
+});
+const steps${index} = segments${index}.map(({ pitch, weight }) => timedStep(polyphony(pitch === null ? [] : [pitch]), beats(chords.length * ${beatsPerChord} * weight / weights${index}.reduce((sum, weight) => sum + weight, 0))));
 ${rest > 0 ? `steps${index}.push(timedStep(polyphony([]), beats(${rest})));\n` : ''}const track${index} = ${track.instrument}({ name: ${JSON.stringify(track.name)}, gain: ${track.gain}, muted: ${track.muted}, steps: steps${index} });
 `;
   const voicing =

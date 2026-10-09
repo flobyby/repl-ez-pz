@@ -8,7 +8,7 @@ import {
 import { parseProject } from './lib/project.js';
 
 export const exampleProject = parseProject({
-  version: 7,
+  version: 8,
   name: 'My first progression',
   bpm: 100,
   sections: [
@@ -110,6 +110,29 @@ export const exampleWeightedMelodyProject = parseProject({
     tracks: section.tracks.map((track) =>
       track.voicing === 'melody'
         ? { ...track, melodyWeights: [1, 2, 1, 4] }
+        : track,
+    ),
+  })),
+});
+
+/** Three tied C4 slots sound as one long note, followed by a rest. */
+export const exampleTiedMelodyProject = parseProject({
+  ...exampleWeightedMelodyProject,
+  name: 'A sustained melody',
+  sections: exampleWeightedMelodyProject.sections.map((section) => ({
+    ...section,
+    tracks: section.tracks.map((track) =>
+      track.voicing === 'melody'
+        ? {
+            ...track,
+            melody: [
+              { note: 'C', octave: 4 },
+              { note: 'C', octave: 4 },
+              { note: 'C', octave: 4 },
+              null,
+            ],
+            melodyTies: [false, true, true, false],
+          }
         : track,
     ),
   })),
