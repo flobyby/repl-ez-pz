@@ -5,12 +5,16 @@ export interface Pitch {
   readonly octave: number;
 }
 
+export type VoicingSpacing = 'closed' | 'drop2';
+
 export interface VoicingOptions {
   /** Octave of the root before inversion. Defaults to 4. */
   readonly octave?: number;
   /** Number of bottom notes moved up an octave. Defaults to 0. */
   readonly inversion?: number;
-  /** Octave shifts for each voice after inversion, before sorting by pitch. */
+  /** Drop-2 lowers the second-highest voice one octave. Defaults to closed. */
+  readonly spacing?: VoicingSpacing;
+  /** Octave shifts for each voice after inversion and spacing, before sorting. */
   readonly octaveOffsets?: readonly number[];
 }
 
@@ -38,7 +42,14 @@ export function voiceChord(
   chord: Chord,
   options: VoicingOptions = {},
 ): readonly Pitch[] {
-  const { octave = 4, inversion = 0, octaveOffsets } = options;
+  const {
+    octave = 4,
+    inversion = 0,
+    spacing = 'closed',
+    octaveOffsets,
+  } = options;
+  if (spacing !== 'closed' && spacing !== 'drop2')
+    throw new RangeError('Voicing spacing must be closed or drop2.');
   if (!Number.isSafeInteger(octave))
     throw new RangeError('Octave must be an integer.');
   if (
@@ -71,7 +82,10 @@ export function voiceChord(
   return inverted
     .map((pitch, index) => ({
       ...pitch,
-      octave: pitch.octave + (octaveOffsets?.[index] ?? 0),
+      octave:
+        pitch.octave +
+        (spacing === 'drop2' && index === inverted.length - 2 ? -1 : 0) +
+        (octaveOffsets?.[index] ?? 0),
     }))
     .sort((left, right) => pitchHeight(left) - pitchHeight(right));
 }

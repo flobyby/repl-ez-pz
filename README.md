@@ -215,16 +215,26 @@ const together = polyphony(voiceChord(chord));
 ```
 
 `octave` sets the root octave before inversion. Inversion moves bottom notes up
-an octave; `octaveOffsets` then shifts individual voices, and results are sorted
+an octave. Optional `spacing: 'drop2'` then lowers the second-highest voice one
+octave; `octaveOffsets` finally shifts individual voices, and results are sorted
 from low to high. An offset is required for every voice when provided. Inversions
 range from zero to the chord's note count minus one. Polyphony can also accept
 custom pitches, including doubled notes; an empty group is a rest. Strudel
 serialization is separate in `src/polyphony/strudel.ts`. Each example group lasts
 one cycle.
 
+```ts
+voiceChord(Chord.major('C'), { spacing: 'drop2' }); // E3, C4, G4
+voiceChord(Chord.major7('C'), { spacing: 'drop2' }); // G3, C4, E4, B4
+```
+
+Spacing defaults to `'closed'`. Drop-2 preserves every chord tone and its chosen
+inversion before lowering the voice; results may extend below the root octave.
+See `src/voicings/example.ts` and the **Open voicings: drop-2** comparison demo.
+
 ### Automatic voice leading
 
-`voiceLead(chords, options)` chooses closed inversions and octaves that minimize
+`voiceLead(chords, options)` chooses inversions and octaves that minimize
 the sum of semitone movements between ascending voices at each transition.
 
 ```ts
@@ -254,7 +264,10 @@ const groups = voiceLead(chords, { strategy: 'global', loop: true }).map(
 ```
 
 Equal-cost choices use candidate order: lower root octave, then lower inversion.
-The helper does not generate open voicings or enforce classical counterpoint rules.
+Pass `spacing: 'drop2'` to search drop-2 inversions instead of closed ones; it
+works with either strategy and loop optimization. Pitch bounds apply after the
+voice is lowered, so a narrow range may not contain a valid drop-2 voicing. The
+helper does not mix spacing styles within a phrase or enforce counterpoint rules.
 
 See `src/voice-leading/example.ts` and the **Automatic voice leading** song for
 a piano comparison: four bars in root position followed by four bars using the

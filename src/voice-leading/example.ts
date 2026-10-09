@@ -10,6 +10,25 @@ import { voiceLead } from './lib/voice-leading.js';
 export const exampleChords = createProgression('C', ['I', 'V', 'vi', 'IV']);
 export const exampleLedVoicings = voiceLead(exampleChords);
 
+export const exampleDrop2Arrangement = createArrangement(
+  (['closed', 'drop2'] as const).map((spacing) => ({
+    section: createSection({
+      name: spacing,
+      bars: 4,
+      tracks: [
+        piano({
+          steps: voiceLead(exampleChords, {
+            spacing,
+            strategy: 'global',
+            loop: true,
+          }).map(polyphony),
+        }),
+      ],
+    }),
+  })),
+  createTiming(100),
+);
+
 /** Repeating C–D–C demonstrates a return to the opening voicing. */
 export const exampleLoopChords = createProgression('C', ['I', 'II', 'I']);
 export const exampleLoopVoiceLeading = createArrangement(

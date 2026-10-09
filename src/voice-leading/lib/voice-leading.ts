@@ -3,6 +3,7 @@ import {
   pitchHeight,
   voiceChord,
   type Pitch,
+  type VoicingSpacing,
 } from '../../voicings/lib/voicing.js';
 
 export interface VoiceLeadingOptions {
@@ -16,6 +17,8 @@ export interface VoiceLeadingOptions {
   readonly strategy?: 'greedy' | 'global';
   /** Include last-to-first movement in global optimization. Defaults to false. */
   readonly loop?: boolean;
+  /** Candidate spacing. Defaults to closed; drop2 lowers the second-highest voice. */
+  readonly spacing?: VoicingSpacing;
 }
 
 const movement = (left: readonly Pitch[], right: readonly Pitch[]): number =>
@@ -25,7 +28,7 @@ const movement = (left: readonly Pitch[], right: readonly Pitch[]): number =>
     0,
   );
 
-/** Minimizes ascending-voice movement using closed inversions within a register. */
+/** Minimizes ascending-voice movement using the selected spacing within a register. */
 export function voiceLead(
   chords: readonly Chord[],
   options: VoiceLeadingOptions = {},
@@ -36,7 +39,10 @@ export function voiceLead(
     octave = 4,
     strategy = 'greedy',
     loop = false,
+    spacing = 'closed',
   } = options;
+  if (spacing !== 'closed' && spacing !== 'drop2')
+    throw new RangeError('Voicing spacing must be closed or drop2.');
   if (strategy !== 'greedy' && strategy !== 'global')
     throw new RangeError('Voice-leading strategy must be greedy or global.');
   if (loop && strategy !== 'global')
@@ -67,7 +73,11 @@ export function voiceLead(
       rootOctave++
     ) {
       for (let inversion = 0; inversion < chord.notes.length; inversion++) {
-        const candidate = voiceChord(chord, { octave: rootOctave, inversion });
+        const candidate = voiceChord(chord, {
+          octave: rootOctave,
+          inversion,
+          spacing,
+        });
         if (
           candidate.some(
             (pitch) => pitchHeight(pitch) < lower || pitchHeight(pitch) > upper,
@@ -78,13 +88,13 @@ export function voiceLead(
       }
     }
     if (choices.length === 0)
-      throw new RangeError('No closed voicing fits the requested pitch range.');
+      throw new RangeError('No voicing fits the requested pitch range.');
     return choices;
   });
   if (chords.length === 0) return [];
 
   // Anchor the first chord identically for either strategy.
-  const preferred = voiceChord(chords[0], { octave });
+  const preferred = voiceChord(chords[0], { octave, spacing });
   const first = candidates[0].reduce((best, candidate) =>
     movement(preferred, candidate) < movement(preferred, best)
       ? candidate

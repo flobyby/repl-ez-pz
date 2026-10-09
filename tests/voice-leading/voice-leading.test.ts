@@ -12,6 +12,38 @@ const names = (pitches: ReturnType<typeof voiceChord>) =>
   pitches.map(({ note, octave }) => `${note}${octave}`);
 
 describe('voiceLead', () => {
+  it('uses bounded drop-2 candidates with either strategy and loop optimization', () => {
+    for (const strategy of ['greedy', 'global'] as const) {
+      const led = voiceLead(exampleChords, {
+        spacing: 'drop2',
+        strategy,
+        loop: strategy === 'global',
+      });
+      expect(led[0]).toEqual(
+        voiceChord(exampleChords[0], { spacing: 'drop2' }),
+      );
+      for (const [index, group] of led.entries()) {
+        expect(
+          group.every(
+            (pitch) => pitchHeight(pitch) >= 36 && pitchHeight(pitch) <= 71,
+          ),
+        ).toBe(true);
+        expect(group.map((pitch) => pitch.note).sort()).toEqual(
+          [...exampleChords[index].notes].sort(),
+        );
+        expect(pitchHeight(group[2]) - pitchHeight(group[0])).toBeGreaterThan(
+          12,
+        );
+      }
+    }
+    expect(() =>
+      voiceLead([Chord.major('C')], {
+        spacing: 'drop2',
+        minPitch: { note: 'C', octave: 4 },
+        maxPitch: { note: 'B', octave: 4 },
+      }),
+    ).toThrow(RangeError);
+  });
   it('reduces total loop movement and retains the same opening voicing', () => {
     const greedy = voiceLead(exampleLoopChords);
     const global = voiceLead(exampleLoopChords, {

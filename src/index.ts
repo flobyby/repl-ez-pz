@@ -22,7 +22,11 @@ export type {
 export { voiceChord } from './voicings/lib/voicing.js';
 export { voiceLead } from './voice-leading/lib/voice-leading.js';
 export type { VoiceLeadingOptions } from './voice-leading/lib/voice-leading.js';
-export type { Pitch, VoicingOptions } from './voicings/lib/voicing.js';
+export type {
+  Pitch,
+  VoicingOptions,
+  VoicingSpacing,
+} from './voicings/lib/voicing.js';
 export { polyphony } from './polyphony/lib/polyphony.js';
 export type { Polyphony } from './polyphony/lib/polyphony.js';
 export { createTrack } from './tracks/lib/track.js';
