@@ -63,7 +63,7 @@ describe('independent pitched rhythms', () => {
   it('migrates version-4 tracks to sustained notes and keeps library-song compatibility', () => {
     const legacy = { ...exampleRhythmProject, version: 4 };
     const migrated = parseProject(legacy);
-    expect(migrated.version).toBe(5);
+    expect(migrated.version).toBe(6);
     expect(
       migrated.sections[0].tracks.every(
         (track) => track.rhythm.length === 1 && track.rhythm[0],

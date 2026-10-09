@@ -811,3 +811,30 @@ code,
   border-color: var(--green);
   color: white;
 }
+
+.melody-editor {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-bottom: 28px;
+}
+.melody-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.melody-step {
+  display: grid;
+  grid-template-columns: 1fr 60px 28px;
+  gap: 6px;
+  align-items: end;
+  background: #e7eee5;
+  padding: 10px;
+  border-radius: 8px;
+}
+.melody-step button {
+  padding: 7px 0;
+}
+.melody-step select {
+  padding: 8px 4px;
+  font-size: 12px;
+}

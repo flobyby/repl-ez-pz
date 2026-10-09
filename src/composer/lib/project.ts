@@ -33,7 +33,7 @@ export interface ComposerSection {
   readonly beatsPerChord: number;
 }
 export interface ComposerProject {
-  readonly version: 5;
+  readonly version: 6;
   readonly name: string;
   readonly bpm: number;
   readonly sections: readonly ComposerSection[];
@@ -122,6 +122,7 @@ function parseTracks(data: Record<string, unknown>): readonly ComposerTrack[] {
         gain: 0.3,
         muted: false,
         rhythm: [true],
+        melody: [{ note: 'C', octave: 4 }],
       }),
     ];
   if (
@@ -131,10 +132,14 @@ function parseTracks(data: Record<string, unknown>): readonly ComposerTrack[] {
   )
     throw new RangeError(`Use 1–${maxComposerTracks} pitched tracks.`);
   return data.tracks.map((track) => {
-    if (data.version === 3 || data.version === 4) {
+    if (data.version === 3 || data.version === 4 || data.version === 5) {
       if (typeof track !== 'object' || track === null || Array.isArray(track))
         throw new RangeError('Track must be an object.');
-      return parseComposerTrack({ ...track, rhythm: [true] });
+      return parseComposerTrack({
+        ...track,
+        rhythm: data.version === 5 ? track.rhythm : [true],
+        melody: [{ note: 'C', octave: 4 }],
+      });
     }
     return parseComposerTrack(track);
   });
@@ -163,7 +168,7 @@ export function parseComposerSection(value: unknown): ComposerSection {
   const section: ComposerSection = {
     name: data.name.trim(),
     repeat,
-    tracks: parseTracks({ ...data, version: 5 }),
+    tracks: parseTracks({ ...data, version: 6 }),
     drums: parseComposerDrums(data.drums),
     tonic: choice(data.tonic, projectTonics, 'tonic'),
     mode: choice(data.mode, projectModes, 'scale'),
@@ -181,8 +186,8 @@ export function parseProject(value: unknown): ComposerProject {
   if (typeof value !== 'object' || value === null || Array.isArray(value))
     throw new RangeError('Project must be a JSON object.');
   const data = value as Record<string, unknown>;
-  if (![1, 2, 3, 4, 5].includes(data.version as number))
-    throw new RangeError('This editor supports project versions 1–5.');
+  if (![1, 2, 3, 4, 5, 6].includes(data.version as number))
+    throw new RangeError('This editor supports project versions 1–6.');
   if (
     typeof data.name !== 'string' ||
     !data.name.trim() ||
@@ -190,7 +195,7 @@ export function parseProject(value: unknown): ComposerProject {
   )
     throw new RangeError('Project name must contain 1–80 characters.');
   const sections =
-    data.version === 4 || data.version === 5
+    data.version === 4 || data.version === 5 || data.version === 6
       ? data.sections
       : [
           {
@@ -207,19 +212,19 @@ export function parseProject(value: unknown): ComposerProject {
   )
     throw new RangeError(`Use 1–${maxComposerSections} sections.`);
   return {
-    version: 5,
+    version: 6,
     name: data.name.trim(),
     bpm: number(data.bpm, 40, 240, 'Tempo'),
     sections: sections.map((section) => {
       if (
-        data.version === 4 &&
+        (data.version === 4 || data.version === 5) &&
         typeof section === 'object' &&
         section !== null &&
         !Array.isArray(section)
       )
         return parseComposerSection({
           ...section,
-          tracks: parseTracks({ ...section, version: 4 }),
+          tracks: parseTracks({ ...section, version: data.version }),
         });
       return parseComposerSection(section);
     }),
@@ -278,7 +283,7 @@ return createSection({
 ${drumCode}});
 })();`;
   });
-  return `import { createProgression, voiceLead, voiceChord, polyphony, timedStep, beats, bass, guitar, piano, createSection, createArrangement, createTiming, createDrumTrack } from './src/index.js';
+  return `import { createProgression, voiceLead, voiceChord, polyphony, timedStep, beats, bass, guitar, piano, createSection, createArrangement, createTiming, createDrumTrack, type Pitch } from './src/index.js';
 import { playArrangement } from './src/arrangements/strudel.js';
 
 const projectName = ${JSON.stringify(project.name)};

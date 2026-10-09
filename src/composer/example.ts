@@ -1,10 +1,14 @@
 import { parseProjectLibrary } from './lib/library.js';
 import { defaultComposerDrums } from './lib/drums.js';
-import { bassComposerTrack, defaultComposerTrack } from './lib/tracks.js';
+import {
+  bassComposerTrack,
+  defaultComposerTrack,
+  melodyComposerTrack,
+} from './lib/tracks.js';
 import { parseProject } from './lib/project.js';
 
 export const exampleProject = parseProject({
-  version: 5,
+  version: 6,
   name: 'My first progression',
   bpm: 100,
   sections: [
@@ -84,5 +88,15 @@ export const exampleRhythmProject = parseProject({
         ? { ...track, rhythm: [false, true, false, true] }
         : track,
     ),
+  })),
+});
+
+/** An independent four-note phrase over sustained chords and offbeat bass. */
+export const exampleMelodyProject = parseProject({
+  ...exampleRhythmProject,
+  name: 'My first melody',
+  sections: exampleRhythmProject.sections.map((section) => ({
+    ...section,
+    tracks: [...section.tracks, melodyComposerTrack()],
   })),
 });

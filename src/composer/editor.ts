@@ -1,6 +1,8 @@
+import { mountMelodyEditor } from './melody-editor.js';
 import { BrowserProjectLibrary } from './lib/library.js';
 import {
   bassComposerTrack,
+  melodyComposerTrack,
   maxComposerTracks,
   type ComposerTrack,
 } from './lib/tracks.js';
@@ -39,15 +41,16 @@ export function mountComposer(
       <fieldset class="track-settings"><legend>Song sections</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">＋ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button><button id="section-up" type="button">↑ Earlier</button><button id="section-down" type="button">↓ Later</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Repeats<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
       <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
       <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label>
-      <fieldset class="track-settings"><legend>Pitched tracks</legend><label>Edit track<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
+      <fieldset class="track-settings"><legend>Pitched tracks</legend><label>Edit track<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="add-melody-track" type="button">＋ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
       <label>Track name<input name="trackName" maxlength="80" /></label>
       <div class="field-pair"><label>Instrument<select name="instrument"></select></label><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label></div>
-      <div class="field-pair"><label>Voicing<select name="voicing"><option value="smooth">Smooth voice leading</option><option value="root">Root position</option><option value="bass">Bass · chord roots</option></select></label><label>Spacing<select name="spacing"><option value="closed">Closed</option><option value="drop2">Open · drop-2</option></select></label></div>
-      <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays chord roots.</p><div class="rhythm-heading"><label>Steps per chord<select id="rhythm-size"></select></label><div class="track-actions"><button id="rhythm-hold" type="button">Sustain</button><button id="rhythm-pulse" type="button">Four pulses</button><button id="rhythm-offbeat" type="button">Offbeats</button></div></div><div id="track-rhythm" class="track-rhythm" role="group" aria-label="Pitched track rhythm"></div><p class="field-help">Each chord is divided equally. Active steps retrigger the notes; empty steps are rests. The rhythm repeats for every chord.</p></fieldset>
+      <div class="field-pair"><label>Voicing<select name="voicing"><option value="smooth">Smooth voice leading</option><option value="root">Root position</option><option value="bass">Bass · chord roots</option><option value="melody">Melody · own notes</option></select></label><label>Spacing<select name="spacing"><option value="closed">Closed</option><option value="drop2">Open · drop-2</option></select></label></div>
+      <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays chord roots.</p><div id="pitched-rhythm-controls"><div class="rhythm-heading"><label>Steps per chord<select id="rhythm-size"></select></label><div class="track-actions"><button id="rhythm-hold" type="button">Sustain</button><button id="rhythm-pulse" type="button">Four pulses</button><button id="rhythm-offbeat" type="button">Offbeats</button></div></div><div id="track-rhythm" class="track-rhythm" role="group" aria-label="Pitched track rhythm"></div><p class="field-help">Each chord is divided equally. Active steps retrigger the notes; empty steps are rests. The rhythm repeats for every chord.</p></div></fieldset>
       <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
       <p id="project-error" class="error" role="alert"></p><button id="preview-project" class="primary" type="submit">▶ Play whole song</button><button id="preview-section" type="button">Play this section</button>
     </form><div class="composition-panel"><p class="eyebrow">YOUR SONG</p><p id="song-length" class="muted"></p><ol id="section-timeline" class="section-timeline" aria-label="Song section order"></ol><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
+      <section id="melody-editor" class="melody-editor" aria-label="Melody editor" hidden></section>
       <section id="drum-editor" class="drum-editor" aria-label="Drum composer"></section>
       <div class="code-tabs" role="group" aria-label="Project code view"><button id="show-typescript" aria-pressed="true">Generated TypeScript</button><button id="show-json" aria-pressed="false">Edit project JSON</button></div>
       <div id="typescript-panel"><div class="code-toolbar"><span>Save as composition.ts in the repository root</span><button id="copy-project-code">Copy code</button></div><pre tabindex="0" aria-label="Generated TypeScript"><code id="project-code"></code></pre></div>
@@ -92,6 +95,11 @@ export function mountComposer(
   let valid = true;
   let jsonDirty = false;
   const drumEditor = mountDrumEditor(get('#drum-editor'), part().drums, update);
+  const melodyEditor = mountMelodyEditor(
+    get('#melody-editor'),
+    part().tracks[0].melody,
+    update,
+  );
   const labels: Record<string, string> = {
     major: 'Major',
     minor: 'Natural minor',
@@ -333,14 +341,21 @@ export function mountComposer(
     trackSelect.value = String(activeTrack);
     get<HTMLButtonElement>('#add-track').disabled =
       part().tracks.length >= maxComposerTracks;
+    get<HTMLButtonElement>('#add-melody-track').disabled =
+      part().tracks.length >= maxComposerTracks;
     get<HTMLButtonElement>('#duplicate-track').disabled =
       part().tracks.length >= maxComposerTracks;
     get<HTMLButtonElement>('#remove-track').disabled =
       part().tracks.length === 1;
-    field('spacing').disabled = field('voicing').value === 'bass';
+    const isMelody = field('voicing').value === 'melody';
+    field('spacing').disabled = isMelody || field('voicing').value === 'bass';
+    field('octave').disabled = isMelody;
+    get('#pitched-rhythm-controls').hidden = isMelody;
+    get('#melody-editor').hidden = !isMelody;
   }
   function fillTrack(): void {
     const track = part().tracks[activeTrack];
+    melodyEditor.fill(track.melody);
     rhythm = [...track.rhythm];
     renderRhythm();
     field('trackName').value = track.name;
@@ -414,6 +429,13 @@ export function mountComposer(
     if (!update() || part().tracks.length >= maxComposerTracks) return;
     changeTracks([...part().tracks, bassComposerTrack()], part().tracks.length);
   });
+  get('#add-melody-track').addEventListener('click', () => {
+    if (!update() || part().tracks.length >= maxComposerTracks) return;
+    changeTracks(
+      [...part().tracks, melodyComposerTrack()],
+      part().tracks.length,
+    );
+  });
   get('#duplicate-track').addEventListener('click', () => {
     if (!update() || part().tracks.length >= maxComposerTracks) return;
     const track = part().tracks[activeTrack];
@@ -435,7 +457,7 @@ export function mountComposer(
   function update(): boolean {
     try {
       project = parseProject({
-        version: 5,
+        version: 6,
         name: field('name').value,
         bpm: Number(field('bpm').value),
         sections: project.sections.map((section, index) =>
@@ -448,6 +470,7 @@ export function mountComposer(
                     ? {
                         name: field('trackName').value,
                         rhythm,
+                        melody: melodyEditor.read(),
                         instrument: field('instrument').value,
                         spacing: field('spacing').value,
                         octave: Number(field('octave').value),

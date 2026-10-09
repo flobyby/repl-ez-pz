@@ -36,11 +36,13 @@ Saving is explicit; there is no cloud sync or automatic project opening.
 **Export JSON / Import JSON** transfers one portable song between browsers.
 Imported songs become unsaved projects and cannot overwrite the previously
 open library entry. Imports are validated before replacing the composition.
-Version-5 projects cover
+Version-6 projects cover
 1–16 ordered sections, each with 1–8 pitched tracks and an optional drum track.
 Version-1/2/3 files and browser saves migrate into a single section, preserving
 the original musical recipe; version-1 projects receive disabled drums.
-Version-4 sections migrate with sustained notes in each pitched track.
+Version-4 sections migrate with sustained notes in each pitched track;
+version-5 rhythm patterns are preserved. Older tracks receive an inactive
+default melody.
 
 The **Song sections** controls select, name, add, duplicate, remove, and move
 parts earlier/later. Each section has its own key, scale, chords, beats per
@@ -75,7 +77,22 @@ Changing the step count starts with all steps active. Patterns are independent
 for each track and section and remain editable when muted. All-rest patterns
 are allowed. Save/load, portable JSON, and generated TypeScript include rhythms;
 `exampleRhythmProject` in `src/composer/example.ts` pairs sustained piano with
-offbeat bass. Pitch editing and per-chord rhythm variations remain future work.
+offbeat bass. Per-chord rhythm variations remain future work.
+
+**Add melody** creates a pitched part with **Melody · own notes** voicing.
+Its editor lets you choose notes, octaves 2–6, and rests, with 1–32 steps. The
+steps divide the entire section's chord phrase equally, independently of chord
+boundaries, then the usual bar-padding rest completes the section. Adding or
+removing steps redistributes their durations. All-rest melodies are allowed.
+
+Melody pitches are literal: changing the section key does not transpose them.
+Flat notes in JSON normalize to canonical sharp spellings. Each track/section
+keeps its own phrase; switching to chord/bass voicing retains it for later.
+Chord rhythm, spacing, and root-octave controls are inactive in melody mode.
+Instrument, volume, and mute still apply. Projects, browser saves, and generated
+TypeScript include melody notes/rests. See `exampleMelodyProject` in
+`src/composer/example.ts`. Variable note lengths, ties, and a piano roll remain
+future extensions.
 
 The **Build a groove** panel provides a one-bar, four-voice drum grid (kick,
 snare, hi-hat, rimshot). Toggle hits, choose a kit and volume, or use **Rock
