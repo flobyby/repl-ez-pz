@@ -1,3 +1,4 @@
+import { parseProjectLibrary } from './lib/library.js';
 import { defaultComposerDrums } from './lib/drums.js';
 import { bassComposerTrack, defaultComposerTrack } from './lib/tracks.js';
 import { parseProject } from './lib/project.js';
@@ -51,6 +52,23 @@ export const exampleSongProject = parseProject({
       name: 'Chorus',
       degrees: ['IV', 'V', 'I', 'I'],
       beatsPerChord: 2,
+    },
+  ],
+});
+
+/** Library metadata is separate from the portable song format. */
+export const exampleSavedLibrary = parseProjectLibrary({
+  version: 1,
+  projects: [
+    {
+      id: 'progression',
+      updatedAt: '2026-10-09T12:00:00Z',
+      project: exampleProject,
+    },
+    {
+      id: 'song',
+      updatedAt: '2026-10-09T12:01:00Z',
+      project: exampleSongProject,
     },
   ],
 });

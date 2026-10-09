@@ -20,9 +20,23 @@ chord degrees. The phrase preview and generated TypeScript update together.
 it to update the controls, or reset an unapplied draft. Playback uses a snapshot;
 changes take effect on the next Play. Incomplete 4/4 bars end with a rest.
 
-**Save in browser** stores one project locally; **Load saved** restores it.
-**Export JSON / Import JSON** transfers projects between browsers. Imports are
-validated before replacing the current project. Version-4 projects cover
+**Save project** adds the open song to your browser library. Once saved,
+**Update saved project** updates that song; renaming it keeps the same saved
+entry. **Save as copy** creates a separate entry. The picker lists names and
+save dates; **Open selected** loads a song, and **New project** starts a fresh
+composition. Switching, starting new, or importing asks before discarding
+unsaved controls or a JSON draft. **Delete selected** removes only that saved
+entry, with confirmation; an open composition remains available to save/export.
+
+The library holds up to 50 songs in local browser storage. Your old single-slot
+save migrates into the library automatically; the original slot is retained as
+a backup. A new library is authoritative, so deleting the migrated entry does
+not bring it back. Storage errors are reported without replacing existing data.
+Saving is explicit; there is no cloud sync or automatic project opening.
+**Export JSON / Import JSON** transfers one portable song between browsers.
+Imported songs become unsaved projects and cannot overwrite the previously
+open library entry. Imports are validated before replacing the composition.
+Version-4 projects cover
 1–16 ordered sections, each with 1–8 pitched tracks and an optional drum track.
 Version-1/2/3 files and browser saves migrate into a single section, preserving
 the original musical recipe; version-1 projects receive disabled drums.

@@ -1,3 +1,4 @@
+import { BrowserProjectLibrary } from './lib/library.js';
 import {
   bassComposerTrack,
   maxComposerTracks,
@@ -24,14 +25,14 @@ import {
 } from './lib/project.js';
 import type { PlaygroundPlayer } from '../playground/lib/player.js';
 
-const storageKey = 'repl-ez-pz.composer.project.v1';
 export function mountComposer(
   container: HTMLElement,
   player: PlaygroundPlayer,
 ): () => void {
   container.innerHTML = `
-    <div class="composer-heading"><div><p class="eyebrow">YOUR MUSICAL SKETCHBOOK</p><h2>Start with a few chords.</h2></div><div class="project-actions"><button id="save-project">Save in browser</button><button id="load-project">Load saved</button><button id="export-project">Export JSON ↓</button><label class="file-button">Import JSON ↑<input id="import-project" type="file" accept=".json,application/json" /></label></div></div>
-    <p id="project-message" class="muted" role="status">Projects save on this browser. Export a JSON file to keep a portable copy.</p>
+    <div class="composer-heading"><div><p class="eyebrow">YOUR MUSICAL SKETCHBOOK</p><h2>Start with a few chords.</h2></div><div class="project-actions"><button id="new-project">New project</button><button id="save-project">Save project</button><button id="save-copy">Save as copy</button><button id="export-project">Export JSON ↓</button><label class="file-button">Import JSON ↑<input id="import-project" type="file" accept=".json,application/json" /></label></div></div>
+    <div class="project-library"><label>Saved projects<select id="saved-projects"></select></label><button id="load-project">Open selected</button><button id="delete-project">Delete selected</button><span id="project-save-state" class="muted" role="status"></span></div>
+    <p id="project-message" class="muted" role="status">Your project library stays in this browser. Export a JSON file to keep a portable copy.</p>
     <div class="composer-layout"><form id="composer-form" class="settings-panel">
       <label>Project name<input name="name" maxlength="80" /></label>
       <label>Song tempo · BPM<input name="bpm" type="number" min="40" max="240" step="any" /></label>
@@ -68,6 +69,13 @@ export function mountComposer(
   const preview = get<HTMLButtonElement>('#preview-project');
   const chords = get<HTMLDivElement>('#chord-inputs');
   let project: ComposerProject = exampleProject;
+  const library = new BrowserProjectLibrary({
+    getItem: (key) => localStorage.getItem(key),
+    setItem: (key, value) => localStorage.setItem(key, value),
+  });
+  let savedId: string | undefined;
+  let savedSnapshot = serializeProject(project);
+  const savedSelect = get<HTMLSelectElement>('#saved-projects');
   let activeSection = 0;
   const part = () => project.sections[activeSection];
   const sectionSelect = get<HTMLSelectElement>('#active-section');
@@ -144,9 +152,11 @@ export function mountComposer(
   }
   function syncPlayback(): void {
     preview.disabled = !valid || player.busy;
+    renderSaveState();
     get<HTMLButtonElement>('#preview-section').disabled = !valid || player.busy;
     for (const selector of [
       '#save-project',
+      '#save-copy',
       '#export-project',
       '#copy-project-code',
     ])
@@ -464,23 +474,105 @@ export function mountComposer(
     play('song');
   });
   get('#preview-section').addEventListener('click', () => play('section'));
-  get('#save-project').addEventListener('click', () => {
+  function hasUnsavedChanges(): boolean {
+    return !valid || jsonDirty || serializeProject(project) !== savedSnapshot;
+  }
+  function renderSaveState(): void {
+    get('#project-save-state').textContent = hasUnsavedChanges()
+      ? 'Unsaved changes'
+      : savedId
+        ? 'Saved'
+        : 'New project · not saved';
+    get('#save-project').textContent = savedId
+      ? 'Update saved project'
+      : 'Save project';
+  }
+  function refreshLibrary(selectedId = savedId): void {
+    const entries = library.list();
+    savedSelect.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = entries.length
+      ? 'Choose a project…'
+      : 'No saved projects yet';
+    savedSelect.append(placeholder);
+    for (const entry of entries) {
+      const option = document.createElement('option');
+      option.value = entry.id;
+      option.textContent = `${entry.project.name} · ${new Date(entry.updatedAt).toLocaleString()}`;
+      savedSelect.append(option);
+    }
+    savedSelect.value = selectedId ?? '';
+    syncLibrarySelection();
+  }
+  function syncLibrarySelection(): void {
+    for (const selector of ['#load-project', '#delete-project'])
+      get<HTMLButtonElement>(selector).disabled = !savedSelect.value;
+  }
+  savedSelect.addEventListener('change', syncLibrarySelection);
+  function canReplaceProject(): boolean {
+    return (
+      !hasUnsavedChanges() ||
+      window.confirm('Discard unsaved edits and the unapplied JSON draft?')
+    );
+  }
+  function save(copy: boolean): void {
+    if (!valid) return;
     try {
-      localStorage.setItem(storageKey, serializeProject(project));
+      const entry = library.save(project, copy ? undefined : savedId);
+      savedId = entry.id;
+      savedSnapshot = serializeProject(entry.project);
+      refreshLibrary();
+      renderSaveState();
       setMessage(
-        `Saved “${project.name}” in this browser. Export JSON for a portable backup.`,
+        `Saved “${entry.project.name}” in your project library.${jsonDirty ? ' The JSON draft is still unapplied.' : ''}`,
       );
     } catch (cause) {
       report(cause);
     }
+  }
+  get('#save-project').addEventListener('click', () => save(false));
+  get('#save-copy').addEventListener('click', () => save(true));
+  get('#new-project').addEventListener('click', () => {
+    if (!canReplaceProject()) return;
+    savedId = undefined;
+    savedSnapshot = serializeProject(exampleProject);
+    fill(exampleProject);
+    savedSelect.value = '';
+    syncLibrarySelection();
+    setMessage('New project. Save it to add it to your library.');
   });
   get('#load-project').addEventListener('click', () => {
     try {
-      const saved = localStorage.getItem(storageKey);
-      if (!saved) throw new Error('No saved project yet.');
-      const next = readProject(saved);
-      fill(next);
-      setMessage(`Loaded “${next.name}”.`);
+      const entry = library.load(savedSelect.value);
+      if (!canReplaceProject()) return;
+      savedId = entry.id;
+      savedSnapshot = serializeProject(entry.project);
+      fill(entry.project);
+      setMessage(`Opened “${entry.project.name}”.`);
+    } catch (cause) {
+      report(cause);
+    }
+  });
+  get('#delete-project').addEventListener('click', () => {
+    try {
+      const entry = library.load(savedSelect.value);
+      if (
+        !window.confirm(
+          `Delete “${entry.project.name}” from this browser's library?`,
+        )
+      )
+        return;
+      library.remove(entry.id);
+      if (savedId === entry.id) {
+        savedId = undefined;
+        savedSnapshot = '';
+      }
+      refreshLibrary();
+      renderSaveState();
+      setMessage(
+        `Deleted “${entry.project.name}”. The open composition is still available to save or export.`,
+      );
     } catch (cause) {
       report(cause);
     }
@@ -508,7 +600,12 @@ export function mountComposer(
         if (file.size > 100_000)
           throw new Error('Project file must be under 100 KB.');
         const next = readProject(await file.text());
+        if (!canReplaceProject()) return;
+        savedId = undefined;
+        savedSnapshot = '';
         fill(next);
+        savedSelect.value = '';
+        syncLibrarySelection();
         setMessage(`Imported “${next.name}”. Save in browser to keep it here.`);
       } catch (cause) {
         report(cause);
@@ -531,6 +628,7 @@ export function mountComposer(
   });
   json.addEventListener('input', () => {
     jsonDirty = true;
+    renderSaveState();
     setMessage(
       'JSON draft edited. Apply JSON to use it for preview and saving.',
     );
@@ -549,6 +647,7 @@ export function mountComposer(
   get('#reset-json').addEventListener('click', () => {
     jsonDirty = false;
     json.value = serializeProject(project);
+    renderSaveState();
     setMessage('JSON reset to the current valid controls.');
   });
   for (const kind of ['typescript', 'json'] as const)
@@ -562,5 +661,10 @@ export function mountComposer(
       get('#show-json').setAttribute('aria-pressed', String(kind === 'json'));
     });
   fill(project);
+  try {
+    refreshLibrary();
+  } catch (cause) {
+    report(cause);
+  }
   return syncPlayback;
 }
