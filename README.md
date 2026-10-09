@@ -21,7 +21,7 @@ Strudel remains responsible for sound generation and playback. The library shoul
 
 ### Musical helpers
 
-- [x] Chord library (major, minor, diminished, and major seventh chords)
+- [x] Chord library (major/minor/diminished triads and major/minor/dominant sevenths)
 - [x] Chord progressions (major/natural-minor roots, explicit major/minor/diminished quality)
 - [x] Voicings / inversions (explicit octaves, inversions, and open spacing)
 - [x] Polyphony (simultaneous pitches and rests)
@@ -194,6 +194,28 @@ createProgression('A', ['i', '#vii°', 'i'], { mode: 'minor' }); // Am, G# dimin
 The **Altered scale degrees** demo plays the borrowed-chord example with automatic
 voice leading. Flat degree notation is supported; output notes still use the
 existing sharp-only spelling, so a B-flat chord is represented with root `A#`.
+
+### Seventh-chord progressions
+
+Use `Chord.minor7(root)` and `Chord.dominant7(root)` alongside `Chord.major7(root)`
+for four-note harmony. In degree progressions, a lowercase degree followed by `7`
+selects minor seventh, uppercase followed by `7` selects dominant seventh, and
+uppercase followed by `maj7` selects major seventh. Quality stays explicit in
+every scale mode; diminished-seventh suffixes are not yet supported.
+
+```ts
+createProgression('C', ['ii7', 'V7', 'Imaj7']); // Dm7, G7, Cmaj7
+createProgression('C', ['bVII7', 'Imaj7']); // A#7 (B-flat7), Cmaj7
+Chord.minor7('D'); // D F A C
+Chord.dominant7('G'); // G B D F
+```
+
+Single `b`/`#` degree alterations also work with seventh suffixes. Existing
+voicings, drop-2 spacing, and voice leading support these chords; automatic voice
+leading still requires the same voice count throughout a phrase, so mixing triads
+and sevenths requires explicit voicings. The **Seventh chords: ii–V–I** demo compares
+closed and drop-2 piano voicings for Dm7–G7–Cmaj7–Cmaj7 with global loop optimization.
+See `src/progressions/example.ts`.
 Notes use sharp-only enharmonic spelling. The example plays one chord per cycle.
 
 Create a TypeScript file in `src/songs/` that default-exports a `Song`. Vite

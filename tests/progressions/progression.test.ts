@@ -6,10 +6,48 @@ import {
   exampleMinorProgression,
   exampleAlteredProgression,
   exampleMinorModes,
+  exampleSeventhProgression,
 } from '../../src/progressions/example.js';
 import { toStrudelProgression } from '../../src/progressions/strudel.js';
 
 describe('createProgression', () => {
+  it('builds ii7–V7–Imaj7 with explicit seventh qualities', () => {
+    expect(exampleSeventhProgression.map((chord) => chord.notes)).toEqual([
+      ['D', 'F', 'A', 'C'],
+      ['G', 'B', 'D', 'F'],
+      ['C', 'E', 'G', 'B'],
+      ['C', 'E', 'G', 'B'],
+    ]);
+    expect(
+      createProgression('C', ['I7', 'i7', 'Imaj7']).map((chord) => chord.notes),
+    ).toEqual([
+      ['C', 'E', 'G', 'A#'],
+      ['C', 'D#', 'G', 'A#'],
+      ['C', 'E', 'G', 'B'],
+    ]);
+  });
+  it('combines seventh suffixes with alterations, minor roots, and transposition', () => {
+    expect(
+      createProgression('C', ['bVII7', '#iv7', 'bIImaj7']).map(
+        (chord) => chord.notes,
+      ),
+    ).toEqual([
+      ['A#', 'D', 'F', 'G#'],
+      ['F#', 'A', 'C#', 'E'],
+      ['C#', 'F', 'G#', 'C'],
+    ]);
+    expect(
+      createProgression('A', ['i7', 'V7'], { mode: 'minor' }).map(
+        (chord) => chord.notes,
+      ),
+    ).toEqual([
+      ['A', 'C', 'E', 'G'],
+      ['E', 'G#', 'B', 'D'],
+    ]);
+    expect(
+      createProgression('G', ['ii7', 'V7', 'Imaj7']).map((chord) => chord.root),
+    ).toEqual(['A', 'D', 'G']);
+  });
   it('resolves all harmonic-minor and ascending melodic-minor degree roots', () => {
     const degrees = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const;
     expect(

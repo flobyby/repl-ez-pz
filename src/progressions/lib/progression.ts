@@ -2,7 +2,12 @@ import { Chord, type Note } from '../../chords/chord.js';
 
 type MajorDegree = 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
 type UnalteredDegree =
-  MajorDegree | Lowercase<MajorDegree> | `${Lowercase<MajorDegree>}°`;
+  | MajorDegree
+  | Lowercase<MajorDegree>
+  | `${Lowercase<MajorDegree>}°`
+  | `${MajorDegree}7`
+  | `${Lowercase<MajorDegree>}7`
+  | `${MajorDegree}maj7`;
 /** An optional b/# shifts a scale-degree root down/up one semitone. */
 export type Degree = UnalteredDegree | `${'b' | '#'}${UnalteredDegree}`;
 
@@ -80,9 +85,16 @@ export function createProgression(
         ? 1
         : 0;
     const qualityDegree = alteration === 0 ? degree : degree.slice(1);
-    const diminished = qualityDegree.endsWith('°');
+    const majorSeventh = qualityDegree.endsWith('maj7');
+    const seventh = qualityDegree.endsWith('7');
+    const triadDegree = majorSeventh
+      ? qualityDegree.slice(0, -4)
+      : seventh
+        ? qualityDegree.slice(0, -1)
+        : qualityDegree;
+    const diminished = triadDegree.endsWith('°');
     const majorDegree = (
-      diminished ? qualityDegree.slice(0, -1) : qualityDegree
+      diminished ? triadDegree.slice(0, -1) : triadDegree
     ).toUpperCase() as MajorDegree;
     const root =
       notes[
@@ -90,8 +102,11 @@ export function createProgression(
           notes.length
       ];
     if (diminished) return Chord.diminished(root);
-    return qualityDegree === majorDegree
-      ? Chord.major(root)
-      : Chord.minor(root);
+    if (majorSeventh) return Chord.major7(root);
+    if (seventh)
+      return triadDegree === majorDegree
+        ? Chord.dominant7(root)
+        : Chord.minor7(root);
+    return triadDegree === majorDegree ? Chord.major(root) : Chord.minor(root);
   });
 }

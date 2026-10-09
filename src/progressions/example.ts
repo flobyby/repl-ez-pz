@@ -21,6 +21,14 @@ export const exampleMinorProgression = createProgression(
   { mode: 'minor' },
 );
 
+/** Dm7–G7–Cmaj7–Cmaj7, all with four voices. */
+export const exampleSeventhProgression = createProgression('C', [
+  'ii7',
+  'V7',
+  'Imaj7',
+  'Imaj7',
+]);
+
 /** C, A# (B-flat), G# (A-flat), F: borrowed major chords in C. */
 export const exampleAlteredProgression = createProgression('C', [
   'I',

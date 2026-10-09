@@ -16,7 +16,7 @@ const chromaticNotes: readonly Note[] = [
   'B',
 ];
 
-/** A triad represented by its root and the notes it contains. */
+/** A chord represented by its root and pitch classes. */
 export class Chord {
   private constructor(
     public readonly root: Note,
@@ -41,6 +41,16 @@ export class Chord {
   /** Builds a major seventh chord: root, major third, perfect fifth, major seventh. */
   static major7(root: Note): Chord {
     return Chord.fromIntervals(root, [0, 4, 7, 11]);
+  }
+
+  /** Builds a minor seventh: root, minor third, perfect fifth, minor seventh. */
+  static minor7(root: Note): Chord {
+    return Chord.fromIntervals(root, [0, 3, 7, 10]);
+  }
+
+  /** Builds a dominant seventh: root, major third, perfect fifth, minor seventh. */
+  static dominant7(root: Note): Chord {
+    return Chord.fromIntervals(root, [0, 4, 7, 10]);
   }
 
   private static fromIntervals(
