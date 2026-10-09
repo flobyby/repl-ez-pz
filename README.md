@@ -22,9 +22,19 @@ changes take effect on the next Play. Incomplete 4/4 bars end with a rest.
 
 **Save in browser** stores one project locally; **Load saved** restores it.
 **Export JSON / Import JSON** transfers projects between browsers. Imports are
-validated before replacing the current project. These version-1 projects cover
-a single chord-progression track; visual drums, multiple tracks, and section
-editing are future extensions.
+validated before replacing the current project. Version-2 projects cover
+a chord-progression track and an optional repeating drum track. Version-1 files
+and browser saves migrate automatically with drums disabled. Multiple pitched
+tracks and section editing are future extensions.
+
+The **Build a groove** panel provides a one-bar, four-voice drum grid (kick,
+snare, hi-hat, rimshot). Toggle hits, choose a kit and volume, or use **Rock
+preset / Clear hits**. There are 32 steps per 4/4 bar: eight steps per beat.
+Enable drums to play the groove alongside the chords, repeating through the
+whole phrase. Disabling drums retains the pattern for later. The grid, JSON,
+save/load, and generated TypeScript all share the same drum settings; presets
+and clearing only replace hits. See `exampleDrumProject` in
+`src/composer/example.ts`.
 
 Generated TypeScript uses the existing composition API and can be copied into a
 repository-root `composition.ts` for integration into a browser entry point.

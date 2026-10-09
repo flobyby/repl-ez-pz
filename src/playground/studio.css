@@ -630,3 +630,86 @@ code,
     font-size: 10px;
   }
 }
+
+.drum-editor {
+  margin: 0 0 28px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.drum-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.drum-heading h3 {
+  margin-bottom: 0;
+}
+.drum-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.drum-toggle input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--green);
+}
+.drum-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-top: 18px;
+}
+.drum-settings label {
+  flex: 1;
+  min-width: 100px;
+}
+.drum-settings button {
+  font-size: 11px;
+  padding: 9px;
+}
+.drum-grid-scroll {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.drum-grid {
+  display: grid;
+  grid-template-columns: 64px repeat(32, 24px);
+  gap: 4px;
+  width: max-content;
+  align-items: center;
+}
+.drum-step-label {
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+}
+.drum-voice-label {
+  position: sticky;
+  left: 0;
+  background: #fffdf8;
+  font-size: 11px;
+  z-index: 1;
+}
+.drum-hit {
+  width: 24px;
+  height: 30px;
+  padding: 0;
+  border-radius: 4px;
+  background: #f0eee6;
+}
+.drum-hit.beat-start {
+  border-left: 2px solid #729982;
+}
+.drum-hit[aria-pressed='true'] {
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 5px #ffffff22;
+}
+.drums-disabled .drum-grid {
+  opacity: 0.6;
+}

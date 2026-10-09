@@ -13,3 +13,10 @@ export const exampleProject = parseProject({
   voicing: 'smooth',
   beatsPerChord: 4,
 });
+
+/** One-bar visual drum groove, repeated alongside the chord phrase. */
+export const exampleDrumProject = parseProject({
+  ...exampleProject,
+  name: 'Chords and backbeat',
+  drums: { ...exampleProject.drums, enabled: true },
+});

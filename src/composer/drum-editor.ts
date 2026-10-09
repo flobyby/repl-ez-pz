@@ -1,0 +1,122 @@
+import { drumKits } from '../drums/lib/kits.js';
+import { getDrumLoop } from '../drums/lib/loops.js';
+import {
+  composerDrumVoices,
+  composerDrumSlots,
+  parseComposerDrums,
+  type ComposerDrums,
+} from './lib/drums.js';
+
+/** A view over the shared project; editing never starts audio automatically. */
+export function mountDrumEditor(
+  container: HTMLElement,
+  initial: ComposerDrums,
+  onChange: () => void,
+): { read(): ComposerDrums; fill(drums: ComposerDrums): void } {
+  container.innerHTML = `<div class="drum-heading"><div><p class="eyebrow">THE BACKBEAT</p><h3>Build a groove.</h3></div><label class="drum-toggle"><input id="drums-enabled" type="checkbox" /> Enable drums</label></div>
+    <div class="drum-settings"><label>Kit<select id="drum-kit"></select></label><label>Volume<input id="drum-gain" type="range" min="0" max="1" step="0.01" /></label><button id="drum-preset" type="button">Rock preset</button><button id="drum-clear" type="button">Clear hits</button></div>
+    <p class="field-help">One 4/4 bar repeats with your chords. Each button is a 32nd note; eight steps make a beat. Scroll to see the whole bar.</p>
+    <div class="drum-grid-scroll"><div id="drum-grid" class="drum-grid" role="group" aria-label="Drum pattern"></div></div>`;
+  const get = <T extends HTMLElement>(selector: string): T => {
+    const node = container.querySelector<T>(selector);
+    if (!node) throw new Error(`Missing drum control: ${selector}`);
+    return node;
+  };
+  const enabled = get<HTMLInputElement>('#drums-enabled');
+  const kit = get<HTMLSelectElement>('#drum-kit');
+  const gain = get<HTMLInputElement>('#drum-gain');
+  for (const item of drumKits) {
+    const option = document.createElement('option');
+    option.value = item.id;
+    option.textContent = item.name;
+    kit.append(option);
+  }
+  const grid = get('#drum-grid');
+  const labels = {
+    kick: 'Kick',
+    snare: 'Snare',
+    hiHat: 'Hi-hat',
+    rimshot: 'Rimshot',
+  };
+  const buttons = new Map<string, HTMLButtonElement>();
+  grid.append(document.createElement('span'));
+  for (let slot = 0; slot < composerDrumSlots; slot++) {
+    const label = document.createElement('span');
+    label.className = 'drum-step-label';
+    label.textContent = slot % 8 === 0 ? String(slot / 8 + 1) : '·';
+    label.setAttribute('aria-hidden', 'true');
+    grid.append(label);
+  }
+  for (const voice of composerDrumVoices) {
+    const label = document.createElement('span');
+    label.className = 'drum-voice-label';
+    label.textContent = labels[voice];
+    grid.append(label);
+    for (let slot = 0; slot < composerDrumSlots; slot++) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `drum-hit${slot % 8 === 0 ? ' beat-start' : ''}`;
+      button.dataset.voice = voice;
+      button.dataset.slot = String(slot);
+      button.setAttribute(
+        'aria-label',
+        `${labels[voice]}, beat ${Math.floor(slot / 8) + 1}, step ${(slot % 8) + 1}`,
+      );
+      button.addEventListener('click', () => {
+        button.setAttribute(
+          'aria-pressed',
+          String(button.getAttribute('aria-pressed') !== 'true'),
+        );
+        onChange();
+      });
+      buttons.set(`${voice}-${slot}`, button);
+      grid.append(button);
+    }
+  }
+  function fill(drums: ComposerDrums): void {
+    enabled.checked = drums.enabled;
+    kit.value = drums.kit;
+    gain.value = String(drums.gain);
+    for (const voice of composerDrumVoices)
+      for (let slot = 0; slot < composerDrumSlots; slot++)
+        buttons
+          .get(`${voice}-${slot}`)
+          ?.setAttribute(
+            'aria-pressed',
+            String(drums.hits[voice].includes(slot)),
+          );
+    container.classList.toggle('drums-disabled', !drums.enabled);
+  }
+  function read(): ComposerDrums {
+    const hits = (voice: (typeof composerDrumVoices)[number]) =>
+      Array.from({ length: composerDrumSlots }, (_, slot) => slot).filter(
+        (slot) =>
+          buttons.get(`${voice}-${slot}`)?.getAttribute('aria-pressed') ===
+          'true',
+      );
+    container.classList.toggle('drums-disabled', !enabled.checked);
+    return parseComposerDrums({
+      enabled: enabled.checked,
+      kit: kit.value,
+      gain: Number(gain.value),
+      hits: {
+        kick: hits('kick'),
+        snare: hits('snare'),
+        hiHat: hits('hiHat'),
+        rimshot: hits('rimshot'),
+      },
+    });
+  }
+  for (const control of [enabled, kit, gain])
+    control.addEventListener('input', onChange);
+  get('#drum-preset').addEventListener('click', () => {
+    fill({ ...read(), hits: getDrumLoop('rock.simple').hits });
+    onChange();
+  });
+  get('#drum-clear').addEventListener('click', () => {
+    fill({ ...read(), hits: { kick: [], snare: [], hiHat: [], rimshot: [] } });
+    onChange();
+  });
+  fill(initial);
+  return { read, fill };
+}

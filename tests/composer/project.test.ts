@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import * as composition from '../../src/index.js';
-import { exampleProject } from '../../src/composer/example.js';
+import {
+  exampleDrumProject,
+  exampleProject,
+} from '../../src/composer/example.js';
 import {
   parseProject,
   readProject,
@@ -43,6 +46,7 @@ describe('composer projects', () => {
   it('generates valid TypeScript that executes to the same arrangement as the preview', () => {
     for (const project of [
       exampleProject,
+      exampleDrumProject,
       parseProject({
         ...exampleProject,
         name: 'Quotes " and </script>',
@@ -50,6 +54,7 @@ describe('composer projects', () => {
         degrees: ['I', 'V7', 'i7'],
         instrument: 'guitar',
         spacing: 'drop2',
+        drums: { ...exampleDrumProject.drums, kit: '909', gain: 0.4 },
         beatsPerChord: 1.5,
       }),
     ]) {
@@ -77,7 +82,7 @@ describe('composer projects', () => {
     for (const data of [
       null,
       [],
-      { ...exampleProject, version: 2 },
+      { ...exampleProject, version: 3 },
       { ...exampleProject, tonic: 'H' },
       { ...exampleProject, degrees: ['garbage'] },
       { ...exampleProject, degrees: [] },

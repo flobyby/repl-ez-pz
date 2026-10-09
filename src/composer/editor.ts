@@ -1,3 +1,4 @@
+import { mountDrumEditor } from './drum-editor.js';
 import { createProgression } from '../progressions/lib/progression.js';
 import { arrangementDurationInBeats } from '../arrangements/lib/arrangement.js';
 import { exampleProject } from './example.js';
@@ -31,8 +32,9 @@ export function mountComposer(
       <div class="field-pair"><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label><label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
       <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
-      <p id="project-error" class="error" role="alert"></p><button id="preview-project" class="primary" type="submit">▶ Play your progression</button>
+      <p id="project-error" class="error" role="alert"></p><button id="preview-project" class="primary" type="submit">▶ Play your composition</button>
     </form><div class="composition-panel"><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
+      <section id="drum-editor" class="drum-editor" aria-label="Drum composer"></section>
       <div class="code-tabs" role="group" aria-label="Project code view"><button id="show-typescript" aria-pressed="true">Generated TypeScript</button><button id="show-json" aria-pressed="false">Edit project JSON</button></div>
       <div id="typescript-panel"><div class="code-toolbar"><span>Save as composition.ts in the repository root</span><button id="copy-project-code">Copy code</button></div><pre tabindex="0" aria-label="Generated TypeScript"><code id="project-code"></code></pre></div>
       <div id="json-panel" hidden><p class="muted">Tweak the project definition, then apply it to update the controls and preview. TypeScript is generated from this project.</p><label for="project-json">Project JSON</label><textarea id="project-json" class="json-editor" spellcheck="false"></textarea><div class="json-actions"><button id="apply-json" class="primary">Apply JSON</button><button id="reset-json">Reset to controls</button></div></div>
@@ -55,6 +57,11 @@ export function mountComposer(
   let project: ComposerProject = exampleProject;
   let valid = true;
   let jsonDirty = false;
+  const drumEditor = mountDrumEditor(
+    get('#drum-editor'),
+    project.drums,
+    update,
+  );
   const labels: Record<string, string> = {
     major: 'Major',
     minor: 'Natural minor',
@@ -179,13 +186,15 @@ export function mountComposer(
       'beatsPerChord',
     ] as const)
       field(name).value = String(project[name]);
+    drumEditor.fill(project.drums);
     renderChords(project.degrees);
     render();
   }
   function update(): void {
     try {
       project = parseProject({
-        version: 1,
+        version: 2,
+        drums: drumEditor.read(),
         name: field('name').value,
         tonic: field('tonic').value,
         mode: field('mode').value,
