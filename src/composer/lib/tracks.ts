@@ -27,6 +27,7 @@ export interface ComposerTrack {
   readonly rhythm: readonly boolean[];
   /** Equal note/rest slots across the entire section phrase. */
   readonly melody: readonly (Pitch | null)[];
+  readonly melodyWeights: readonly number[];
 }
 export function defaultComposerTrack(): ComposerTrack {
   return {
@@ -39,6 +40,7 @@ export function defaultComposerTrack(): ComposerTrack {
     muted: false,
     rhythm: [true],
     melody: [{ note: 'C', octave: 4 }],
+    melodyWeights: [1],
   };
 }
 export function bassComposerTrack(): ComposerTrack {
@@ -55,6 +57,7 @@ export function melodyComposerTrack(): ComposerTrack {
     ...defaultComposerTrack(),
     name: 'Melody',
     voicing: 'melody',
+    melodyWeights: [1, 1, 1, 1],
     melody: [
       { note: 'C', octave: 4 },
       { note: 'E', octave: 4 },
@@ -129,6 +132,21 @@ export function parseComposerTrack(value: unknown): ComposerTrack {
     data.rhythm.some((step) => typeof step !== 'boolean')
   )
     throw new RangeError('Track rhythm needs 1–16 note/rest steps.');
+  const melody = parseMelody(data.melody);
+  if (
+    !Array.isArray(data.melodyWeights) ||
+    data.melodyWeights.length !== melody.length ||
+    data.melodyWeights.some(
+      (weight) =>
+        typeof weight !== 'number' ||
+        !Number.isFinite(weight) ||
+        weight < 0.25 ||
+        weight > 16,
+    )
+  )
+    throw new RangeError(
+      'Each melody step needs a length weight between 0.25 and 16.',
+    );
   return {
     name: data.name.trim(),
     instrument,
@@ -138,7 +156,8 @@ export function parseComposerTrack(value: unknown): ComposerTrack {
     gain: data.gain,
     muted: data.muted,
     rhythm: [...data.rhythm],
-    melody: parseMelody(data.melody),
+    melody,
+    melodyWeights: [...data.melodyWeights],
   };
 }
 export function composerTrack(
@@ -176,10 +195,13 @@ export function composerTrack(
             );
   const steps =
     track.voicing === 'melody'
-      ? track.melody.map((pitch) =>
+      ? track.melody.map((pitch, index) =>
           timedStep(
             polyphony(pitch === null ? [] : [pitch]),
-            beats((chords.length * beatsPerChord) / track.melody.length),
+            beats(
+              (chords.length * beatsPerChord * track.melodyWeights[index]) /
+                track.melodyWeights.reduce((sum, weight) => sum + weight, 0),
+            ),
           ),
         )
       : pitches.flatMap((pitches) =>
@@ -208,7 +230,8 @@ export function composerTrackCode(
 ): string {
   if (track.voicing === 'melody')
     return `const melody${index}: readonly (Pitch | null)[] = ${JSON.stringify(track.melody)};
-const steps${index} = melody${index}.map((pitch) => timedStep(polyphony(pitch === null ? [] : [pitch]), beats(chords.length * ${beatsPerChord} / melody${index}.length)));
+const weights${index} = ${JSON.stringify(track.melodyWeights)};
+const steps${index} = melody${index}.map((pitch, step) => timedStep(polyphony(pitch === null ? [] : [pitch]), beats(chords.length * ${beatsPerChord} * weights${index}[step] / weights${index}.reduce((sum, weight) => sum + weight, 0))));
 ${rest > 0 ? `steps${index}.push(timedStep(polyphony([]), beats(${rest})));\n` : ''}const track${index} = ${track.instrument}({ name: ${JSON.stringify(track.name)}, gain: ${track.gain}, muted: ${track.muted}, steps: steps${index} });
 `;
   const voicing =

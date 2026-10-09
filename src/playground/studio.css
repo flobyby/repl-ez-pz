@@ -819,12 +819,12 @@ code,
 }
 .melody-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
 }
 .melody-step {
   display: grid;
-  grid-template-columns: 1fr 60px 28px;
+  grid-template-columns: 1fr 50px 62px 28px;
   gap: 6px;
   align-items: end;
   background: #e7eee5;

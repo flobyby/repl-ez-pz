@@ -5,9 +5,10 @@ import { parseMelody } from './lib/tracks.js';
 export function mountMelodyEditor(
   container: HTMLElement,
   initial: readonly (Pitch | null)[],
+  initialWeights: readonly number[],
   onChange: () => void,
 ) {
-  container.innerHTML = `<div class="timeline-heading"><div><p class="eyebrow">THE MELODY</p><h3>Choose your notes.</h3></div><button id="add-melody-step" type="button">＋ Add step</button></div><p class="field-help">These equal steps span the whole chord phrase. Choose a note and octave, or a rest. Melody notes stay fixed when you change the key.</p><div id="melody-steps" class="melody-steps"></div>`;
+  container.innerHTML = `<div class="timeline-heading"><div><p class="eyebrow">THE MELODY</p><h3>Choose your notes.</h3></div><button id="add-melody-step" type="button">＋ Add step</button></div><p class="field-help">Steps share the whole chord phrase in proportion to their length weights. A weight of 2 lasts twice as long as 1. Choose a note and octave, or a rest. Melody notes stay fixed when you change the key.</p><div id="melody-steps" class="melody-steps"></div>`;
   const rows = container.querySelector<HTMLDivElement>('#melody-steps')!;
   const add = container.querySelector<HTMLButtonElement>('#add-melody-step')!;
   let melody = initial;
@@ -27,7 +28,16 @@ export function mountMelodyEditor(
       }),
     );
   }
-  function fill(next: readonly (Pitch | null)[]): void {
+  function readWeights(): number[] {
+    return Array.from(
+      rows.querySelectorAll<HTMLInputElement>('.melody-weight'),
+      (input) => Number(input.value),
+    );
+  }
+  function fill(
+    next: readonly (Pitch | null)[],
+    weights: readonly number[],
+  ): void {
     melody = parseMelody(next);
     rows.replaceChildren();
     melody.forEach((pitch, index) => {
@@ -65,8 +75,10 @@ export function mountMelodyEditor(
       remove.disabled = melody.length === 1;
       remove.addEventListener('click', () => {
         const next = [...read()];
+        const weights = readWeights();
         next.splice(index, 1);
-        fill(next);
+        weights.splice(index, 1);
+        fill(next, weights);
         onChange();
       });
       note.addEventListener('change', () => {
@@ -74,7 +86,19 @@ export function mountMelodyEditor(
         onChange();
       });
       octave.addEventListener('change', onChange);
-      row.append(noteLabel, octaveLabel, remove);
+      const lengthLabel = document.createElement('label');
+      lengthLabel.textContent = `Length ×`;
+      const length = document.createElement('input');
+      length.type = 'number';
+      length.min = '0.25';
+      length.max = '16';
+      length.step = 'any';
+      length.className = 'melody-weight';
+      length.value = String(weights[index]);
+      length.setAttribute('aria-label', `Length weight for step ${index + 1}`);
+      length.addEventListener('input', onChange);
+      lengthLabel.append(length);
+      row.append(noteLabel, octaveLabel, lengthLabel, remove);
       rows.append(row);
     });
     add.disabled = melody.length >= 32;
@@ -82,9 +106,9 @@ export function mountMelodyEditor(
   add.addEventListener('click', () => {
     const next = read();
     if (next.length >= 32) return;
-    fill([...next, { note: 'C', octave: 4 }]);
+    fill([...next, { note: 'C', octave: 4 }], [...readWeights(), 1]);
     onChange();
   });
-  fill(initial);
-  return { read, fill };
+  fill(initial, initialWeights);
+  return { read, fill, readWeights };
 }

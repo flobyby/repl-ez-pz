@@ -33,7 +33,7 @@ export interface ComposerSection {
   readonly beatsPerChord: number;
 }
 export interface ComposerProject {
-  readonly version: 6;
+  readonly version: 7;
   readonly name: string;
   readonly bpm: number;
   readonly sections: readonly ComposerSection[];
@@ -123,6 +123,7 @@ function parseTracks(data: Record<string, unknown>): readonly ComposerTrack[] {
         muted: false,
         rhythm: [true],
         melody: [{ note: 'C', octave: 4 }],
+        melodyWeights: [1],
       }),
     ];
   if (
@@ -139,6 +140,19 @@ function parseTracks(data: Record<string, unknown>): readonly ComposerTrack[] {
         ...track,
         rhythm: data.version === 5 ? track.rhythm : [true],
         melody: [{ note: 'C', octave: 4 }],
+        melodyWeights: [1],
+      });
+    }
+    if (data.version === 6) {
+      if (
+        typeof track !== 'object' ||
+        track === null ||
+        !Array.isArray(track.melody)
+      )
+        throw new RangeError('Invalid legacy melody.');
+      return parseComposerTrack({
+        ...track,
+        melodyWeights: track.melody.map(() => 1),
       });
     }
     return parseComposerTrack(track);
@@ -168,7 +182,7 @@ export function parseComposerSection(value: unknown): ComposerSection {
   const section: ComposerSection = {
     name: data.name.trim(),
     repeat,
-    tracks: parseTracks({ ...data, version: 6 }),
+    tracks: parseTracks({ ...data, version: 7 }),
     drums: parseComposerDrums(data.drums),
     tonic: choice(data.tonic, projectTonics, 'tonic'),
     mode: choice(data.mode, projectModes, 'scale'),
@@ -186,8 +200,8 @@ export function parseProject(value: unknown): ComposerProject {
   if (typeof value !== 'object' || value === null || Array.isArray(value))
     throw new RangeError('Project must be a JSON object.');
   const data = value as Record<string, unknown>;
-  if (![1, 2, 3, 4, 5, 6].includes(data.version as number))
-    throw new RangeError('This editor supports project versions 1–6.');
+  if (![1, 2, 3, 4, 5, 6, 7].includes(data.version as number))
+    throw new RangeError('This editor supports project versions 1–7.');
   if (
     typeof data.name !== 'string' ||
     !data.name.trim() ||
@@ -195,7 +209,10 @@ export function parseProject(value: unknown): ComposerProject {
   )
     throw new RangeError('Project name must contain 1–80 characters.');
   const sections =
-    data.version === 4 || data.version === 5 || data.version === 6
+    data.version === 4 ||
+    data.version === 5 ||
+    data.version === 6 ||
+    data.version === 7
       ? data.sections
       : [
           {
@@ -212,12 +229,12 @@ export function parseProject(value: unknown): ComposerProject {
   )
     throw new RangeError(`Use 1–${maxComposerSections} sections.`);
   return {
-    version: 6,
+    version: 7,
     name: data.name.trim(),
     bpm: number(data.bpm, 40, 240, 'Tempo'),
     sections: sections.map((section) => {
       if (
-        (data.version === 4 || data.version === 5) &&
+        (data.version === 4 || data.version === 5 || data.version === 6) &&
         typeof section === 'object' &&
         section !== null &&
         !Array.isArray(section)

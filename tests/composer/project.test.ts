@@ -92,7 +92,7 @@ describe('composer projects', () => {
     for (const data of [
       null,
       [],
-      { ...exampleProject, version: 7 },
+      { ...exampleProject, version: 8 },
       { ...exampleProject, tonic: 'H' },
       { ...exampleProject, degrees: ['garbage'] },
       { ...exampleProject, degrees: [] },

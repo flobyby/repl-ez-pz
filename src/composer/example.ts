@@ -8,7 +8,7 @@ import {
 import { parseProject } from './lib/project.js';
 
 export const exampleProject = parseProject({
-  version: 6,
+  version: 7,
   name: 'My first progression',
   bpm: 100,
   sections: [
@@ -98,5 +98,19 @@ export const exampleMelodyProject = parseProject({
   sections: exampleRhythmProject.sections.map((section) => ({
     ...section,
     tracks: [...section.tracks, melodyComposerTrack()],
+  })),
+});
+
+/** Short pickup, longer answer, short note, and a long rest. */
+export const exampleWeightedMelodyProject = parseProject({
+  ...exampleMelodyProject,
+  name: 'Short notes and long answers',
+  sections: exampleMelodyProject.sections.map((section) => ({
+    ...section,
+    tracks: section.tracks.map((track) =>
+      track.voicing === 'melody'
+        ? { ...track, melodyWeights: [1, 2, 1, 4] }
+        : track,
+    ),
   })),
 });
