@@ -195,6 +195,27 @@ The **Altered scale degrees** demo plays the borrowed-chord example with automat
 voice leading. Flat degree notation is supported; output notes still use the
 existing sharp-only spelling, so a B-flat chord is represented with root `A#`.
 
+### Flat roots and tonics
+
+All chord factories and `createProgression()` accept typed flat pitch classes:
+`Ab`, `Bb`, `Cb`, `Db`, `Eb`, `Fb`, and `Gb`, alongside existing natural/sharp
+names. They normalize inputs to canonical `Note` values; chord roots, notes,
+voicings, and playback still use natural/sharp spellings.
+
+```ts
+Chord.major('Bb'); // root A#, notes A# D F
+createProgression('Bb', ['ii7', 'V7', 'Imaj7']); // Cm7, F7, A#maj7
+polyphony([{ note: normalizeNote('Eb'), octave: 4 }]); // D#4
+```
+
+`NoteInput` is the accepted input union; `FlatNote` lists the seven flat aliases,
+and `Note` remains the canonical 12 pitch classes. Exported `normalizeNote()`
+converts a pitch class only: it does not interpret a written octave. When using
+`Cb`/`Fb` with custom pitches, assign the octave for the normalized B/E pitch.
+Double flats, lowercase input names, and additional enharmonic sharps such as
+`E#`/`B#` are outside this version; unsupported runtime inputs throw `RangeError`.
+See `src/notes/example.ts` and **Flat-key inputs: B-flat ii–V–I**.
+
 ### Seventh-chord progressions
 
 Use `Chord.minor7(root)` and `Chord.dominant7(root)` alongside `Chord.major7(root)`

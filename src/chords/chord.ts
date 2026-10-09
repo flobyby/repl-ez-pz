@@ -1,20 +1,10 @@
-export type Note =
-  'A' | 'A#' | 'B' | 'C' | 'C#' | 'D' | 'D#' | 'E' | 'F' | 'F#' | 'G' | 'G#';
-
-const chromaticNotes: readonly Note[] = [
-  'C',
-  'C#',
-  'D',
-  'D#',
-  'E',
-  'F',
-  'F#',
-  'G',
-  'G#',
-  'A',
-  'A#',
-  'B',
-];
+import {
+  chromaticNotes,
+  normalizeNote,
+  type Note,
+  type NoteInput,
+} from '../notes/lib/note.js';
+export type { Note } from '../notes/lib/note.js';
 
 /** A chord represented by its root and pitch classes. */
 export class Chord {
@@ -24,49 +14,50 @@ export class Chord {
   ) {}
 
   /** Builds a major triad: root, major third, perfect fifth. */
-  static major(root: Note): Chord {
+  static major(root: NoteInput): Chord {
     return Chord.fromIntervals(root, [0, 4, 7]);
   }
 
   /** Builds a minor triad: root, minor third, perfect fifth. */
-  static minor(root: Note): Chord {
+  static minor(root: NoteInput): Chord {
     return Chord.fromIntervals(root, [0, 3, 7]);
   }
 
   /** Builds a diminished triad: root, minor third, diminished fifth. */
-  static diminished(root: Note): Chord {
+  static diminished(root: NoteInput): Chord {
     return Chord.fromIntervals(root, [0, 3, 6]);
   }
 
   /** Builds a major seventh chord: root, major third, perfect fifth, major seventh. */
-  static major7(root: Note): Chord {
+  static major7(root: NoteInput): Chord {
     return Chord.fromIntervals(root, [0, 4, 7, 11]);
   }
 
   /** Builds a minor seventh: root, minor third, perfect fifth, minor seventh. */
-  static minor7(root: Note): Chord {
+  static minor7(root: NoteInput): Chord {
     return Chord.fromIntervals(root, [0, 3, 7, 10]);
   }
 
   /** Builds a dominant seventh: root, major third, perfect fifth, minor seventh. */
-  static dominant7(root: Note): Chord {
+  static dominant7(root: NoteInput): Chord {
     return Chord.fromIntervals(root, [0, 4, 7, 10]);
   }
 
   /** Builds a diminished triad with a minor seventh. */
-  static halfDiminished7(root: Note): Chord {
+  static halfDiminished7(root: NoteInput): Chord {
     return Chord.fromIntervals(root, [0, 3, 6, 10]);
   }
 
   /** Builds a diminished triad with a diminished seventh (nine semitones). */
-  static diminished7(root: Note): Chord {
+  static diminished7(root: NoteInput): Chord {
     return Chord.fromIntervals(root, [0, 3, 6, 9]);
   }
 
   private static fromIntervals(
-    root: Note,
+    input: NoteInput,
     intervals: readonly number[],
   ): Chord {
+    const root = normalizeNote(input);
     const rootIndex = chromaticNotes.indexOf(root);
 
     return new Chord(

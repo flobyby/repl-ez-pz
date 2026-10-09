@@ -1,4 +1,9 @@
-import { Chord, type Note } from '../../chords/chord.js';
+import { Chord } from '../../chords/chord.js';
+import {
+  chromaticNotes as notes,
+  normalizeNote,
+  type NoteInput,
+} from '../../notes/lib/note.js';
 
 type MajorDegree = 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI' | 'VII';
 type UnalteredDegree =
@@ -49,30 +54,15 @@ const modeOffsets: Readonly<
   melodicMinor: { ...minorDegreeOffsets, VI: 9, VII: 11 },
 };
 
-const notes: readonly Note[] = [
-  'C',
-  'C#',
-  'D',
-  'D#',
-  'E',
-  'F',
-  'F#',
-  'G',
-  'G#',
-  'A',
-  'A#',
-  'B',
-];
-
 /** Resolves scale degrees; uppercase selects major, lowercase minor, ° diminished.
  * Notes use the existing sharp-only spelling, including enharmonic equivalents.
  */
 export function createProgression(
-  tonic: Note,
+  tonic: NoteInput,
   degrees: readonly Degree[],
   options: ProgressionOptions = {},
 ): readonly Chord[] {
-  const tonicIndex = notes.indexOf(tonic);
+  const tonicIndex = notes.indexOf(normalizeNote(tonic));
   const { mode = 'major' } = options;
   if (!Object.hasOwn(modeOffsets, mode))
     throw new RangeError(

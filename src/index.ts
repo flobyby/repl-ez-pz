@@ -1,4 +1,6 @@
 export { Chord } from './chords/chord.js';
+export { normalizeNote } from './notes/lib/note.js';
+export type { FlatNote, NoteInput } from './notes/lib/note.js';
 export {
   createPattern,
   repeatPattern,
