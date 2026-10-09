@@ -1,3 +1,8 @@
+import {
+  bassComposerTrack,
+  maxComposerTracks,
+  type ComposerTrack,
+} from './lib/tracks.js';
 import { mountDrumEditor } from './drum-editor.js';
 import { createProgression } from '../progressions/lib/progression.js';
 import { arrangementDurationInBeats } from '../arrangements/lib/arrangement.js';
@@ -27,9 +32,12 @@ export function mountComposer(
     <div class="composer-layout"><form id="composer-form" class="settings-panel">
       <label>Project name<input name="name" maxlength="80" /></label>
       <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
-      <div class="field-pair"><label>Tempo · BPM<input name="bpm" type="number" min="40" max="240" step="any" /></label><label>Instrument<select name="instrument"></select></label></div>
-      <div class="field-pair"><label>Voicing<select name="voicing"><option value="smooth">Smooth voice leading</option><option value="root">Root position</option></select></label><label>Spacing<select name="spacing"><option value="closed">Closed</option><option value="drop2">Open · drop-2</option></select></label></div>
-      <div class="field-pair"><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label><label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
+      <div class="field-pair"><label>Tempo · BPM<input name="bpm" type="number" min="40" max="240" step="any" /></label><label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
+      <fieldset class="track-settings"><legend>Pitched tracks</legend><label>Edit track<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
+      <label>Track name<input name="trackName" maxlength="80" /></label>
+      <div class="field-pair"><label>Instrument<select name="instrument"></select></label><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label></div>
+      <div class="field-pair"><label>Voicing<select name="voicing"><option value="smooth">Smooth voice leading</option><option value="root">Root position</option><option value="bass">Bass · chord roots</option></select></label><label>Spacing<select name="spacing"><option value="closed">Closed</option><option value="drop2">Open · drop-2</option></select></label></div>
+      <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays one root note per chord.</p></fieldset>
       <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
       <p id="project-error" class="error" role="alert"></p><button id="preview-project" class="primary" type="submit">▶ Play your composition</button>
@@ -55,6 +63,8 @@ export function mountComposer(
   const preview = get<HTMLButtonElement>('#preview-project');
   const chords = get<HTMLDivElement>('#chord-inputs');
   let project: ComposerProject = exampleProject;
+  let activeTrack = 0;
+  const trackSelect = get<HTMLSelectElement>('#active-track');
   let valid = true;
   let jsonDirty = false;
   const drumEditor = mountDrumEditor(
@@ -167,10 +177,12 @@ export function mountComposer(
       timeline.append(item);
     }
     get<HTMLButtonElement>('#add-chord').disabled = readDegrees().length >= 16;
+    renderTracks();
     syncPlayback();
   }
   function fill(next: ComposerProject): void {
     project = next;
+    activeTrack = 0;
     valid = true;
     jsonDirty = false;
     error.textContent = '';
@@ -179,45 +191,129 @@ export function mountComposer(
       'tonic',
       'mode',
       'bpm',
-      'instrument',
-      'spacing',
-      'octave',
-      'voicing',
       'beatsPerChord',
     ] as const)
       field(name).value = String(project[name]);
+    fillTrack();
     drumEditor.fill(project.drums);
     renderChords(project.degrees);
     render();
   }
-  function update(): void {
+  function renderTracks(): void {
+    trackSelect.replaceChildren();
+    project.tracks.forEach((track, index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = `${index + 1}. ${track.name}${track.muted ? ' · muted' : ''}`;
+      trackSelect.append(option);
+    });
+    trackSelect.value = String(activeTrack);
+    get<HTMLButtonElement>('#add-track').disabled =
+      project.tracks.length >= maxComposerTracks;
+    get<HTMLButtonElement>('#duplicate-track').disabled =
+      project.tracks.length >= maxComposerTracks;
+    get<HTMLButtonElement>('#remove-track').disabled =
+      project.tracks.length === 1;
+    field('spacing').disabled = field('voicing').value === 'bass';
+  }
+  function fillTrack(): void {
+    const track = project.tracks[activeTrack];
+    field('trackName').value = track.name;
+    for (const name of [
+      'instrument',
+      'spacing',
+      'octave',
+      'voicing',
+      'gain',
+    ] as const)
+      field(name).value = String(track[name]);
+    get<HTMLInputElement>('[name="muted"]').checked = track.muted;
+  }
+  function changeTracks(
+    tracks: readonly ComposerTrack[],
+    nextActive: number,
+  ): void {
+    project = parseProject({ ...project, tracks });
+    activeTrack = nextActive;
+    fillTrack();
+    render();
+  }
+  trackSelect.addEventListener('change', () => {
+    const nextActive = Number(trackSelect.value);
+    if (!update()) {
+      trackSelect.value = String(activeTrack);
+      return;
+    }
+    activeTrack = nextActive;
+    fillTrack();
+    renderTracks();
+  });
+  get('#add-track').addEventListener('click', () => {
+    if (!update() || project.tracks.length >= maxComposerTracks) return;
+    changeTracks(
+      [...project.tracks, bassComposerTrack()],
+      project.tracks.length,
+    );
+  });
+  get('#duplicate-track').addEventListener('click', () => {
+    if (!update() || project.tracks.length >= maxComposerTracks) return;
+    const track = project.tracks[activeTrack];
+    changeTracks(
+      [
+        ...project.tracks,
+        { ...track, name: `${track.name.slice(0, 73)} (copy)` },
+      ],
+      project.tracks.length,
+    );
+  });
+  get('#remove-track').addEventListener('click', () => {
+    if (!update() || project.tracks.length === 1) return;
+    changeTracks(
+      project.tracks.filter((_, index) => index !== activeTrack),
+      Math.min(activeTrack, project.tracks.length - 2),
+    );
+  });
+  function update(): boolean {
     try {
       project = parseProject({
-        version: 2,
+        version: 3,
+        tracks: project.tracks.map((track, index) =>
+          index === activeTrack
+            ? {
+                name: field('trackName').value,
+                instrument: field('instrument').value,
+                spacing: field('spacing').value,
+                octave: Number(field('octave').value),
+                voicing: field('voicing').value,
+                gain: Number(field('gain').value),
+                muted: get<HTMLInputElement>('[name="muted"]').checked,
+              }
+            : track,
+        ),
         drums: drumEditor.read(),
         name: field('name').value,
         tonic: field('tonic').value,
         mode: field('mode').value,
         degrees: readDegrees(),
         bpm: Number(field('bpm').value),
-        instrument: field('instrument').value,
-        spacing: field('spacing').value,
-        octave: Number(field('octave').value),
-        voicing: field('voicing').value,
         beatsPerChord: Number(field('beatsPerChord').value),
       });
       valid = true;
       error.textContent = '';
       render();
+      return true;
     } catch (cause) {
       valid = false;
       error.textContent =
         cause instanceof Error ? cause.message : 'Check your settings.';
       code.textContent = 'Correct the settings to generate code.';
       syncPlayback();
+      return false;
     }
   }
-  form.addEventListener('input', update);
+  form.addEventListener('input', (event) => {
+    if (event.target !== trackSelect) update();
+  });
   get('#add-chord').addEventListener('click', () => {
     const values = readDegrees();
     if (values.length < 16) {

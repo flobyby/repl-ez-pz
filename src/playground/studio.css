@@ -713,3 +713,38 @@ code,
 .drums-disabled .drum-grid {
   opacity: 0.6;
 }
+
+.track-settings {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 20px 0;
+  min-width: 0;
+}
+.track-settings legend {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 6px;
+}
+.track-settings > label {
+  margin-bottom: 18px;
+}
+.track-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 18px;
+}
+.track-actions button {
+  font-size: 10px;
+  padding: 7px;
+}
+.track-mute {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.track-mute input {
+  width: auto;
+  accent-color: var(--green);
+}

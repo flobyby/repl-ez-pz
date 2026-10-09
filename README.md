@@ -22,10 +22,20 @@ changes take effect on the next Play. Incomplete 4/4 bars end with a rest.
 
 **Save in browser** stores one project locally; **Load saved** restores it.
 **Export JSON / Import JSON** transfers projects between browsers. Imports are
-validated before replacing the current project. Version-2 projects cover
-a chord-progression track and an optional repeating drum track. Version-1 files
-and browser saves migrate automatically with drums disabled. Multiple pitched
-tracks and section editing are future extensions.
+validated before replacing the current project. Version-3 projects cover
+1–8 pitched tracks and an optional repeating drum track. Version-1/2 files and
+browser saves migrate automatically, preserving the original instrument and
+voicing; version-1 projects receive disabled drums. Section editing remains a
+future extension.
+
+The **Pitched tracks** controls let you select, rename, duplicate, or remove a
+part. **Add bass** starts a root-note bass part; you can change its instrument
+or voicing to make another chord part. Each track has its own instrument,
+octave, voicing, spacing, volume, and mute. All pitched tracks follow the same
+key, scale, chord degrees, and beats per chord, including any final padding
+rest. Mute retains the track for editing and saving. Correct invalid settings
+before switching tracks. `exampleBandProject` in `src/composer/example.ts`
+demonstrates piano, bass, and drums together.
 
 The **Build a groove** panel provides a one-bar, four-voice drum grid (kick,
 snare, hi-hat, rimshot). Toggle hits, choose a kit and volume, or use **Rock

@@ -10,32 +10,27 @@ import {
   type ProgressionMode,
 } from '../../progressions/lib/progression.js';
 import { normalizeNote, type NoteInput } from '../../notes/lib/note.js';
-import { voiceChord, type VoicingSpacing } from '../../voicings/lib/voicing.js';
-import { voiceLead } from '../../voice-leading/lib/voice-leading.js';
-import { polyphony } from '../../polyphony/lib/polyphony.js';
-import { timedStep } from '../../tracks/lib/step.js';
 import {
-  bass,
-  guitar,
-  piano,
-  type Instrument,
-} from '../../instruments/lib/instrument.js';
-import { beats, createTiming } from '../../timing/lib/timing.js';
+  parseComposerTrack,
+  composerTrack,
+  composerTrackCode,
+  maxComposerTracks,
+  type ComposerTrack,
+} from './tracks.js';
+export { projectInstruments } from './tracks.js';
+import { createTiming } from '../../timing/lib/timing.js';
 import { createSection } from '../../sections/lib/section.js';
 import { createArrangement } from '../../arrangements/lib/arrangement.js';
 
 export interface ComposerProject {
-  readonly version: 2;
+  readonly version: 3;
+  readonly tracks: readonly ComposerTrack[];
   readonly drums: ComposerDrums;
   readonly name: string;
   readonly tonic: NoteInput;
   readonly mode: ProgressionMode;
   readonly degrees: readonly Degree[];
   readonly bpm: number;
-  readonly instrument: Instrument;
-  readonly spacing: VoicingSpacing;
-  readonly octave: number;
-  readonly voicing: 'root' | 'smooth';
   readonly beatsPerChord: number;
 }
 export const projectModes = [
@@ -44,7 +39,6 @@ export const projectModes = [
   'harmonicMinor',
   'melodicMinor',
 ] as const;
-export const projectInstruments = ['piano', 'guitar', 'bass'] as const;
 export const projectTonics: readonly NoteInput[] = [
   'C',
   'C#',
@@ -110,13 +104,35 @@ function number(
   return value;
 }
 
+function parseTracks(data: Record<string, unknown>): readonly ComposerTrack[] {
+  if (data.version !== 3)
+    return [
+      parseComposerTrack({
+        name: data.instrument,
+        instrument: data.instrument,
+        spacing: data.spacing,
+        octave: data.octave,
+        voicing: data.voicing,
+        gain: 0.3,
+        muted: false,
+      }),
+    ];
+  if (
+    !Array.isArray(data.tracks) ||
+    data.tracks.length < 1 ||
+    data.tracks.length > maxComposerTracks
+  )
+    throw new RangeError(`Use 1–${maxComposerTracks} pitched tracks.`);
+  return data.tracks.map(parseComposerTrack);
+}
+
 /** Validates imported data and creates a detached, versioned project. */
 export function parseProject(value: unknown): ComposerProject {
   if (typeof value !== 'object' || value === null || Array.isArray(value))
     throw new RangeError('Project must be a JSON object.');
   const data = value as Record<string, unknown>;
-  if (data.version !== 1 && data.version !== 2)
-    throw new RangeError('This editor supports project versions 1 and 2.');
+  if (data.version !== 1 && data.version !== 2 && data.version !== 3)
+    throw new RangeError('This editor supports project versions 1, 2, and 3.');
   if (
     typeof data.name !== 'string' ||
     !data.name.trim() ||
@@ -133,7 +149,8 @@ export function parseProject(value: unknown): ComposerProject {
     choice(degree, projectDegrees, 'chord degree'),
   );
   const project: ComposerProject = {
-    version: 2,
+    version: 3,
+    tracks: parseTracks(data),
     drums: parseComposerDrums(
       data.version === 1 ? defaultComposerDrums() : data.drums,
     ),
@@ -142,14 +159,8 @@ export function parseProject(value: unknown): ComposerProject {
     mode: choice(data.mode, projectModes, 'scale'),
     degrees,
     bpm: number(data.bpm, 40, 240, 'Tempo'),
-    instrument: choice(data.instrument, projectInstruments, 'instrument'),
-    spacing: choice(data.spacing, ['closed', 'drop2'], 'spacing'),
-    octave: number(data.octave, 2, 5, 'Octave'),
-    voicing: choice(data.voicing, ['root', 'smooth'], 'voicing'),
     beatsPerChord: number(data.beatsPerChord, 0.25, 16, 'Beats per chord'),
   };
-  if (!Number.isInteger(project.octave))
-    throw new RangeError('Octave must be an integer.');
   normalizeNote(project.tonic);
   projectArrangement(project);
   return project;
@@ -160,44 +171,16 @@ export function projectArrangement(project: ComposerProject) {
   const chords = createProgression(project.tonic, project.degrees, {
     mode: project.mode,
   });
-  if (
-    project.voicing === 'smooth' &&
-    chords.some((chord) => chord.notes.length !== chords[0].notes.length)
-  )
-    throw new RangeError(
-      'Smooth voicing needs equal voice counts. Use all triads, all sevenths, or root-position voicing.',
-    );
-  const voicings =
-    project.voicing === 'smooth'
-      ? voiceLead(chords, {
-          octave: project.octave,
-          minPitch: { note: 'C', octave: project.octave - 1 },
-          maxPitch: { note: 'B', octave: project.octave + 2 },
-          spacing: project.spacing,
-          strategy: 'global',
-          loop: true,
-        })
-      : chords.map((chord) =>
-          voiceChord(chord, {
-            octave: project.octave,
-            spacing: project.spacing,
-          }),
-        );
-  const steps = voicings.map((pitches) =>
-    timedStep(polyphony(pitches), beats(project.beatsPerChord)),
-  );
-  const total = project.degrees.length * project.beatsPerChord;
-  const bars = Math.ceil(total / 4);
-  if (bars * 4 > total)
-    steps.push(timedStep(polyphony([]), beats(bars * 4 - total)));
-  const instrument = { bass, guitar, piano }[project.instrument];
+  const bars = Math.ceil((project.degrees.length * project.beatsPerChord) / 4);
   return createArrangement(
     [
       {
         section: createSection({
           name: project.name,
           bars,
-          tracks: [instrument({ steps })],
+          tracks: project.tracks.map((track) =>
+            composerTrack(track, chords, project.beatsPerChord, bars),
+          ),
           drums: project.drums.enabled
             ? [composerDrumTrack(project.drums)]
             : [],
@@ -220,26 +203,20 @@ export function readProject(text: string): ComposerProject {
 /** Generates executable library code for a file in the repository root. */
 export function projectCode(input: ComposerProject): string {
   const project = parseProject(input);
-  const voicing =
-    project.voicing === 'smooth'
-      ? `voiceLead(chords, { octave: ${project.octave}, minPitch: { note: 'C', octave: ${project.octave - 1} }, maxPitch: { note: 'B', octave: ${project.octave + 2} }, spacing: ${JSON.stringify(project.spacing)}, strategy: 'global', loop: true })`
-      : `chords.map((chord) => voiceChord(chord, { octave: ${project.octave}, spacing: ${JSON.stringify(project.spacing)} }))`;
   const total = project.degrees.length * project.beatsPerChord;
   const bars = Math.ceil(total / 4);
   const drumCode = project.drums.enabled
     ? `  drums: [createDrumTrack({ name: 'Drums', bars: 1, subdivisions: 8, kit: ${JSON.stringify(project.drums.kit)}, gain: ${project.drums.gain}, hits: ${JSON.stringify(project.drums.hits)} })],\n`
     : '';
-  return `import { createProgression, ${project.voicing === 'smooth' ? 'voiceLead' : 'voiceChord'}, polyphony, timedStep, beats, ${project.instrument}, createSection, createArrangement, createTiming${project.drums.enabled ? ', createDrumTrack' : ''} } from './src/index.js';
+  return `import { createProgression, voiceLead, voiceChord, polyphony, timedStep, beats, bass, guitar, piano, createSection, createArrangement, createTiming${project.drums.enabled ? ', createDrumTrack' : ''} } from './src/index.js';
 import { playArrangement } from './src/arrangements/strudel.js';
 
 const chords = createProgression(${JSON.stringify(project.tonic)}, ${JSON.stringify(project.degrees)}, { mode: ${JSON.stringify(project.mode)} });
-const voicings = ${voicing};
-const steps = voicings.map((pitches) => timedStep(polyphony(pitches), beats(${project.beatsPerChord})));
-${bars * 4 > total ? `steps.push(timedStep(polyphony([]), beats(${bars * 4 - total})));\n` : ''}
+${project.tracks.map((track, index) => composerTrackCode(track, index, project.beatsPerChord, bars * 4 - total)).join('\n')}
 const section = createSection({
   name: ${JSON.stringify(project.name)},
   bars: ${bars},
-  tracks: [${project.instrument}({ steps })],
+  tracks: [${project.tracks.map((_, index) => `track${index}`).join(', ')}],
 ${drumCode}
 });
 const arrangement = createArrangement([{ section }], createTiming(${project.bpm}));

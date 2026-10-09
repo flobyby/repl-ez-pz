@@ -14,10 +14,20 @@ import { drumTrackDurationInBeats } from '../../src/tracks/lib/drum-track.js';
 
 describe('composer drums and project migration', () => {
   it('migrates version-1 files to disabled drums without changing the chord arrangement', () => {
-    const { drums: _drums, ...legacy } = exampleProject;
-    expect(_drums.enabled).toBe(false);
-    const migrated = readProject(JSON.stringify({ ...legacy, version: 1 }));
-    expect(migrated.version).toBe(2);
+    const track = exampleProject.tracks[0];
+    const migrated = readProject(
+      JSON.stringify({
+        ...exampleProject,
+        version: 1,
+        tracks: undefined,
+        drums: undefined,
+        instrument: track.instrument,
+        spacing: track.spacing,
+        octave: track.octave,
+        voicing: track.voicing,
+      }),
+    );
+    expect(migrated.version).toBe(3);
     expect(migrated.drums.enabled).toBe(false);
     expect(projectArrangement(migrated)).toEqual(
       projectArrangement(exampleProject),

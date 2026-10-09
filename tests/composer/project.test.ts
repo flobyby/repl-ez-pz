@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import * as composition from '../../src/index.js';
 import {
+  exampleBandProject,
   exampleDrumProject,
   exampleProject,
 } from '../../src/composer/example.js';
@@ -20,7 +21,7 @@ describe('composer projects', () => {
       ...exampleProject,
       degrees: ['ii7', 'V7', 'Imaj7'],
       tonic: 'Bb',
-      spacing: 'drop2',
+      tracks: [{ ...exampleProject.tracks[0], spacing: 'drop2' }],
     };
     const project = parseProject(source);
     expect(readProject(serializeProject(project))).toEqual(project);
@@ -47,13 +48,22 @@ describe('composer projects', () => {
     for (const project of [
       exampleProject,
       exampleDrumProject,
+      exampleBandProject,
       parseProject({
         ...exampleProject,
         name: 'Quotes " and </script>',
-        voicing: 'root',
+        tracks: [
+          {
+            ...exampleProject.tracks[0],
+            name: 'Guitar "lead"',
+            voicing: 'root',
+            instrument: 'guitar',
+            spacing: 'drop2',
+            gain: 0.4,
+            muted: true,
+          },
+        ],
         degrees: ['I', 'V7', 'i7'],
-        instrument: 'guitar',
-        spacing: 'drop2',
         drums: { ...exampleDrumProject.drums, kit: '909', gain: 0.4 },
         beatsPerChord: 1.5,
       }),
@@ -82,15 +92,21 @@ describe('composer projects', () => {
     for (const data of [
       null,
       [],
-      { ...exampleProject, version: 3 },
+      { ...exampleProject, version: 4 },
       { ...exampleProject, tonic: 'H' },
       { ...exampleProject, degrees: ['garbage'] },
       { ...exampleProject, degrees: [] },
       { ...exampleProject, degrees: Array(17).fill('I') },
       { ...exampleProject, bpm: 0 },
-      { ...exampleProject, octave: 2.5 },
+      {
+        ...exampleProject,
+        tracks: [{ ...exampleProject.tracks[0], octave: 2.5 }],
+      },
       { ...exampleProject, beatsPerChord: Infinity },
-      { ...exampleProject, instrument: 'unknown' },
+      {
+        ...exampleProject,
+        tracks: [{ ...exampleProject.tracks[0], instrument: 'unknown' }],
+      },
     ])
       expect(() => parseProject(data)).toThrow();
     expect(() => readProject('{')).toThrow();
@@ -101,8 +117,11 @@ describe('composer projects', () => {
       parseProject({ ...exampleProject, degrees: ['I', 'V7'] }),
     ).toThrow('equal voice counts');
     expect(
-      parseProject({ ...exampleProject, degrees: ['I', 'V7'], voicing: 'root' })
-        .degrees,
+      parseProject({
+        ...exampleProject,
+        degrees: ['I', 'V7'],
+        tracks: [{ ...exampleProject.tracks[0], voicing: 'root' }],
+      }).degrees,
     ).toEqual(['I', 'V7']);
   });
 });
