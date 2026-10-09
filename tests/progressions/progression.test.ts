@@ -7,10 +7,39 @@ import {
   exampleAlteredProgression,
   exampleMinorModes,
   exampleSeventhProgression,
+  exampleDiminishedSevenths,
 } from '../../src/progressions/example.js';
 import { toStrudelProgression } from '../../src/progressions/strudel.js';
 
 describe('createProgression', () => {
+  it('resolves half-diminished and fully diminished seventh degrees in minor harmony', () => {
+    expect(exampleDiminishedSevenths.map((chord) => chord.notes)).toEqual([
+      ['B', 'D', 'F', 'A'],
+      ['E', 'G#', 'B', 'D'],
+      ['A', 'C', 'E', 'G'],
+      ['G#', 'B', 'D', 'F'],
+    ]);
+  });
+  it('retains diminished triads and supports altered diminished seventh roots', () => {
+    expect(
+      createProgression('C', ['vii°', 'vii°7', 'viiø7']).map(
+        (chord) => chord.notes,
+      ),
+    ).toEqual([
+      ['B', 'D', 'F'],
+      ['B', 'D', 'F', 'G#'],
+      ['B', 'D', 'F', 'A'],
+    ]);
+    expect(
+      createProgression('C', ['#ivø7', 'bii°7']).map((chord) => chord.notes),
+    ).toEqual([
+      ['F#', 'A', 'C', 'E'],
+      ['C#', 'E', 'G', 'A#'],
+    ]);
+    expect(
+      createProgression('G', ['iiø7', 'vii°7']).map((chord) => chord.root),
+    ).toEqual(['A', 'F#']);
+  });
   it('builds ii7–V7–Imaj7 with explicit seventh qualities', () => {
     expect(exampleSeventhProgression.map((chord) => chord.notes)).toEqual([
       ['D', 'F', 'A', 'C'],

@@ -53,6 +53,16 @@ export class Chord {
     return Chord.fromIntervals(root, [0, 4, 7, 10]);
   }
 
+  /** Builds a diminished triad with a minor seventh. */
+  static halfDiminished7(root: Note): Chord {
+    return Chord.fromIntervals(root, [0, 3, 6, 10]);
+  }
+
+  /** Builds a diminished triad with a diminished seventh (nine semitones). */
+  static diminished7(root: Note): Chord {
+    return Chord.fromIntervals(root, [0, 3, 6, 9]);
+  }
+
   private static fromIntervals(
     root: Note,
     intervals: readonly number[],

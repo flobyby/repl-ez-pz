@@ -21,7 +21,7 @@ Strudel remains responsible for sound generation and playback. The library shoul
 
 ### Musical helpers
 
-- [x] Chord library (major/minor/diminished triads and major/minor/dominant sevenths)
+- [x] Chord library (major/minor/diminished triads and major/minor/dominant/half-diminished/diminished sevenths)
 - [x] Chord progressions (major/natural-minor roots, explicit major/minor/diminished quality)
 - [x] Voicings / inversions (explicit octaves, inversions, and open spacing)
 - [x] Polyphony (simultaneous pitches and rests)
@@ -201,7 +201,9 @@ Use `Chord.minor7(root)` and `Chord.dominant7(root)` alongside `Chord.major7(roo
 for four-note harmony. In degree progressions, a lowercase degree followed by `7`
 selects minor seventh, uppercase followed by `7` selects dominant seventh, and
 uppercase followed by `maj7` selects major seventh. Quality stays explicit in
-every scale mode; diminished-seventh suffixes are not yet supported.
+every scale mode. Lowercase degrees followed by `ø7` select half-diminished
+sevenths, while `°7` selects fully diminished sevenths. An unsuffixed `°` remains
+a three-note diminished triad.
 
 ```ts
 createProgression('C', ['ii7', 'V7', 'Imaj7']); // Dm7, G7, Cmaj7
@@ -216,6 +218,23 @@ leading still requires the same voice count throughout a phrase, so mixing triad
 and sevenths requires explicit voicings. The **Seventh chords: ii–V–I** demo compares
 closed and drop-2 piano voicings for Dm7–G7–Cmaj7–Cmaj7 with global loop optimization.
 See `src/progressions/example.ts`.
+
+For minor-key harmony, use `Chord.halfDiminished7(root)` (intervals 0, 3, 6, 10)
+or `Chord.diminished7(root)` (0, 3, 6, 9). Both have four voices, so they can share
+automatic voice leading with other seventh chords. Single degree alterations
+also apply to these suffixes.
+
+```ts
+createProgression('A', ['iiø7', 'V7', 'i7', 'vii°7'], {
+  mode: 'harmonicMinor',
+});
+// B half-diminished7, E7, Am7, G# diminished7
+Chord.halfDiminished7('B'); // B D F A
+Chord.diminished7('B'); // B D F G# (sharp-only enharmonic spelling)
+```
+
+The **Diminished sevenths: minor harmony** demo plays this progression on piano
+with drop-2 spacing and global loop-aware voice leading at 100 BPM.
 Notes use sharp-only enharmonic spelling. The example plays one chord per cycle.
 
 Create a TypeScript file in `src/songs/` that default-exports a `Song`. Vite

@@ -29,6 +29,13 @@ export const exampleSeventhProgression = createProgression('C', [
   'Imaj7',
 ]);
 
+/** B half-diminished, E dominant seventh, A minor seventh, G# diminished seventh. */
+export const exampleDiminishedSevenths = createProgression(
+  'A',
+  ['iiø7', 'V7', 'i7', 'vii°7'],
+  { mode: 'harmonicMinor' },
+);
+
 /** C, A# (B-flat), G# (A-flat), F: borrowed major chords in C. */
 export const exampleAlteredProgression = createProgression('C', [
   'I',

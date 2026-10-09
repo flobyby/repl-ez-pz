@@ -2,6 +2,18 @@ import { describe, expect, it } from 'vitest';
 
 import { Chord } from '../../src/chords/chord.js';
 
+describe('diminished sevenths', () => {
+  it('distinguishes half-diminished and fully diminished sevenths', () => {
+    expect(Chord.halfDiminished7('B').notes).toEqual(['B', 'D', 'F', 'A']);
+    expect(Chord.diminished7('B').notes).toEqual(['B', 'D', 'F', 'G#']);
+  });
+  it('uses sharp enharmonic spellings across octave boundaries', () => {
+    expect(Chord.halfDiminished7('G#').notes).toEqual(['G#', 'B', 'D', 'F#']);
+    expect(Chord.diminished7('G#').notes).toEqual(['G#', 'B', 'D', 'F']);
+    expect(Chord.diminished7('C').notes).toEqual(['C', 'D#', 'F#', 'A']);
+  });
+});
+
 describe('minor and dominant sevenths', () => {
   it('distinguishes minor and major thirds while sharing the minor seventh', () => {
     expect(Chord.minor7('C').notes).toEqual(['C', 'D#', 'G', 'A#']);
