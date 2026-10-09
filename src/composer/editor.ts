@@ -17,6 +17,9 @@ import {
   projectModes,
   projectInstruments,
   projectDegrees,
+  composerSection,
+  maxComposerSections,
+  type ComposerSection,
   type ComposerProject,
 } from './lib/project.js';
 import type { PlaygroundPlayer } from '../playground/lib/player.js';
@@ -31,8 +34,10 @@ export function mountComposer(
     <p id="project-message" class="muted" role="status">Projects save on this browser. Export a JSON file to keep a portable copy.</p>
     <div class="composer-layout"><form id="composer-form" class="settings-panel">
       <label>Project name<input name="name" maxlength="80" /></label>
+      <label>Song tempo · BPM<input name="bpm" type="number" min="40" max="240" step="any" /></label>
+      <fieldset class="track-settings"><legend>Song sections</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">＋ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button><button id="section-up" type="button">↑ Earlier</button><button id="section-down" type="button">↓ Later</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Repeats<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
       <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
-      <div class="field-pair"><label>Tempo · BPM<input name="bpm" type="number" min="40" max="240" step="any" /></label><label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
+      <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label>
       <fieldset class="track-settings"><legend>Pitched tracks</legend><label>Edit track<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
       <label>Track name<input name="trackName" maxlength="80" /></label>
       <div class="field-pair"><label>Instrument<select name="instrument"></select></label><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label></div>
@@ -40,13 +45,13 @@ export function mountComposer(
       <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays one root note per chord.</p></fieldset>
       <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
-      <p id="project-error" class="error" role="alert"></p><button id="preview-project" class="primary" type="submit">▶ Play your composition</button>
-    </form><div class="composition-panel"><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
+      <p id="project-error" class="error" role="alert"></p><button id="preview-project" class="primary" type="submit">▶ Play whole song</button><button id="preview-section" type="button">Play this section</button>
+    </form><div class="composition-panel"><p class="eyebrow">YOUR SONG</p><p id="song-length" class="muted"></p><ol id="section-timeline" class="section-timeline" aria-label="Song section order"></ol><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
       <section id="drum-editor" class="drum-editor" aria-label="Drum composer"></section>
       <div class="code-tabs" role="group" aria-label="Project code view"><button id="show-typescript" aria-pressed="true">Generated TypeScript</button><button id="show-json" aria-pressed="false">Edit project JSON</button></div>
       <div id="typescript-panel"><div class="code-toolbar"><span>Save as composition.ts in the repository root</span><button id="copy-project-code">Copy code</button></div><pre tabindex="0" aria-label="Generated TypeScript"><code id="project-code"></code></pre></div>
       <div id="json-panel" hidden><p class="muted">Tweak the project definition, then apply it to update the controls and preview. TypeScript is generated from this project.</p><label for="project-json">Project JSON</label><textarea id="project-json" class="json-editor" spellcheck="false"></textarea><div class="json-actions"><button id="apply-json" class="primary">Apply JSON</button><button id="reset-json">Reset to controls</button></div></div>
-      <p class="field-help">4/4 phrase · loops until stopped. Changes are heard on the next Play. A short rest completes the last bar when needed.</p>
+      <p class="field-help">4/4 song · plays sections in order and loops until stopped. Changes are heard on the next Play. A short rest completes the last bar when needed.</p>
     </div></div>`;
   const get = <T extends HTMLElement>(selector: string): T => {
     const node = container.querySelector<T>(selector);
@@ -63,15 +68,14 @@ export function mountComposer(
   const preview = get<HTMLButtonElement>('#preview-project');
   const chords = get<HTMLDivElement>('#chord-inputs');
   let project: ComposerProject = exampleProject;
+  let activeSection = 0;
+  const part = () => project.sections[activeSection];
+  const sectionSelect = get<HTMLSelectElement>('#active-section');
   let activeTrack = 0;
   const trackSelect = get<HTMLSelectElement>('#active-track');
   let valid = true;
   let jsonDirty = false;
-  const drumEditor = mountDrumEditor(
-    get('#drum-editor'),
-    project.drums,
-    update,
-  );
+  const drumEditor = mountDrumEditor(get('#drum-editor'), part().drums, update);
   const labels: Record<string, string> = {
     major: 'Major',
     minor: 'Natural minor',
@@ -140,6 +144,7 @@ export function mountComposer(
   }
   function syncPlayback(): void {
     preview.disabled = !valid || player.busy;
+    get<HTMLButtonElement>('#preview-section').disabled = !valid || player.busy;
     for (const selector of [
       '#save-project',
       '#export-project',
@@ -150,26 +155,26 @@ export function mountComposer(
   function render(): void {
     code.textContent = projectCode(project);
     if (!jsonDirty) json.value = serializeProject(project);
-    get('#phrase-title').textContent = project.name;
-    const duration = arrangementDurationInBeats(projectArrangement(project));
+    get('#phrase-title').textContent = part().name;
+    const duration = composerSection(part()).bars * 4;
     get('#phrase-length').textContent =
       `${duration / 4} bars · ${project.bpm} BPM`;
     const timeline = get<HTMLOListElement>('#chord-timeline');
     timeline.replaceChildren();
-    createProgression(project.tonic, project.degrees, {
-      mode: project.mode,
+    createProgression(part().tonic, part().degrees, {
+      mode: part().mode,
     }).forEach((chord, index) => {
       const item = document.createElement('li');
       const degree = document.createElement('strong');
-      degree.textContent = project.degrees[index];
+      degree.textContent = part().degrees[index];
       const pitches = document.createElement('span');
       pitches.textContent = chord.notes.join(' · ');
       const duration = document.createElement('small');
-      duration.textContent = `${project.beatsPerChord} beats`;
+      duration.textContent = `${part().beatsPerChord} beats`;
       item.append(degree, pitches, duration);
       timeline.append(item);
     });
-    const rest = duration - project.degrees.length * project.beatsPerChord;
+    const rest = duration - part().degrees.length * part().beatsPerChord;
     if (rest > 0) {
       const item = document.createElement('li');
       item.className = 'rest';
@@ -177,31 +182,131 @@ export function mountComposer(
       timeline.append(item);
     }
     get<HTMLButtonElement>('#add-chord').disabled = readDegrees().length >= 16;
+    renderSections();
     renderTracks();
     syncPlayback();
   }
+  function fillPart(): void {
+    activeTrack = 0;
+    field('sectionName').value = part().name;
+    for (const name of ['tonic', 'mode', 'beatsPerChord', 'repeat'] as const)
+      field(name).value = String(part()[name]);
+    fillTrack();
+    drumEditor.fill(part().drums);
+    renderChords(part().degrees);
+  }
   function fill(next: ComposerProject): void {
     project = next;
-    activeTrack = 0;
+    activeSection = 0;
     valid = true;
     jsonDirty = false;
     error.textContent = '';
-    for (const name of [
-      'name',
-      'tonic',
-      'mode',
-      'bpm',
-      'beatsPerChord',
-    ] as const)
-      field(name).value = String(project[name]);
-    fillTrack();
-    drumEditor.fill(project.drums);
-    renderChords(project.degrees);
+    field('name').value = project.name;
+    field('bpm').value = String(project.bpm);
+    fillPart();
     render();
   }
+  function renderSections(): void {
+    sectionSelect.replaceChildren();
+    const timeline = get('#section-timeline');
+    timeline.replaceChildren();
+    project.sections.forEach((section, index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = `${index + 1}. ${section.name} ×${section.repeat}`;
+      sectionSelect.append(option);
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `${section.name} · ${composerSection(section).bars} bars ×${section.repeat}`;
+      button.setAttribute('aria-pressed', String(index === activeSection));
+      button.addEventListener('click', () => selectSection(index));
+      item.append(button);
+      timeline.append(item);
+    });
+    sectionSelect.value = String(activeSection);
+    get('#song-length').textContent =
+      `${arrangementDurationInBeats(projectArrangement(project)) / 4} bars total · ${project.bpm} BPM`;
+    for (const selector of ['#add-section', '#duplicate-section'])
+      get<HTMLButtonElement>(selector).disabled =
+        project.sections.length >= maxComposerSections;
+    get<HTMLButtonElement>('#remove-section').disabled =
+      project.sections.length === 1;
+    get<HTMLButtonElement>('#section-up').disabled = activeSection === 0;
+    get<HTMLButtonElement>('#section-down').disabled =
+      activeSection === project.sections.length - 1;
+  }
+  function selectSection(index: number): void {
+    if (!update()) {
+      sectionSelect.value = String(activeSection);
+      return;
+    }
+    activeSection = index;
+    fillPart();
+    render();
+  }
+  sectionSelect.addEventListener('change', () =>
+    selectSection(Number(sectionSelect.value)),
+  );
+  function changeSections(
+    sections: readonly ComposerSection[],
+    nextActive: number,
+  ): void {
+    project = parseProject({ ...project, sections });
+    activeSection = nextActive;
+    fillPart();
+    render();
+  }
+  get('#add-section').addEventListener('click', () => {
+    if (!update() || project.sections.length >= maxComposerSections) return;
+    changeSections(
+      [
+        ...project.sections,
+        {
+          ...part(),
+          name: `Section ${project.sections.length + 1}`,
+          repeat: 1,
+          degrees: ['I'],
+        },
+      ],
+      project.sections.length,
+    );
+  });
+  get('#duplicate-section').addEventListener('click', () => {
+    if (!update() || project.sections.length >= maxComposerSections) return;
+    changeSections(
+      [
+        ...project.sections,
+        { ...part(), name: `${part().name.slice(0, 73)} (copy)` },
+      ],
+      project.sections.length,
+    );
+  });
+  get('#remove-section').addEventListener('click', () => {
+    if (!update() || project.sections.length === 1) return;
+    changeSections(
+      project.sections.filter((_, index) => index !== activeSection),
+      Math.min(activeSection, project.sections.length - 2),
+    );
+  });
+  for (const [selector, offset] of [
+    ['#section-up', -1],
+    ['#section-down', 1],
+  ] as const)
+    get(selector).addEventListener('click', () => {
+      if (!update()) return;
+      const target = activeSection + offset;
+      if (target < 0 || target >= project.sections.length) return;
+      const sections = [...project.sections];
+      [sections[target], sections[activeSection]] = [
+        sections[activeSection],
+        sections[target],
+      ];
+      changeSections(sections, target);
+    });
   function renderTracks(): void {
     trackSelect.replaceChildren();
-    project.tracks.forEach((track, index) => {
+    part().tracks.forEach((track, index) => {
       const option = document.createElement('option');
       option.value = String(index);
       option.textContent = `${index + 1}. ${track.name}${track.muted ? ' · muted' : ''}`;
@@ -209,15 +314,15 @@ export function mountComposer(
     });
     trackSelect.value = String(activeTrack);
     get<HTMLButtonElement>('#add-track').disabled =
-      project.tracks.length >= maxComposerTracks;
+      part().tracks.length >= maxComposerTracks;
     get<HTMLButtonElement>('#duplicate-track').disabled =
-      project.tracks.length >= maxComposerTracks;
+      part().tracks.length >= maxComposerTracks;
     get<HTMLButtonElement>('#remove-track').disabled =
-      project.tracks.length === 1;
+      part().tracks.length === 1;
     field('spacing').disabled = field('voicing').value === 'bass';
   }
   function fillTrack(): void {
-    const track = project.tracks[activeTrack];
+    const track = part().tracks[activeTrack];
     field('trackName').value = track.name;
     for (const name of [
       'instrument',
@@ -233,7 +338,12 @@ export function mountComposer(
     tracks: readonly ComposerTrack[],
     nextActive: number,
   ): void {
-    project = parseProject({ ...project, tracks });
+    project = parseProject({
+      ...project,
+      sections: project.sections.map((section, index) =>
+        index === activeSection ? { ...section, tracks } : section,
+      ),
+    });
     activeTrack = nextActive;
     fillTrack();
     render();
@@ -249,54 +359,59 @@ export function mountComposer(
     renderTracks();
   });
   get('#add-track').addEventListener('click', () => {
-    if (!update() || project.tracks.length >= maxComposerTracks) return;
-    changeTracks(
-      [...project.tracks, bassComposerTrack()],
-      project.tracks.length,
-    );
+    if (!update() || part().tracks.length >= maxComposerTracks) return;
+    changeTracks([...part().tracks, bassComposerTrack()], part().tracks.length);
   });
   get('#duplicate-track').addEventListener('click', () => {
-    if (!update() || project.tracks.length >= maxComposerTracks) return;
-    const track = project.tracks[activeTrack];
+    if (!update() || part().tracks.length >= maxComposerTracks) return;
+    const track = part().tracks[activeTrack];
     changeTracks(
       [
-        ...project.tracks,
+        ...part().tracks,
         { ...track, name: `${track.name.slice(0, 73)} (copy)` },
       ],
-      project.tracks.length,
+      part().tracks.length,
     );
   });
   get('#remove-track').addEventListener('click', () => {
-    if (!update() || project.tracks.length === 1) return;
+    if (!update() || part().tracks.length === 1) return;
     changeTracks(
-      project.tracks.filter((_, index) => index !== activeTrack),
-      Math.min(activeTrack, project.tracks.length - 2),
+      part().tracks.filter((_, index) => index !== activeTrack),
+      Math.min(activeTrack, part().tracks.length - 2),
     );
   });
   function update(): boolean {
     try {
       project = parseProject({
-        version: 3,
-        tracks: project.tracks.map((track, index) =>
-          index === activeTrack
-            ? {
-                name: field('trackName').value,
-                instrument: field('instrument').value,
-                spacing: field('spacing').value,
-                octave: Number(field('octave').value),
-                voicing: field('voicing').value,
-                gain: Number(field('gain').value),
-                muted: get<HTMLInputElement>('[name="muted"]').checked,
-              }
-            : track,
-        ),
-        drums: drumEditor.read(),
+        version: 4,
         name: field('name').value,
-        tonic: field('tonic').value,
-        mode: field('mode').value,
-        degrees: readDegrees(),
         bpm: Number(field('bpm').value),
-        beatsPerChord: Number(field('beatsPerChord').value),
+        sections: project.sections.map((section, index) =>
+          index === activeSection
+            ? {
+                name: field('sectionName').value,
+                repeat: Number(field('repeat').value),
+                tracks: part().tracks.map((track, index) =>
+                  index === activeTrack
+                    ? {
+                        name: field('trackName').value,
+                        instrument: field('instrument').value,
+                        spacing: field('spacing').value,
+                        octave: Number(field('octave').value),
+                        voicing: field('voicing').value,
+                        gain: Number(field('gain').value),
+                        muted: get<HTMLInputElement>('[name="muted"]').checked,
+                      }
+                    : track,
+                ),
+                drums: drumEditor.read(),
+                tonic: field('tonic').value,
+                mode: field('mode').value,
+                degrees: readDegrees(),
+                beatsPerChord: Number(field('beatsPerChord').value),
+              }
+            : section,
+        ),
       });
       valid = true;
       error.textContent = '';
@@ -312,7 +427,8 @@ export function mountComposer(
     }
   }
   form.addEventListener('input', (event) => {
-    if (event.target !== trackSelect) update();
+    if (event.target !== trackSelect && event.target !== sectionSelect)
+      update();
   });
   get('#add-chord').addEventListener('click', () => {
     const values = readDegrees();
@@ -321,13 +437,20 @@ export function mountComposer(
       update();
     }
   });
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  function play(scope: 'song' | 'section'): void {
     if (!valid) return;
-    const snapshot = parseProject(project);
+    const snapshot = parseProject(
+      scope === 'song'
+        ? project
+        : {
+            ...project,
+            name: part().name,
+            sections: [{ ...part(), repeat: 1 }],
+          },
+    );
     void player.play('composer-project', {
       title: snapshot.name,
-      description: 'Your progression',
+      description: scope === 'song' ? 'Your song arrangement' : 'Your section',
       async play(context) {
         const { playArrangement } = await import('../arrangements/strudel.js');
         await playArrangement(projectArrangement(snapshot), undefined, {
@@ -335,7 +458,12 @@ export function mountComposer(
         });
       },
     });
+  }
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    play('song');
   });
+  get('#preview-section').addEventListener('click', () => play('section'));
   get('#save-project').addEventListener('click', () => {
     try {
       localStorage.setItem(storageKey, serializeProject(project));

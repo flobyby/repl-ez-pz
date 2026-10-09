@@ -22,17 +22,23 @@ import { createTiming } from '../../timing/lib/timing.js';
 import { createSection } from '../../sections/lib/section.js';
 import { createArrangement } from '../../arrangements/lib/arrangement.js';
 
-export interface ComposerProject {
-  readonly version: 3;
+export interface ComposerSection {
+  readonly name: string;
+  readonly repeat: number;
   readonly tracks: readonly ComposerTrack[];
   readonly drums: ComposerDrums;
-  readonly name: string;
   readonly tonic: NoteInput;
   readonly mode: ProgressionMode;
   readonly degrees: readonly Degree[];
-  readonly bpm: number;
   readonly beatsPerChord: number;
 }
+export interface ComposerProject {
+  readonly version: 4;
+  readonly name: string;
+  readonly bpm: number;
+  readonly sections: readonly ComposerSection[];
+}
+export const maxComposerSections = 16;
 export const projectModes = [
   'major',
   'minor',
@@ -105,7 +111,7 @@ function number(
 }
 
 function parseTracks(data: Record<string, unknown>): readonly ComposerTrack[] {
-  if (data.version !== 3)
+  if (data.version === 1 || data.version === 2)
     return [
       parseComposerTrack({
         name: data.instrument,
@@ -126,67 +132,100 @@ function parseTracks(data: Record<string, unknown>): readonly ComposerTrack[] {
   return data.tracks.map(parseComposerTrack);
 }
 
-/** Validates imported data and creates a detached, versioned project. */
+/** Validates a detached song part; every part can have its own musical settings. */
+export function parseComposerSection(value: unknown): ComposerSection {
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
+    throw new RangeError('Section must be an object.');
+  const data = value as Record<string, unknown>;
+  if (
+    typeof data.name !== 'string' ||
+    !data.name.trim() ||
+    data.name.length > 80
+  )
+    throw new RangeError('Section name must contain 1–80 characters.');
+  if (
+    !Array.isArray(data.degrees) ||
+    data.degrees.length < 1 ||
+    data.degrees.length > 16
+  )
+    throw new RangeError('Use 1–16 chord degrees per section.');
+  const repeat = number(data.repeat, 1, 16, 'Section repeats');
+  if (!Number.isInteger(repeat))
+    throw new RangeError('Section repeats must be an integer.');
+  const section: ComposerSection = {
+    name: data.name.trim(),
+    repeat,
+    tracks: parseTracks({ ...data, version: 4 }),
+    drums: parseComposerDrums(data.drums),
+    tonic: choice(data.tonic, projectTonics, 'tonic'),
+    mode: choice(data.mode, projectModes, 'scale'),
+    degrees: data.degrees.map((degree) =>
+      choice(degree, projectDegrees, 'chord degree'),
+    ),
+    beatsPerChord: number(data.beatsPerChord, 0.25, 16, 'Beats per chord'),
+  };
+  normalizeNote(section.tonic);
+  composerSection(section);
+  return section;
+}
+/** Validates imports and migrates older single-phrase projects into one section. */
 export function parseProject(value: unknown): ComposerProject {
   if (typeof value !== 'object' || value === null || Array.isArray(value))
     throw new RangeError('Project must be a JSON object.');
   const data = value as Record<string, unknown>;
-  if (data.version !== 1 && data.version !== 2 && data.version !== 3)
-    throw new RangeError('This editor supports project versions 1, 2, and 3.');
+  if (![1, 2, 3, 4].includes(data.version as number))
+    throw new RangeError('This editor supports project versions 1–4.');
   if (
     typeof data.name !== 'string' ||
     !data.name.trim() ||
     data.name.length > 80
   )
     throw new RangeError('Project name must contain 1–80 characters.');
+  const sections =
+    data.version === 4
+      ? data.sections
+      : [
+          {
+            ...data,
+            repeat: 1,
+            tracks: parseTracks(data),
+            drums: data.version === 1 ? defaultComposerDrums() : data.drums,
+          },
+        ];
   if (
-    !Array.isArray(data.degrees) ||
-    data.degrees.length < 1 ||
-    data.degrees.length > 16
+    !Array.isArray(sections) ||
+    sections.length < 1 ||
+    sections.length > maxComposerSections
   )
-    throw new RangeError('Use 1–16 chord degrees.');
-  const degrees = data.degrees.map((degree) =>
-    choice(degree, projectDegrees, 'chord degree'),
-  );
-  const project: ComposerProject = {
-    version: 3,
-    tracks: parseTracks(data),
-    drums: parseComposerDrums(
-      data.version === 1 ? defaultComposerDrums() : data.drums,
-    ),
+    throw new RangeError(`Use 1–${maxComposerSections} sections.`);
+  return {
+    version: 4,
     name: data.name.trim(),
-    tonic: choice(data.tonic, projectTonics, 'tonic'),
-    mode: choice(data.mode, projectModes, 'scale'),
-    degrees,
     bpm: number(data.bpm, 40, 240, 'Tempo'),
-    beatsPerChord: number(data.beatsPerChord, 0.25, 16, 'Beats per chord'),
+    sections: sections.map(parseComposerSection),
   };
-  normalizeNote(project.tonic);
-  projectArrangement(project);
-  return project;
 }
-
-/** The preview and code generator share this exact musical recipe. */
-export function projectArrangement(project: ComposerProject) {
-  const chords = createProgression(project.tonic, project.degrees, {
-    mode: project.mode,
+export function composerSection(section: ComposerSection) {
+  const chords = createProgression(section.tonic, section.degrees, {
+    mode: section.mode,
   });
-  const bars = Math.ceil((project.degrees.length * project.beatsPerChord) / 4);
+  const bars = Math.ceil((section.degrees.length * section.beatsPerChord) / 4);
+  return createSection({
+    name: section.name,
+    bars,
+    tracks: section.tracks.map((track) =>
+      composerTrack(track, chords, section.beatsPerChord, bars),
+    ),
+    drums: section.drums.enabled ? [composerDrumTrack(section.drums)] : [],
+  });
+}
+/** Section order and repeats compile directly to the existing pure arrangement. */
+export function projectArrangement(project: ComposerProject) {
   return createArrangement(
-    [
-      {
-        section: createSection({
-          name: project.name,
-          bars,
-          tracks: project.tracks.map((track) =>
-            composerTrack(track, chords, project.beatsPerChord, bars),
-          ),
-          drums: project.drums.enabled
-            ? [composerDrumTrack(project.drums)]
-            : [],
-        }),
-      },
-    ],
+    project.sections.map((section) => ({
+      section: composerSection(section),
+      repeat: section.repeat,
+    })),
     createTiming(project.bpm),
   );
 }
@@ -203,23 +242,30 @@ export function readProject(text: string): ComposerProject {
 /** Generates executable library code for a file in the repository root. */
 export function projectCode(input: ComposerProject): string {
   const project = parseProject(input);
-  const total = project.degrees.length * project.beatsPerChord;
-  const bars = Math.ceil(total / 4);
-  const drumCode = project.drums.enabled
-    ? `  drums: [createDrumTrack({ name: 'Drums', bars: 1, subdivisions: 8, kit: ${JSON.stringify(project.drums.kit)}, gain: ${project.drums.gain}, hits: ${JSON.stringify(project.drums.hits)} })],\n`
-    : '';
-  return `import { createProgression, voiceLead, voiceChord, polyphony, timedStep, beats, bass, guitar, piano, createSection, createArrangement, createTiming${project.drums.enabled ? ', createDrumTrack' : ''} } from './src/index.js';
+  const definitions = project.sections.map((section, index) => {
+    const total = section.degrees.length * section.beatsPerChord;
+    const bars = Math.ceil(total / 4);
+    const drumCode = section.drums.enabled
+      ? `  drums: [createDrumTrack({ name: 'Drums', bars: 1, subdivisions: 8, kit: ${JSON.stringify(section.drums.kit)}, gain: ${section.drums.gain}, hits: ${JSON.stringify(section.drums.hits)} })],\n`
+      : '';
+    return `const section${index} = (() => {
+const chords = createProgression(${JSON.stringify(section.tonic)}, ${JSON.stringify(section.degrees)}, { mode: ${JSON.stringify(section.mode)} });
+${section.tracks.map((track, trackIndex) => composerTrackCode(track, trackIndex, section.beatsPerChord, bars * 4 - total)).join('\n')}
+return createSection({
+  name: ${JSON.stringify(section.name)},
+  bars: ${bars},
+  tracks: [${section.tracks.map((_, trackIndex) => `track${trackIndex}`).join(', ')}],
+${drumCode}});
+})();`;
+  });
+  return `import { createProgression, voiceLead, voiceChord, polyphony, timedStep, beats, bass, guitar, piano, createSection, createArrangement, createTiming, createDrumTrack } from './src/index.js';
 import { playArrangement } from './src/arrangements/strudel.js';
 
-const chords = createProgression(${JSON.stringify(project.tonic)}, ${JSON.stringify(project.degrees)}, { mode: ${JSON.stringify(project.mode)} });
-${project.tracks.map((track, index) => composerTrackCode(track, index, project.beatsPerChord, bars * 4 - total)).join('\n')}
-const section = createSection({
-  name: ${JSON.stringify(project.name)},
-  bars: ${bars},
-  tracks: [${project.tracks.map((_, index) => `track${index}`).join(', ')}],
-${drumCode}
-});
-const arrangement = createArrangement([{ section }], createTiming(${project.bpm}));
+const projectName = ${JSON.stringify(project.name)};
+${definitions.join('\n\n')}
+const arrangement = createArrangement([
+${project.sections.map((section, index) => `  { section: section${index}, repeat: ${section.repeat} },`).join('\n')}
+], createTiming(${project.bpm}));
 await playArrangement(arrangement);
 `;
 }

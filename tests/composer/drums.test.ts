@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  exampleProject,
-  exampleDrumProject,
-} from '../../src/composer/example.js';
+import { exampleProject, exampleDrumProject } from './legacy-fixtures.js';
 import {
   parseProject,
   projectArrangement,
@@ -27,10 +24,10 @@ describe('composer drums and project migration', () => {
         voicing: track.voicing,
       }),
     );
-    expect(migrated.version).toBe(3);
-    expect(migrated.drums.enabled).toBe(false);
+    expect(migrated.version).toBe(4);
+    expect(migrated.sections[0].drums.enabled).toBe(false);
     expect(projectArrangement(migrated)).toEqual(
-      projectArrangement(exampleProject),
+      projectArrangement(parseProject(exampleProject)),
     );
     expect(readProject(serializeProject(migrated))).toEqual(migrated);
   });
@@ -44,11 +41,11 @@ describe('composer drums and project migration', () => {
     expect(drumTrackDurationInBeats(section.drums[0], arrangement.timing)).toBe(
       4,
     );
-    expect(section.drums[0].hits).toEqual(project.drums.hits);
+    expect(section.drums[0].hits).toEqual(project.sections[0].drums.hits);
     expect(readProject(serializeProject(project))).toEqual(project);
-    expect(projectArrangement(exampleProject).entries[0].section.drums).toEqual(
-      [],
-    );
+    expect(
+      projectArrangement(parseProject(exampleProject)).entries[0].section.drums,
+    ).toEqual([]);
   });
   it('snapshots and sorts hits, retaining them while the track is disabled', () => {
     const hits = { kick: [31, 0], snare: [], hiHat: [], rimshot: [] };
@@ -57,10 +54,10 @@ describe('composer drums and project migration', () => {
       drums: { ...exampleProject.drums, hits },
     });
     hits.kick[0] = 2;
-    expect(project.drums.hits.kick).toEqual([0, 31]);
-    expect(readProject(serializeProject(project)).drums.hits.kick).toEqual([
-      0, 31,
-    ]);
+    expect(project.sections[0].drums.hits.kick).toEqual([0, 31]);
+    expect(
+      readProject(serializeProject(project)).sections[0].drums.hits.kick,
+    ).toEqual([0, 31]);
     expect(projectArrangement(project).entries[0].section.drums).toEqual([]);
   });
   it('rejects malformed drum imports, including muted invalid patterns', () => {

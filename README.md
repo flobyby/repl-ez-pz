@@ -22,16 +22,29 @@ changes take effect on the next Play. Incomplete 4/4 bars end with a rest.
 
 **Save in browser** stores one project locally; **Load saved** restores it.
 **Export JSON / Import JSON** transfers projects between browsers. Imports are
-validated before replacing the current project. Version-3 projects cover
-1–8 pitched tracks and an optional repeating drum track. Version-1/2 files and
-browser saves migrate automatically, preserving the original instrument and
-voicing; version-1 projects receive disabled drums. Section editing remains a
-future extension.
+validated before replacing the current project. Version-4 projects cover
+1–16 ordered sections, each with 1–8 pitched tracks and an optional drum track.
+Version-1/2/3 files and browser saves migrate into a single section, preserving
+the original musical recipe; version-1 projects receive disabled drums.
+
+The **Song sections** controls select, name, add, duplicate, remove, and move
+parts earlier/later. Each section has its own key, scale, chords, beats per
+chord, pitched tracks, and drum pattern. **Add** starts a single-chord part
+using the current sounds; **Duplicate** makes an independent copy. Set **Repeats**
+(1–16) to repeat that part before moving on. The song timeline shows the order
+and total length, including each part's padding rest and repeats.
+
+**Play whole song** follows the complete sequence and loops. **Play this section**
+loops the selected phrase once per cycle, ignoring its song repeat count.
+All sections use **Song tempo**. Tracks restart at section boundaries.
+Correct invalid settings before switching parts. `exampleSongProject` in
+`src/composer/example.ts` and the **Composition studio: verse and chorus**
+example show a verse played twice followed by a shorter chorus.
 
 The **Pitched tracks** controls let you select, rename, duplicate, or remove a
 part. **Add bass** starts a root-note bass part; you can change its instrument
 or voicing to make another chord part. Each track has its own instrument,
-octave, voicing, spacing, volume, and mute. All pitched tracks follow the same
+octave, voicing, spacing, volume, and mute. Within each section, pitched tracks follow the same
 key, scale, chord degrees, and beats per chord, including any final padding
 rest. Mute retains the track for editing and saving. Correct invalid settings
 before switching tracks. `exampleBandProject` in `src/composer/example.ts`

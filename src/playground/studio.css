@@ -748,3 +748,25 @@ code,
   width: auto;
   accent-color: var(--green);
 }
+
+.section-timeline {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 0 12px;
+  margin: 12px 0 24px;
+  list-style: none;
+}
+.section-timeline button {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.section-timeline button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+#preview-section {
+  width: 100%;
+  margin-top: 8px;
+}

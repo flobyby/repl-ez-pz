@@ -5,7 +5,7 @@ import {
   exampleBandProject,
   exampleDrumProject,
   exampleProject,
-} from '../../src/composer/example.js';
+} from './legacy-fixtures.js';
 import {
   parseProject,
   readProject,
@@ -26,8 +26,8 @@ describe('composer projects', () => {
     const project = parseProject(source);
     expect(readProject(serializeProject(project))).toEqual(project);
     source.degrees[0] = 'I';
-    expect(project.degrees[0]).toBe('ii7');
-    expect(project.tonic).toBe('Bb');
+    expect(project.sections[0].degrees[0]).toBe('ii7');
+    expect(project.sections[0].tonic).toBe('Bb');
   });
   it('compiles the project to the existing pure arrangement model with bar padding', () => {
     const project = parseProject({
@@ -67,7 +67,7 @@ describe('composer projects', () => {
         drums: { ...exampleDrumProject.drums, kit: '909', gain: 0.4 },
         beatsPerChord: 1.5,
       }),
-    ]) {
+    ].map(parseProject)) {
       const source = projectCode(project);
       const transpiled = ts.transpileModule(source, {
         compilerOptions: {
@@ -92,7 +92,7 @@ describe('composer projects', () => {
     for (const data of [
       null,
       [],
-      { ...exampleProject, version: 4 },
+      { ...exampleProject, version: 5 },
       { ...exampleProject, tonic: 'H' },
       { ...exampleProject, degrees: ['garbage'] },
       { ...exampleProject, degrees: [] },
@@ -121,7 +121,7 @@ describe('composer projects', () => {
         ...exampleProject,
         degrees: ['I', 'V7'],
         tracks: [{ ...exampleProject.tracks[0], voicing: 'root' }],
-      }).degrees,
+      }).sections[0].degrees,
     ).toEqual(['I', 'V7']);
   });
 });

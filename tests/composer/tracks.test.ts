@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  exampleProject,
-  exampleBandProject,
-} from '../../src/composer/example.js';
+import { exampleProject, exampleBandProject } from './legacy-fixtures.js';
 import {
   bassComposerTrack,
   parseComposerTrack,
@@ -82,8 +79,8 @@ describe('composer pitched tracks', () => {
       voicing: track.voicing,
     };
     const migrated = parseProject(legacy);
-    expect(migrated.tracks).toEqual([track]);
-    expect(migrated.drums).toEqual(exampleBandProject.drums);
+    expect(migrated.sections[0].tracks).toEqual([track]);
+    expect(migrated.sections[0].drums).toEqual(exampleBandProject.drums);
     expect(projectArrangement(migrated)).toEqual(
       projectArrangement(
         parseProject({ ...exampleBandProject, tracks: [track] }),
@@ -96,8 +93,8 @@ describe('composer pitched tracks', () => {
     const project = parseProject({ ...exampleProject, tracks });
     tracks[0].name = 'Changed';
     tracks.pop();
-    expect(project.tracks).toHaveLength(8);
-    expect(project.tracks[0].name).toBe('Bass');
+    expect(project.sections[0].tracks).toHaveLength(8);
+    expect(project.sections[0].tracks[0].name).toBe('Bass');
   });
   it('rejects missing or malformed tracks even when muted', () => {
     for (const tracks of [
@@ -135,7 +132,7 @@ describe('composer pitched tracks', () => {
       degrees: ['I', 'V7'],
       tracks: [bassComposerTrack()],
     };
-    expect(parseProject(project).tracks[0].voicing).toBe('bass');
+    expect(parseProject(project).sections[0].tracks[0].voicing).toBe('bass');
     expect(() =>
       parseProject({
         ...project,
