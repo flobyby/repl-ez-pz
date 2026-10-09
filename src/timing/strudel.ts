@@ -3,10 +3,14 @@ import { DrumKit } from '../drums/lib/kits.js';
 import { drumMachineSamplesSource } from '../drums/kit-samples.js';
 import { toStrudelDrumGrid } from '../drums/strudel.js';
 import { dirtSamplesSource } from '../sounds/catalog.js';
-import { drumTrackGridSize, type DrumTrack } from '../tracks/lib/drum-track.js';
+import {
+  drumTrackGridSize,
+  drumTrackDurationInBeats,
+  type DrumTrack,
+} from '../tracks/lib/drum-track.js';
 import { validateTrackTiming, type Track } from '../tracks/lib/track.js';
 import { toStrudelTrack, type TrackSound } from '../tracks/strudel.js';
-import { beatsPerBar, createTiming, type Timing } from './lib/timing.js';
+import { createTiming, type Timing } from './lib/timing.js';
 
 export interface TimedParts {
   readonly pitched: readonly {
@@ -27,7 +31,7 @@ export function toStrudelEnsemble(parts: TimedParts, timing: Timing) {
     return s(
       track.muted ? '~' : toStrudelDrumGrid(track.hits, gridSize, track.kit),
     )
-      .slow(beatsPerBar(track.timeSignature ?? timing.timeSignature))
+      .slow(drumTrackDurationInBeats(track, timing))
       .gain(track.gain);
   });
   return stack(...pitched, ...drums).cps(timing.bpm / 60);

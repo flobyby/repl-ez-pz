@@ -34,3 +34,30 @@ export const exampleDrumTransforms = createArrangement(
   })),
   createTiming(100),
 );
+
+/** First bar: rock groove. Second bar: a snare fill on its final beat. */
+export const exampleMultiBarDrums = createDrumTrack({
+  name: 'Two-bar groove and fill',
+  bars: 2,
+  subdivisions: 8,
+  timeSignature: timeSignature(4),
+  kit: exampleDrumKit,
+  hits: {
+    kick: [0, 16, 32, 48],
+    snare: [8, 24, 40, 56, 58, 60, 62],
+    hiHat: [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52],
+    rimshot: [],
+  },
+});
+export const exampleMultiBarArrangement = createArrangement(
+  [
+    {
+      section: createSection({
+        name: 'Groove and fill',
+        bars: 4,
+        drums: [exampleMultiBarDrums],
+      }),
+    },
+  ],
+  createTiming(100),
+);

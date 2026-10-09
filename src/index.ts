@@ -55,7 +55,11 @@ export {
   durationInSeconds,
 } from './timing/lib/timing.js';
 export type { Timing, TimeSignature, Duration } from './timing/lib/timing.js';
-export { createDrumTrack, drumTrackGridSize } from './tracks/lib/drum-track.js';
+export {
+  createDrumTrack,
+  drumTrackGridSize,
+  drumTrackDurationInBeats,
+} from './tracks/lib/drum-track.js';
 export type { DrumTrack, DrumTrackOptions } from './tracks/lib/drum-track.js';
 export {
   createSection,

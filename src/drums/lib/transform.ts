@@ -27,7 +27,7 @@ function transformHits(
   });
 }
 
-/** Moves hits by integer grid slots, wrapping within the track's one-bar grid. */
+/** Moves hits by integer grid slots, wrapping within the entire phrase grid. */
 export function rotateDrumTrack(
   track: DrumTrack,
   slots: number,

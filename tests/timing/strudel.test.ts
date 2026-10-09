@@ -29,6 +29,7 @@ import {
   tripletTrack,
 } from '../../src/timing/example.js';
 import { createTiming, timeSignature } from '../../src/timing/lib/timing.js';
+import { createDrumTrack } from '../../src/tracks/lib/drum-track.js';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -47,6 +48,20 @@ beforeEach(() => {
 });
 
 describe('shared playback clock', () => {
+  it('renders second-bar hits across the full phrase instead of compressing them into one bar', () => {
+    const drums = createDrumTrack({
+      name: 'Two bars',
+      bars: 2,
+      subdivisions: 1,
+      hits: { kick: [0, 4], snare: [7], hiHat: [], rimshot: [] },
+    });
+    toStrudelEnsemble({ pitched: [], drums: [drums] }, exampleTiming);
+    expect(audio.s).toHaveBeenCalledWith(
+      '[bd ~ ~ ~ bd ~ ~ ~], [~ ~ ~ ~ ~ ~ ~ sd]',
+    );
+    expect(audio.pattern.slow).toHaveBeenCalledExactlyOnceWith(8);
+    expect(audio.pattern.cps).toHaveBeenCalledExactlyOnceWith(100 / 60);
+  });
   it('inherits one meter and sets tempo once on the combined pattern', () => {
     toStrudelEnsemble(
       {

@@ -23,6 +23,17 @@ const track = createDrumTrack({
 });
 
 describe('drum transformations', () => {
+  it('rotates and reverses over the entire multi-bar phrase', () => {
+    const phrase = createDrumTrack({
+      ...track,
+      bars: 2,
+      hits: { ...track.hits, kick: [0, 15] },
+    });
+    expect(rotateDrumTrack(phrase, 2).hits.kick).toEqual([1, 2]);
+    expect(reverseDrumTrack(phrase).hits.snare).toEqual([9, 13]);
+    expect(reverseDrumTrack(phrase).bars).toBe(2);
+    expect(reverseDrumTrack(reverseDrumTrack(phrase))).toEqual(phrase);
+  });
   it('rotates forward and backward with wrapping and sorted hits', () => {
     expect(rotateDrumTrack(track, 2).hits).toEqual({
       kick: [1, 2],

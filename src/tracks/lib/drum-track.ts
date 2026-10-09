@@ -8,6 +8,8 @@ import {
 } from '../../timing/lib/timing.js';
 
 export interface DrumTrack {
+  /** Whole bars in the repeating phrase. Defaults to one when omitted. */
+  readonly bars?: number;
   readonly name: string;
   readonly hits: Readonly<Record<DrumVoice, readonly number[]>>;
   /** Grid subdivisions per quarter-note beat. */
@@ -19,6 +21,7 @@ export interface DrumTrack {
 }
 
 export interface DrumTrackOptions {
+  readonly bars?: number;
   readonly name: string;
   readonly hits: Readonly<Record<DrumVoice, readonly number[]>>;
   readonly subdivisions: number;
@@ -35,7 +38,10 @@ export function createDrumTrack(options: DrumTrackOptions): DrumTrack {
     gain = 0.65,
     muted = false,
     kit = DrumKit.Default,
+    bars = 1,
   } = options;
+  if (!Number.isSafeInteger(bars) || bars <= 0)
+    throw new RangeError('Drum phrase bars must be a positive safe integer.');
   if (!name.trim()) throw new RangeError('Track name must not be empty.');
   if (!Number.isSafeInteger(subdivisions) || subdivisions <= 0)
     throw new RangeError('Subdivisions must be a positive integer.');
@@ -54,6 +60,7 @@ export function createDrumTrack(options: DrumTrackOptions): DrumTrack {
   };
   const meter = options.timeSignature;
   return {
+    bars,
     name,
     subdivisions,
     gain,
@@ -71,14 +78,28 @@ export function createDrumTrack(options: DrumTrackOptions): DrumTrack {
   };
 }
 
-/** Resolve inherited meter before validating the one-bar hit grid. */
+/** Resolve inherited meter before validating the entire repeating phrase grid. */
 export function drumTrackGridSize(track: DrumTrack, timing: Timing): number {
-  const size =
+  const barSize =
     beatsPerBar(track.timeSignature ?? timing.timeSignature) *
     track.subdivisions;
-  if (!Number.isSafeInteger(size))
+  if (!Number.isSafeInteger(barSize))
     throw new RangeError('The drum grid must divide the bar exactly.');
+  const bars = track.bars ?? 1;
+  if (!Number.isSafeInteger(bars) || bars <= 0)
+    throw new RangeError('Drum phrase bars must be a positive safe integer.');
+  const size = barSize * bars;
+  if (!Number.isSafeInteger(size))
+    throw new RangeError('Drum phrase grid is too large.');
   if (Object.values(track.hits).some((hits) => hits.some((hit) => hit >= size)))
-    throw new RangeError('Drum hit lies outside the track bar.');
+    throw new RangeError('Drum hit lies outside the track phrase.');
   return size;
+}
+
+/** Total phrase length in quarter-note beats, including silent bars. */
+export function drumTrackDurationInBeats(
+  track: DrumTrack,
+  timing: Timing,
+): number {
+  return drumTrackGridSize(track, timing) / track.subdivisions;
 }

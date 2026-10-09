@@ -14,7 +14,7 @@ export function toStrudelDrumLoop(
   );
 }
 
-/** Serializes an already validated, one-bar grid without setting tempo. */
+/** Serializes an already validated phrase grid without setting tempo. */
 export function toStrudelDrumGrid(
   hitsByVoice: DrumLoop['hits'],
   gridSize: number,

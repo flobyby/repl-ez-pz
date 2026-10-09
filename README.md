@@ -467,8 +467,8 @@ await playTimedEnsemble(
 the ensemble meter unless `timeSignature` is specified. BPM always counts quarter
 notes: 6/8 contains three quarter-note beats. `beats(2 / 3)` gives three notes over
 two beats; `bars(1)` follows the individual track's meter. Each track has a default
-step duration of one bar, with optional per-step overrides. A drum track contains one bar of grid hits;
-out-of-bar hits are rejected. Drum presets' preview BPM does not override ensemble
+step duration of one bar, with optional per-step overrides. A drum track defaults to one bar of grid hits;
+set `bars` for a longer phrase. Hits outside that phrase are rejected. Drum presets' preview BPM does not override ensemble
 tempo. The whole ensemble shares one playback clock, so 4/4 and 7/4 realign after
 28 beats. Legacy `toStrudelTrack(track, sound)` keeps its cycle-based behavior;
 pass timing or use the ensemble adapter for beat-based playback.
@@ -507,10 +507,39 @@ loads on demand from the [Strudel sample collection](https://github.com/felixroo
 Acoustic uses Gretsch samples, with a soft snare in place of a dedicated rimshot.
 Selections last until the page is reloaded.
 
+## Multi-bar drum phrases
+
+Set `bars` on `createDrumTrack()` to give a drum part a longer repeating phrase
+(default: 1). Hit positions count grid slots from the start of the entire phrase.
+At eight subdivisions per quarter note in 4/4, the second bar starts at slot 32.
+
+```ts
+const phrase = createDrumTrack({
+  name: 'Groove and fill',
+  bars: 2,
+  subdivisions: 8,
+  hits: {
+    kick: [0, 16, 32, 48],
+    snare: [8, 24, 40, 56, 58, 60, 62],
+    hiHat: [],
+    rimshot: [],
+  },
+});
+drumTrackDurationInBeats(phrase, createTiming()); // 8
+```
+
+The track's explicit meter, or inherited ensemble meter, defines its bar length.
+Whole-bar counts must be positive safe integers; each bar must contain an integral
+number of grid slots. `drumTrackGridSize()` returns the total phrase grid, and
+`drumTrackDurationInBeats()` includes silent bars. The entire phrase loops on the
+shared clock. Sections still restart it at their boundaries and discard hits
+beyond the section end. The **Multi-bar drums: groove and fill** demo plays a
+two-bar 808 phrase twice within a four-bar section; see `src/drums/example.ts`.
+
 ## Drum pattern transformations
 
 `rotateDrumTrack(track, slots, timing?)` shifts every voice by integer grid slots,
-wrapping within its one-bar grid. Positive shifts move hits later; negative shifts
+wrapping within its entire phrase grid. Positive shifts move hits later; negative shifts
 move them earlier. `reverseDrumTrack(track, timing?)` mirrors the grid: slot zero
 becomes the last slot, and the last slot becomes zero. Reversal transforms hit
 positions; it does not reverse audio samples.
@@ -525,7 +554,7 @@ preserve kit, gain, mute state, subdivisions, name, and meter override; they cop
 and sort hit arrays. The optional timing defaults to 120 BPM in 4/4 and supplies
 the inherited meter; a track's explicit meter takes precedence. Pass the same
 timing you will use for playback when the track inherits another meter. Inputs
-with hits outside the resolved bar or fractional grid sizes are rejected before
+with hits outside the resolved phrase or fractional per-bar grid sizes are rejected before
 transformation. Shifts must be safe integers. Empty voices remain empty.
 
 See `src/drums/example.ts` and the **Drum pattern transformations** demo for a
