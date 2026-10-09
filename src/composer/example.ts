@@ -4,7 +4,7 @@ import { bassComposerTrack, defaultComposerTrack } from './lib/tracks.js';
 import { parseProject } from './lib/project.js';
 
 export const exampleProject = parseProject({
-  version: 4,
+  version: 5,
   name: 'My first progression',
   bpm: 100,
   sections: [
@@ -71,4 +71,18 @@ export const exampleSavedLibrary = parseProjectLibrary({
       project: exampleSongProject,
     },
   ],
+});
+
+/** Sustained piano chords with an offbeat root-note bass rhythm. */
+export const exampleRhythmProject = parseProject({
+  ...exampleBandProject,
+  name: 'Chords and offbeat bass',
+  sections: exampleBandProject.sections.map((section) => ({
+    ...section,
+    tracks: section.tracks.map((track) =>
+      track.voicing === 'bass'
+        ? { ...track, rhythm: [false, true, false, true] }
+        : track,
+    ),
+  })),
 });

@@ -36,10 +36,11 @@ Saving is explicit; there is no cloud sync or automatic project opening.
 **Export JSON / Import JSON** transfers one portable song between browsers.
 Imported songs become unsaved projects and cannot overwrite the previously
 open library entry. Imports are validated before replacing the composition.
-Version-4 projects cover
+Version-5 projects cover
 1–16 ordered sections, each with 1–8 pitched tracks and an optional drum track.
 Version-1/2/3 files and browser saves migrate into a single section, preserving
 the original musical recipe; version-1 projects receive disabled drums.
+Version-4 sections migrate with sustained notes in each pitched track.
 
 The **Song sections** controls select, name, add, duplicate, remove, and move
 parts earlier/later. Each section has its own key, scale, chords, beats per
@@ -63,6 +64,18 @@ key, scale, chord degrees, and beats per chord, including any final padding
 rest. Mute retains the track for editing and saving. Correct invalid settings
 before switching tracks. `exampleBandProject` in `src/composer/example.ts`
 demonstrates piano, bass, and drums together.
+
+Each pitched track also has **Steps per chord** (1–16) and note/rest buttons.
+The chord duration is divided equally between those steps. An active step
+retriggers the track's chord or bass root; an inactive step is a rest of the
+same length. The pattern repeats for each chord, and the final bar-padding rest
+is unchanged. **Sustain** uses one held note/chord, **Four pulses** plays four
+equal notes, and **Offbeats** rests on steps 1 and 3 and plays steps 2 and 4.
+Changing the step count starts with all steps active. Patterns are independent
+for each track and section and remain editable when muted. All-rest patterns
+are allowed. Save/load, portable JSON, and generated TypeScript include rhythms;
+`exampleRhythmProject` in `src/composer/example.ts` pairs sustained piano with
+offbeat bass. Pitch editing and per-chord rhythm variations remain future work.
 
 The **Build a groove** panel provides a one-bar, four-voice drum grid (kick,
 snare, hi-hat, rimshot). Toggle hits, choose a kit and volume, or use **Rock

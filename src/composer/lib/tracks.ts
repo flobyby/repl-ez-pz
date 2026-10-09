@@ -21,6 +21,8 @@ export interface ComposerTrack {
   readonly voicing: 'root' | 'smooth' | 'bass';
   readonly gain: number;
   readonly muted: boolean;
+  /** Equal subdivisions of each chord; true retriggers, false rests. */
+  readonly rhythm: readonly boolean[];
 }
 export function defaultComposerTrack(): ComposerTrack {
   return {
@@ -31,6 +33,7 @@ export function defaultComposerTrack(): ComposerTrack {
     voicing: 'smooth',
     gain: 0.3,
     muted: false,
+    rhythm: [true],
   };
 }
 export function bassComposerTrack(): ComposerTrack {
@@ -81,6 +84,13 @@ export function parseComposerTrack(value: unknown): ComposerTrack {
     throw new RangeError('Track volume must be between 0 and 1.');
   if (typeof data.muted !== 'boolean')
     throw new RangeError('Track muted must be true or false.');
+  if (
+    !Array.isArray(data.rhythm) ||
+    data.rhythm.length < 1 ||
+    data.rhythm.length > 16 ||
+    data.rhythm.some((step) => typeof step !== 'boolean')
+  )
+    throw new RangeError('Track rhythm needs 1–16 note/rest steps.');
   return {
     name: data.name.trim(),
     instrument,
@@ -89,6 +99,7 @@ export function parseComposerTrack(value: unknown): ComposerTrack {
     octave: data.octave,
     gain: data.gain,
     muted: data.muted,
+    rhythm: [...data.rhythm],
   };
 }
 export function composerTrack(
@@ -119,8 +130,13 @@ export function composerTrack(
         : chords.map((chord) =>
             voiceChord(chord, { octave: track.octave, spacing: track.spacing }),
           );
-  const steps = pitches.map((pitches) =>
-    timedStep(polyphony(pitches), beats(beatsPerChord)),
+  const steps = pitches.flatMap((pitches) =>
+    track.rhythm.map((hit) =>
+      timedStep(
+        polyphony(hit ? pitches : []),
+        beats(beatsPerChord / track.rhythm.length),
+      ),
+    ),
   );
   const rest = bars * 4 - chords.length * beatsPerChord;
   if (rest > 0) steps.push(timedStep(polyphony([]), beats(rest)));
@@ -145,7 +161,8 @@ export function composerTrackCode(
         ? `voiceLead(chords, { octave: ${track.octave}, minPitch: { note: 'C', octave: ${track.octave - 1} }, maxPitch: { note: 'B', octave: ${track.octave + 2} }, spacing: ${JSON.stringify(track.spacing)}, strategy: 'global', loop: true })`
         : `chords.map((chord) => voiceChord(chord, { octave: ${track.octave}, spacing: ${JSON.stringify(track.spacing)} }))`;
   return `const pitches${index} = ${voicing};
-const steps${index} = pitches${index}.map((pitches) => timedStep(polyphony(pitches), beats(${beatsPerChord})));
+const rhythm${index}: readonly boolean[] = ${JSON.stringify(track.rhythm)};
+const steps${index} = pitches${index}.flatMap((pitches) => rhythm${index}.map((hit) => timedStep(polyphony(hit ? pitches : []), beats(${beatsPerChord} / rhythm${index}.length))));
 ${rest > 0 ? `steps${index}.push(timedStep(polyphony([]), beats(${rest})));\n` : ''}const track${index} = ${track.instrument}({ name: ${JSON.stringify(track.name)}, gain: ${track.gain}, muted: ${track.muted}, steps: steps${index} });
 `;
 }

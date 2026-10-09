@@ -43,7 +43,7 @@ export function mountComposer(
       <label>Track name<input name="trackName" maxlength="80" /></label>
       <div class="field-pair"><label>Instrument<select name="instrument"></select></label><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label></div>
       <div class="field-pair"><label>Voicing<select name="voicing"><option value="smooth">Smooth voice leading</option><option value="root">Root position</option><option value="bass">Bass · chord roots</option></select></label><label>Spacing<select name="spacing"><option value="closed">Closed</option><option value="drop2">Open · drop-2</option></select></label></div>
-      <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays one root note per chord.</p></fieldset>
+      <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays chord roots.</p><div class="rhythm-heading"><label>Steps per chord<select id="rhythm-size"></select></label><div class="track-actions"><button id="rhythm-hold" type="button">Sustain</button><button id="rhythm-pulse" type="button">Four pulses</button><button id="rhythm-offbeat" type="button">Offbeats</button></div></div><div id="track-rhythm" class="track-rhythm" role="group" aria-label="Pitched track rhythm"></div><p class="field-help">Each chord is divided equally. Active steps retrigger the notes; empty steps are rests. The rhythm repeats for every chord.</p></fieldset>
       <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
       <p id="project-error" class="error" role="alert"></p><button id="preview-project" class="primary" type="submit">▶ Play whole song</button><button id="preview-section" type="button">Play this section</button>
@@ -80,6 +80,14 @@ export function mountComposer(
   const part = () => project.sections[activeSection];
   const sectionSelect = get<HTMLSelectElement>('#active-section');
   let activeTrack = 0;
+  let rhythm: readonly boolean[] = [true];
+  const rhythmSize = get<HTMLSelectElement>('#rhythm-size');
+  for (let size = 1; size <= 16; size++) {
+    const option = document.createElement('option');
+    option.value = String(size);
+    option.textContent = String(size);
+    rhythmSize.append(option);
+  }
   const trackSelect = get<HTMLSelectElement>('#active-track');
   let valid = true;
   let jsonDirty = false;
@@ -333,6 +341,8 @@ export function mountComposer(
   }
   function fillTrack(): void {
     const track = part().tracks[activeTrack];
+    rhythm = [...track.rhythm];
+    renderRhythm();
     field('trackName').value = track.name;
     for (const name of [
       'instrument',
@@ -344,6 +354,38 @@ export function mountComposer(
       field(name).value = String(track[name]);
     get<HTMLInputElement>('[name="muted"]').checked = track.muted;
   }
+  function renderRhythm(): void {
+    rhythmSize.value = String(rhythm.length);
+    const grid = get('#track-rhythm');
+    grid.replaceChildren();
+    rhythm.forEach((hit, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = String(index + 1);
+      button.setAttribute('aria-label', `Rhythm step ${index + 1}`);
+      button.setAttribute('aria-pressed', String(hit));
+      button.addEventListener('click', () => {
+        rhythm = rhythm.map((value, slot) => (slot === index ? !value : value));
+        button.setAttribute('aria-pressed', String(rhythm[index]));
+        update();
+      });
+      grid.append(button);
+    });
+  }
+  function changeRhythm(next: readonly boolean[]): void {
+    rhythm = [...next];
+    renderRhythm();
+    update();
+  }
+  rhythmSize.addEventListener('change', () =>
+    changeRhythm(Array<boolean>(Number(rhythmSize.value)).fill(true)),
+  );
+  for (const [selector, steps] of [
+    ['#rhythm-hold', [true]],
+    ['#rhythm-pulse', [true, true, true, true]],
+    ['#rhythm-offbeat', [false, true, false, true]],
+  ] as const)
+    get(selector).addEventListener('click', () => changeRhythm(steps));
   function changeTracks(
     tracks: readonly ComposerTrack[],
     nextActive: number,
@@ -393,7 +435,7 @@ export function mountComposer(
   function update(): boolean {
     try {
       project = parseProject({
-        version: 4,
+        version: 5,
         name: field('name').value,
         bpm: Number(field('bpm').value),
         sections: project.sections.map((section, index) =>
@@ -405,6 +447,7 @@ export function mountComposer(
                   index === activeTrack
                     ? {
                         name: field('trackName').value,
+                        rhythm,
                         instrument: field('instrument').value,
                         spacing: field('spacing').value,
                         octave: Number(field('octave').value),
@@ -437,7 +480,11 @@ export function mountComposer(
     }
   }
   form.addEventListener('input', (event) => {
-    if (event.target !== trackSelect && event.target !== sectionSelect)
+    if (
+      event.target !== trackSelect &&
+      event.target !== sectionSelect &&
+      event.target !== rhythmSize
+    )
       update();
   });
   get('#add-chord').addEventListener('click', () => {

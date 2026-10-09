@@ -789,3 +789,25 @@ code,
 .project-library > span {
   align-self: center;
 }
+
+.rhythm-heading > label {
+  max-width: 150px;
+}
+.track-rhythm {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 3px 10px;
+}
+.track-rhythm button {
+  flex: none;
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  font-size: 11px;
+}
+.track-rhythm button[aria-pressed='true'] {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
