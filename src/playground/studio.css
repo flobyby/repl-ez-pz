@@ -851,3 +851,60 @@ code,
   margin: 0;
   accent-color: var(--green);
 }
+
+.piano-roll {
+  max-height: 360px;
+  overflow: auto;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.piano-roll-surface {
+  position: relative;
+  height: 1220px;
+  min-width: 640px;
+  background: #f8faf6;
+}
+.piano-roll-lane {
+  position: absolute;
+  height: 20px;
+  width: 100%;
+  border-bottom: 1px solid #dce3da;
+  font-size: 10px;
+  padding-left: 4px;
+  color: #465343;
+}
+.piano-roll-lane.accidental {
+  background: #e8ede6;
+}
+.piano-roll-note {
+  position: absolute;
+  height: 19px;
+  min-width: 0;
+  padding: 0 10px 0 2px;
+  border-radius: 3px;
+  background: var(--green);
+  color: white;
+  font-size: 10px;
+  touch-action: none;
+  overflow: hidden;
+  cursor: ns-resize;
+}
+.piano-roll-note::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 8px;
+  height: 100%;
+  background: #ffffff55;
+  cursor: ew-resize;
+}
+.piano-roll-note.rest {
+  background: #657260;
+}
+.piano-roll-note:focus-visible {
+  outline: 2px solid #172c13;
+  outline-offset: 1px;
+  z-index: 1;
+}

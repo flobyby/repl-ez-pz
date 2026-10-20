@@ -137,3 +137,6 @@ export const exampleTiedMelodyProject = parseProject({
     ),
   })),
 });
+
+/** Open this melody in the studio to explore unequal piano-roll widths and ties. */
+export const examplePianoRollProject = exampleTiedMelodyProject;

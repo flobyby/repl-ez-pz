@@ -94,7 +94,7 @@ keeps its own phrase; switching to chord/bass voicing retains it for later.
 Chord rhythm, spacing, and root-octave controls are inactive in melody mode.
 Instrument, volume, and mute still apply. Projects, browser saves, and generated
 TypeScript include melody notes/rests. See `exampleMelodyProject` in
-`src/composer/example.ts`. See `exampleWeightedMelodyProject` for mixed note/rest lengths. A piano roll remains a future extension.
+`src/composer/example.ts`. See `exampleWeightedMelodyProject` for mixed note/rest lengths. The piano roll shows weighted steps across the phrase, with pitch lanes from C2 to B6. Click a lane to change the step at that time, drag a note vertically to change pitch, or drag its right edge to resize (quarter-weight increments, 0.25–16). The bottom lane represents rests. Focus a note and use Up/Down for pitch, Left/Right for length, and Delete for a rest. The existing step controls remain available for precise edits and ties. Resizing redistributes phrase time; it does not change section length.
 
 **Tie previous** joins a melody slot to the preceding identical note and octave.
 A chain of tied slots produces one note event with their combined length,

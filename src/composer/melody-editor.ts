@@ -1,3 +1,4 @@
+import { renderPianoRoll } from './piano-roll.js';
 import { chromaticNotes } from '../notes/lib/note.js';
 import type { Pitch } from '../voicings/lib/voicing.js';
 import { parseMelody } from './lib/tracks.js';
@@ -9,7 +10,7 @@ export function mountMelodyEditor(
   initialTies: readonly boolean[],
   onChange: () => void,
 ) {
-  container.innerHTML = `<div class="timeline-heading"><div><p class="eyebrow">THE MELODY</p><h3>Choose your notes.</h3></div><button id="add-melody-step" type="button">＋ Add step</button></div><p class="field-help">Steps share the whole chord phrase in proportion to their length weights. A weight of 2 lasts twice as long as 1. Choose a note and octave, or a rest. Melody notes stay fixed when you change the key. Tie identical adjacent notes to sustain without another attack.</p><div id="melody-steps" class="melody-steps"></div>`;
+  container.innerHTML = `<div class="timeline-heading"><div><p class="eyebrow">THE MELODY</p><h3>Choose your notes.</h3></div><button id="add-melody-step" type="button">＋ Add step</button></div><p class="field-help">Steps share the whole chord phrase in proportion to their length weights. A weight of 2 lasts twice as long as 1. Choose a note and octave, or a rest. Melody notes stay fixed when you change the key. Tie identical adjacent notes to sustain without another attack.</p><p class="field-help">Piano roll: click a lane to set a step’s pitch, drag a note vertically, or drag its right edge to resize in quarter-weight increments. The bottom lane creates rests. Focus a note and use arrow keys to edit; Delete makes a rest. Length changes redistribute the whole phrase.</p><div class="piano-roll" tabindex="0" aria-label="Scrollable piano roll"></div><div id="melody-steps" class="melody-steps"></div>`;
   const rows = container.querySelector<HTMLDivElement>('#melody-steps')!;
   const add = container.querySelector<HTMLButtonElement>('#add-melody-step')!;
   let melody = initial;
@@ -40,6 +41,27 @@ export function mountMelodyEditor(
       rows.querySelectorAll<HTMLInputElement>('.melody-tie input'),
       (input) => input.checked,
     );
+  }
+  const roll = container.querySelector<HTMLElement>('.piano-roll')!;
+  function drawRoll(): void {
+    renderPianoRoll(
+      roll,
+      read(),
+      readWeights(),
+      readTies(),
+      (index, pitch, weight) => {
+        const pitches = [...read()];
+        const weights = readWeights();
+        pitches[index] = pitch;
+        weights[index] = weight;
+        fill(pitches, weights, readTies());
+        onChange();
+      },
+    );
+  }
+  function changed(): void {
+    drawRoll();
+    onChange();
   }
   function syncTies(): void {
     const pitches = read();
@@ -104,16 +126,16 @@ export function mountMelodyEditor(
         weights.splice(index, 1);
         ties.splice(index, 1);
         fill(next, weights, ties);
-        onChange();
+        changed();
       });
       note.addEventListener('change', () => {
         octave.disabled = note.value === 'rest';
         syncTies();
-        onChange();
+        changed();
       });
       octave.addEventListener('change', () => {
         syncTies();
-        onChange();
+        changed();
       });
       const lengthLabel = document.createElement('label');
       lengthLabel.textContent = `Length ×`;
@@ -125,7 +147,7 @@ export function mountMelodyEditor(
       length.className = 'melody-weight';
       length.value = String(weights[index]);
       length.setAttribute('aria-label', `Length weight for step ${index + 1}`);
-      length.addEventListener('input', onChange);
+      length.addEventListener('input', changed);
       lengthLabel.append(length);
       const tieLabel = document.createElement('label');
       tieLabel.className = 'melody-tie';
@@ -133,13 +155,14 @@ export function mountMelodyEditor(
       tie.type = 'checkbox';
       tie.checked = ties[index];
       tie.setAttribute('aria-label', `Tie step ${index + 1} to previous note`);
-      tie.addEventListener('change', onChange);
+      tie.addEventListener('change', changed);
       tieLabel.append(tie, ' Tie previous');
       row.append(noteLabel, octaveLabel, lengthLabel, remove, tieLabel);
       rows.append(row);
     });
     syncTies();
     add.disabled = melody.length >= 32;
+    drawRoll();
   }
   add.addEventListener('click', () => {
     const next = read();
@@ -152,5 +175,6 @@ export function mountMelodyEditor(
     onChange();
   });
   fill(initial, initialWeights, initialTies);
+  roll.scrollTop = 420;
   return { read, fill, readWeights, readTies };
 }
