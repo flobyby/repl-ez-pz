@@ -40,14 +40,14 @@ export function mountComposer(
     <div class="composer-layout"><form id="composer-form" class="settings-panel">
       <label>Project name<input name="name" maxlength="80" /></label>
       <label>Song tempo · BPM<input name="bpm" type="number" min="40" max="240" step="any" /></label>
-      <fieldset class="track-settings"><legend>Song sections</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">＋ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button><button id="section-up" type="button">↑ Earlier</button><button id="section-down" type="button">↓ Later</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Repeats<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
+      <details class="editor-group"><summary>Song sections <span>Arrange and edit</span></summary><fieldset class="track-settings"><legend>Song sections</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">＋ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button><button id="section-up" type="button">↑ Earlier</button><button id="section-down" type="button">↓ Later</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Repeats<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset></details>
       <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
       <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label>
-      <fieldset class="track-settings"><legend>Pitched tracks</legend><label>Edit track<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="add-melody-track" type="button">＋ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
+      <details class="editor-group"><summary>Pitched tracks <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>Pitched tracks</legend><label>Edit track<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="add-melody-track" type="button">＋ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
       <label>Track name<input name="trackName" maxlength="80" /></label>
       <div class="field-pair"><label>Instrument<select name="instrument"></select></label><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label></div>
       <div class="field-pair"><label>Voicing<select name="voicing"><option value="smooth">Smooth voice leading</option><option value="root">Root position</option><option value="bass">Bass · chord roots</option><option value="melody">Melody · own notes</option></select></label><label>Spacing<select name="spacing"><option value="closed">Closed</option><option value="drop2">Open · drop-2</option></select></label></div>
-      <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays chord roots.</p><div id="pitched-rhythm-controls"><div class="rhythm-heading"><label>Steps per chord<select id="rhythm-size"></select></label><div class="track-actions"><button id="rhythm-hold" type="button">Sustain</button><button id="rhythm-pulse" type="button">Four pulses</button><button id="rhythm-offbeat" type="button">Offbeats</button></div></div><div id="track-rhythm" class="track-rhythm" role="group" aria-label="Pitched track rhythm"></div><p class="field-help">Each chord is divided equally. Active steps retrigger the notes; empty steps are rests. The rhythm repeats for every chord.</p></div></fieldset>
+      <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays chord roots.</p><div id="pitched-rhythm-controls"><div class="rhythm-heading"><label>Steps per chord<select id="rhythm-size"></select></label><div class="track-actions"><button id="rhythm-hold" type="button">Sustain</button><button id="rhythm-pulse" type="button">Four pulses</button><button id="rhythm-offbeat" type="button">Offbeats</button></div></div><div id="track-rhythm" class="track-rhythm" role="group" aria-label="Pitched track rhythm"></div><p class="field-help">Each chord is divided equally. Active steps retrigger the notes; empty steps are rests. The rhythm repeats for every chord.</p></div></fieldset></details>
       <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
       <p id="project-error" class="error" role="alert"></p><button id="preview-project" class="primary" type="submit">▶ Play whole song</button><button id="preview-section" type="button">Play this section</button>
@@ -304,7 +304,59 @@ export function mountComposer(
       button.type = 'button';
       button.textContent = `${section.name} · ${composerSection(section).bars} bars ×${section.repeat}`;
       button.setAttribute('aria-pressed', String(index === activeSection));
+      const sectionColors = [
+        '#dff0e5',
+        '#fce4d6',
+        '#e3e5fb',
+        '#f8edc8',
+        '#d8edf2',
+        '#f5ddeb',
+      ];
+      button.style.setProperty(
+        '--section-color',
+        sectionColors[index % sectionColors.length],
+      );
+      button.draggable = true;
+      button.setAttribute(
+        'aria-label',
+        `${section.name}, ${composerSection(section).bars} bars, position ${index + 1}. Drag to reorder.`,
+      );
       button.addEventListener('click', () => selectSection(index));
+      button.addEventListener('dragstart', (event) => {
+        event.dataTransfer?.setData('text/plain', String(index));
+        if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+      });
+      button.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        button.classList.add('drop-target');
+      });
+      button.addEventListener('dragleave', () =>
+        button.classList.remove('drop-target'),
+      );
+      button.addEventListener('drop', (event) => {
+        event.preventDefault();
+        button.classList.remove('drop-target');
+        const from = Number(event.dataTransfer?.getData('text/plain'));
+        if (
+          !Number.isInteger(from) ||
+          from === index ||
+          from < 0 ||
+          from >= project.sections.length
+        )
+          return;
+        const sections = [...project.sections];
+        const [moved] = sections.splice(from, 1);
+        sections.splice(index, 0, moved);
+        const nextActive =
+          activeSection === from
+            ? index
+            : from < activeSection && index >= activeSection
+              ? activeSection - 1
+              : from > activeSection && index <= activeSection
+                ? activeSection + 1
+                : activeSection;
+        changeSections(sections, nextActive);
+      });
       item.append(button);
       timeline.append(item);
     });
