@@ -312,10 +312,12 @@ export function mountComposer(
         '#d8edf2',
         '#f5ddeb',
       ];
-      button.style.setProperty(
-        '--section-color',
-        sectionColors[index % sectionColors.length],
-      );
+      const colorIndex =
+        Array.from(section.name).reduce(
+          (hash, character) => (hash * 31 + character.codePointAt(0)!) >>> 0,
+          0,
+        ) % sectionColors.length;
+      button.style.setProperty('--section-color', sectionColors[colorIndex]);
       button.draggable = true;
       button.setAttribute(
         'aria-label',
