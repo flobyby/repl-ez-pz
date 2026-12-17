@@ -13,10 +13,7 @@ export function mountDrumEditor(
   initial: ComposerDrums,
   onChange: () => void,
 ): { read(): ComposerDrums; fill(drums: ComposerDrums): void } {
-  container.innerHTML = `<div class="drum-heading"><div><p class="eyebrow">THE BACKBEAT</p><h3>Build a groove.</h3></div><label class="drum-toggle"><input id="drums-enabled" type="checkbox" /> Enable drums</label></div>
-    <div class="drum-settings"><label>Kit<select id="drum-kit"></select></label><label>Volume<input id="drum-gain" type="range" min="0" max="1" step="0.01" /></label><button id="drum-preset" type="button">Rock preset</button><button id="drum-clear" type="button">Clear hits</button></div>
-    <p class="field-help">One 4/4 bar repeats with your chords. Each button is a 32nd note; eight steps make a beat. Scroll to see the whole bar.</p>
-    <div class="drum-grid-scroll"><div id="drum-grid" class="drum-grid" role="group" aria-label="Drum pattern"></div></div>`;
+  container.innerHTML = `<div class="drum-heading"><div><p class="eyebrow">THE BACKBEAT</p><h3>Build a groove.</h3></div><div class="drum-summary"><label class="drum-toggle"><input id="drums-enabled" type="checkbox" /> Enable drums</label><button id="open-drum-machine" type="button">Open drum machine</button></div></div><p id="drum-pattern-summary" class="field-help"></p><dialog class="drum-machine-dialog" aria-labelledby="drum-machine-title"><div class="drum-machine-dialog-heading"><div><p class="eyebrow">THE BACKBEAT</p><h3 id="drum-machine-title">Drum machine</h3></div><button id="close-drum-machine" type="button">Close</button></div><div class="drum-settings"><label>Kit<select id="drum-kit"></select></label><label>Volume<input id="drum-gain" type="range" min="0" max="1" step="0.01" /></label><button id="drum-preset" type="button">Rock preset</button><button id="drum-clear" type="button">Clear hits</button></div><p class="field-help">One 4/4 bar repeats with your chords. Each button is a 32nd note; eight steps make a beat. Scroll to see the whole bar.</p><div class="drum-grid-scroll"><div id="drum-grid" class="drum-grid" role="group" aria-label="Drum pattern"></div></div></dialog>`;
   const get = <T extends HTMLElement>(selector: string): T => {
     const node = container.querySelector<T>(selector);
     if (!node) throw new Error(`Missing drum control: ${selector}`);
@@ -25,6 +22,17 @@ export function mountDrumEditor(
   const enabled = get<HTMLInputElement>('#drums-enabled');
   const kit = get<HTMLSelectElement>('#drum-kit');
   const gain = get<HTMLInputElement>('#drum-gain');
+  const dialog = get<HTMLDialogElement>('.drum-machine-dialog');
+  const summary = get<HTMLParagraphElement>('#drum-pattern-summary');
+  get<HTMLButtonElement>('#open-drum-machine').addEventListener('click', () =>
+    dialog.showModal(),
+  );
+  get<HTMLButtonElement>('#close-drum-machine').addEventListener('click', () =>
+    dialog.close(),
+  );
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
   for (const item of drumKits) {
     const option = document.createElement('option');
     option.value = item.id;
@@ -86,6 +94,11 @@ export function mountDrumEditor(
             String(drums.hits[voice].includes(slot)),
           );
     container.classList.toggle('drums-disabled', !drums.enabled);
+    const hitCount = Object.values(drums.hits).reduce(
+      (sum, slots) => sum + slots.length,
+      0,
+    );
+    summary.textContent = `${drums.enabled ? 'On' : 'Off'} · ${hitCount} hits · ${drums.kit}`;
   }
   function read(): ComposerDrums {
     const hits = (voice: (typeof composerDrumVoices)[number]) =>
@@ -95,7 +108,7 @@ export function mountDrumEditor(
           'true',
       );
     container.classList.toggle('drums-disabled', !enabled.checked);
-    return parseComposerDrums({
+    const result = parseComposerDrums({
       enabled: enabled.checked,
       kit: kit.value,
       gain: Number(gain.value),
@@ -106,6 +119,12 @@ export function mountDrumEditor(
         rimshot: hits('rimshot'),
       },
     });
+    const hitCount = Object.values(result.hits).reduce(
+      (sum, slots) => sum + slots.length,
+      0,
+    );
+    summary.textContent = `${result.enabled ? 'On' : 'Off'} · ${hitCount} hits · ${result.kit}`;
+    return result;
   }
   for (const control of [enabled, kit, gain])
     control.addEventListener('input', onChange);

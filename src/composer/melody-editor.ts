@@ -10,7 +10,7 @@ export function mountMelodyEditor(
   initialTies: readonly boolean[],
   onChange: () => void,
 ) {
-  container.innerHTML = `<div class="timeline-heading"><div><p class="eyebrow">THE MELODY</p><h3>Choose your notes.</h3></div><button id="add-melody-step" type="button">＋ Add step</button></div><p class="field-help">Steps share the whole chord phrase in proportion to their length weights. A weight of 2 lasts twice as long as 1. Choose a note and octave, or a rest. Melody notes stay fixed when you change the key. Tie identical adjacent notes to sustain without another attack.</p><p class="field-help">Piano roll: click a lane to set a step’s pitch, drag a note vertically, or drag its right edge to resize in quarter-weight increments. The bottom lane creates rests. Focus a note and use arrow keys to edit; Delete makes a rest. Length changes redistribute the whole phrase.</p><div class="piano-roll" tabindex="0" aria-label="Scrollable piano roll"></div><div id="melody-steps" class="melody-steps"></div>`;
+  container.innerHTML = `<div class="timeline-heading"><div><p class="eyebrow">THE MELODY</p><h3>Choose your notes.</h3></div><div class="track-actions"><button id="open-piano-roll" type="button">Open piano roll</button><button id="add-melody-step" type="button">＋ Add step</button></div></div><p class="field-help">Choose a note and octave, or a rest. Set each step’s length and tie repeated notes to sustain.</p><div id="melody-steps" class="melody-steps"></div><dialog class="piano-roll-dialog" aria-labelledby="piano-roll-title"><div class="piano-roll-dialog-heading"><div><p class="eyebrow">MELODY EDITOR</p><h3 id="piano-roll-title">Piano roll</h3></div><button id="close-piano-roll" type="button" aria-label="Close piano roll">Close</button></div><p class="field-help">Click a lane to set a note. Drag a note vertically to change pitch or drag its right edge to change length. Use the bottom lane to create a rest. Focus a note and use the arrow keys to edit it. Delete makes a rest.</p><div class="piano-roll" tabindex="0" aria-label="Scrollable piano roll"></div></dialog>`;
   const rows = container.querySelector<HTMLDivElement>('#melody-steps')!;
   const add = container.querySelector<HTMLButtonElement>('#add-melody-step')!;
   let melody = initial;
@@ -43,6 +43,17 @@ export function mountMelodyEditor(
     );
   }
   const roll = container.querySelector<HTMLElement>('.piano-roll')!;
+  const dialog =
+    container.querySelector<HTMLDialogElement>('.piano-roll-dialog')!;
+  container
+    .querySelector<HTMLButtonElement>('#open-piano-roll')!
+    .addEventListener('click', () => dialog.showModal());
+  container
+    .querySelector<HTMLButtonElement>('#close-piano-roll')!
+    .addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
   function drawRoll(): void {
     renderPianoRoll(
       roll,

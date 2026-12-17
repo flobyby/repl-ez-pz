@@ -919,3 +919,267 @@ code,
   background: var(--orange);
   color: white;
 }
+
+/* Clearer studio hierarchy and responsive editor layout. */
+:root {
+  --surface: #fffdf8;
+  --surface-raised: #fffefa;
+  --border: #d3dbd1;
+  --shadow-soft: 0 14px 36px #263e3210;
+}
+body {
+  background:
+    radial-gradient(ellipse at 10% 12%, #e8eee540, transparent 30rem), #f5f3ed;
+}
+main {
+  padding-bottom: 48px;
+}
+.hero {
+  padding-top: 48px;
+  padding-bottom: 32px;
+}
+.composer-heading {
+  align-items: flex-start;
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(110deg, #fffefa 45%, #edf2eb);
+}
+.composer-heading h2 {
+  margin-bottom: 0;
+}
+.project-actions {
+  max-width: 700px;
+  justify-content: flex-end;
+}
+.project-actions #save-project,
+.project-actions #export-wav {
+  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+}
+.project-actions #save-project:hover,
+.project-actions #export-wav:hover {
+  background: #164636;
+}
+.project-library {
+  margin: 0;
+  padding: 12px 24px;
+  border: 1px solid var(--border);
+  border-top: 0;
+  background: #f0f3ed;
+}
+#project-message {
+  min-height: 1.7em;
+  margin: 10px 24px 0;
+}
+.composer-layout {
+  grid-template-columns: minmax(290px, 350px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 12px;
+}
+.settings-panel,
+.composition-panel,
+.source-panel {
+  border-color: var(--border);
+  box-shadow: var(--shadow-soft);
+}
+.settings-panel {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  scrollbar-color: #b7c8ba transparent;
+}
+.composition-panel {
+  min-height: 650px;
+}
+.settings-panel > label:first-child input {
+  font-size: 15px;
+  font-weight: 600;
+}
+fieldset.track-settings {
+  background: #f7f8f3;
+  border-color: #e0e5dc;
+}
+.chord-timeline li {
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    background 0.16s ease;
+}
+.chord-timeline li[aria-current='time'] {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 18px #bd593b25;
+}
+.transport {
+  backdrop-filter: blur(16px);
+  background: #fffefaeb;
+  box-shadow: 0 12px 42px #20342e20;
+}
+@media (max-width: 1050px) {
+  .composer-heading {
+    flex-direction: column;
+  }
+  .project-actions {
+    justify-content: flex-start;
+  }
+  .settings-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+@media (max-width: 700px) {
+  .composer-heading {
+    padding: 18px;
+  }
+  .project-library {
+    padding: 12px 18px;
+  }
+  #project-message {
+    margin-right: 8px;
+    margin-left: 8px;
+  }
+  .project-actions button,
+  .project-actions .file-button {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media (max-width: 700px) {
+  .composer-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .composer-layout > *,
+  .composer-heading > *,
+  .project-library > * {
+    min-width: 0;
+  }
+  .composer-heading .project-actions {
+    width: 100%;
+  }
+  .project-actions button,
+  .project-actions .file-button {
+    flex: 1 1 auto;
+  }
+  .track-settings,
+  .field-pair,
+  .chord-row {
+    min-width: 0;
+  }
+  .transport {
+    max-width: 94vw;
+  }
+}
+
+.piano-roll-dialog {
+  width: min(1100px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(820px, calc(100dvh - 32px));
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--ink);
+  background: #fffefa;
+  box-shadow: 0 24px 80px #13291e40;
+}
+.piano-roll-dialog::backdrop {
+  background: #15291fcc;
+  backdrop-filter: blur(4px);
+}
+.piano-roll-dialog-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.piano-roll-dialog-heading h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 24px;
+}
+.piano-roll-dialog .piano-roll {
+  max-height: min(560px, 55dvh);
+  margin: 20px 0 0;
+}
+@media (max-width: 700px) {
+  .piano-roll-dialog {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 16px;
+    border-radius: 12px;
+  }
+  .piano-roll-dialog .piano-roll {
+    max-height: 58dvh;
+  }
+}
+
+.drum-editor {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f7f8f3;
+  padding: 18px;
+}
+.drum-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.drum-pattern-summary {
+  margin-bottom: 0;
+}
+.drum-machine-dialog {
+  width: min(1080px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(760px, calc(100dvh - 32px));
+  overflow: auto;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--ink);
+  background: #fffefa;
+  box-shadow: 0 24px 80px #13291e40;
+}
+.drum-machine-dialog::backdrop {
+  background: #15291fcc;
+  backdrop-filter: blur(4px);
+}
+.drum-machine-dialog-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.drum-machine-dialog-heading h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 24px;
+}
+.drum-machine-dialog .drum-editor {
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+}
+@media (max-width: 700px) {
+  .drum-editor {
+    padding: 14px;
+  }
+  .drum-summary {
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+  .drum-machine-dialog {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 16px;
+    border-radius: 12px;
+  }
+}
