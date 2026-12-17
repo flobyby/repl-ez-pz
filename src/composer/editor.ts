@@ -1,3 +1,4 @@
+import { ProjectHistory } from './lib/history.js';
 import { mountMelodyEditor } from './melody-editor.js';
 import { BrowserProjectLibrary } from './lib/library.js';
 import {
@@ -32,7 +33,7 @@ export function mountComposer(
   player: PlaygroundPlayer,
 ): () => void {
   container.innerHTML = `
-    <div class="composer-heading"><div><p class="eyebrow">YOUR MUSICAL SKETCHBOOK</p><h2>Start with a few chords.</h2></div><div class="project-actions"><button id="new-project">New project</button><button id="save-project">Save project</button><button id="save-copy">Save as copy</button><button id="export-project">Export JSON ↓</button><label class="file-button">Import JSON ↑<input id="import-project" type="file" accept=".json,application/json" /></label></div></div>
+    <div class="composer-heading"><div><p class="eyebrow">YOUR MUSICAL SKETCHBOOK</p><h2>Start with a few chords.</h2></div><div class="project-actions"><button id="undo" title="Undo (Ctrl/⌘ Z)">Undo</button><button id="redo" title="Redo (Ctrl/⌘ Shift Z)">Redo</button><button id="new-project">New project</button><button id="save-project">Save project</button><button id="save-copy">Save as copy</button><button id="export-project">Export JSON ↓</button><label class="file-button">Import JSON ↑<input id="import-project" type="file" accept=".json,application/json" /></label></div></div>
     <div class="project-library"><label>Saved projects<select id="saved-projects"></select></label><button id="load-project">Open selected</button><button id="delete-project">Delete selected</button><span id="project-save-state" class="muted" role="status"></span></div>
     <p id="project-message" class="muted" role="status">Your project library stays in this browser. Export a JSON file to keep a portable copy.</p>
     <div class="composer-layout"><form id="composer-form" class="settings-panel">
@@ -83,6 +84,45 @@ export function mountComposer(
   const part = () => project.sections[activeSection];
   const sectionSelect = get<HTMLSelectElement>('#active-section');
   let activeTrack = 0;
+  const snapshot = () => ({
+    project,
+    section: activeSection,
+    track: activeTrack,
+  });
+  let history = new ProjectHistory(snapshot());
+  const undo = get<HTMLButtonElement>('#undo');
+  const redo = get<HTMLButtonElement>('#redo');
+  function restore(direction: 'undo' | 'redo'): void {
+    if (direction === 'undo' ? undo.disabled : redo.disabled) return;
+    const next = history.move(direction);
+    project = next.project;
+    activeSection = next.section;
+    fillControls(next.track);
+    setMessage(direction === 'undo' ? 'Edit undone.' : 'Edit redone.');
+  }
+  undo.addEventListener('click', () => restore('undo'));
+  redo.addEventListener('click', () => restore('redo'));
+  document.addEventListener('keydown', (event) => {
+    if (
+      container.hidden ||
+      event.defaultPrevented ||
+      event.altKey ||
+      !(event.ctrlKey || event.metaKey)
+    )
+      return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        target.matches('textarea, input:not([type=checkbox])'))
+    )
+      return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    event.preventDefault();
+    restore(key === 'y' || event.shiftKey ? 'redo' : 'undo');
+  });
+  form.addEventListener('focusout', () => history.endGroup());
   let rhythm: readonly boolean[] = [true];
   const rhythmSize = get<HTMLSelectElement>('#rhythm-size');
   for (let size = 1; size <= 16; size++) {
@@ -169,6 +209,8 @@ export function mountComposer(
     });
   }
   function syncPlayback(): void {
+    undo.disabled = !valid || !history.canUndo;
+    redo.disabled = !valid || !history.canRedo;
     preview.disabled = !valid || player.busy;
     renderSaveState();
     get<HTMLButtonElement>('#preview-section').disabled = !valid || player.busy;
@@ -181,6 +223,13 @@ export function mountComposer(
       get<HTMLButtonElement>(selector).disabled = !valid;
   }
   function render(): void {
+    const focused = document.activeElement;
+    history.record(
+      snapshot(),
+      focused instanceof HTMLInputElement &&
+        form.contains(focused) &&
+        ['text', 'number'].includes(focused.type),
+    );
     code.textContent = projectCode(project);
     if (!jsonDirty) json.value = serializeProject(project);
     get('#phrase-title').textContent = part().name;
@@ -214,8 +263,8 @@ export function mountComposer(
     renderTracks();
     syncPlayback();
   }
-  function fillPart(): void {
-    activeTrack = 0;
+  function fillPart(track = 0): void {
+    activeTrack = track;
     field('sectionName').value = part().name;
     for (const name of ['tonic', 'mode', 'beatsPerChord', 'repeat'] as const)
       field(name).value = String(part()[name]);
@@ -223,15 +272,20 @@ export function mountComposer(
     drumEditor.fill(part().drums);
     renderChords(part().degrees);
   }
-  function fill(next: ComposerProject): void {
+  function fill(next: ComposerProject, resetHistory = true): void {
     project = next;
     activeSection = 0;
-    valid = true;
+    activeTrack = 0;
     jsonDirty = false;
+    if (resetHistory) history = new ProjectHistory(snapshot());
+    fillControls(0);
+  }
+  function fillControls(track: number): void {
+    valid = true;
     error.textContent = '';
     field('name').value = project.name;
     field('bpm').value = String(project.bpm);
-    fillPart();
+    fillPart(track);
     render();
   }
   function renderSections(): void {
@@ -424,6 +478,7 @@ export function mountComposer(
       return;
     }
     activeTrack = nextActive;
+    history.record(snapshot());
     fillTrack();
     renderTracks();
   });
@@ -710,7 +765,7 @@ export function mountComposer(
   get('#apply-json').addEventListener('click', () => {
     try {
       const next = readProject(json.value);
-      fill(next);
+      fill(next, false);
       setMessage(
         'JSON applied. Controls, preview, and generated TypeScript now use this project.',
       );

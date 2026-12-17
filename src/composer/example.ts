@@ -1,3 +1,4 @@
+import { ProjectHistory } from './lib/history.js';
 import { parseProjectLibrary } from './lib/library.js';
 import { defaultComposerDrums } from './lib/drums.js';
 import {
@@ -140,3 +141,11 @@ export const exampleTiedMelodyProject = parseProject({
 
 /** Open this melody in the studio to explore unequal piano-roll widths and ties. */
 export const examplePianoRollProject = exampleTiedMelodyProject;
+
+/** Change the tempo, then restore the original project in one undo. */
+export function exampleTempoUndo() {
+  const initial = { project: exampleProject, section: 0, track: 0 };
+  const history = new ProjectHistory(initial);
+  history.record({ ...initial, project: { ...exampleProject, bpm: 120 } });
+  return history.move('undo').project;
+}
