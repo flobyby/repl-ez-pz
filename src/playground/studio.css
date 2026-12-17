@@ -1312,3 +1312,29 @@ fieldset.track-settings {
 #json-panel textarea {
   border-color: #789c70;
 }
+.section-repeat-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  padding: 3px 6px;
+  border: 1px solid #8790c655;
+  border-radius: 999px;
+  background: #fffefa;
+  font-size: 11px;
+}
+.section-repeat-control button {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 1;
+}
+.section-repeat-control span {
+  min-width: 22px;
+  text-align: center;
+}
+.section-timeline li {
+  display: flex;
+  align-items: center;
+}

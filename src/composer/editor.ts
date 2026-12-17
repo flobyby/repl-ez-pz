@@ -359,7 +359,33 @@ export function mountComposer(
                 : activeSection;
         changeSections(sections, nextActive);
       });
-      item.append(button);
+      const repeatControl = document.createElement('span');
+      repeatControl.className = 'section-repeat-control';
+      const decrease = document.createElement('button');
+      decrease.type = 'button';
+      decrease.textContent = '−';
+      decrease.setAttribute('aria-label', `Decrease ${section.name} repeats`);
+      decrease.disabled = section.repeat <= 1;
+      const repeatCount = document.createElement('span');
+      repeatCount.textContent = `×${section.repeat}`;
+      repeatCount.setAttribute('aria-live', 'polite');
+      const increase = document.createElement('button');
+      increase.type = 'button';
+      increase.textContent = '+';
+      increase.setAttribute('aria-label', `Increase ${section.name} repeats`);
+      increase.disabled = section.repeat >= 16;
+      const changeRepeat = (delta: number) => {
+        const sections = [...project.sections];
+        sections[index] = {
+          ...sections[index],
+          repeat: sections[index].repeat + delta,
+        };
+        changeSections(sections, activeSection);
+      };
+      decrease.addEventListener('click', () => changeRepeat(-1));
+      increase.addEventListener('click', () => changeRepeat(1));
+      repeatControl.append(decrease, repeatCount, increase);
+      item.append(button, repeatControl);
       timeline.append(item);
     });
     sectionSelect.value = String(activeSection);
