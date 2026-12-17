@@ -55,7 +55,11 @@ export function mountComposer(
     </form><div class="composition-panel"><div class="timeline-heading"><h3>Sections</h3><button type="button" id="new-section">＋ New section</button></div>
       <p class="field-help">Select a section to edit every use. Drag it into the playlist or press + to append it.</p>
       <ul id="section-library" class="section-timeline" aria-label="Available sections"></ul>
-      <h3>Song playlist</h3><p id="song-length" class="muted"></p><ol id="section-timeline" class="section-timeline" aria-label="Song section order"></ol><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
+      <section class="groove-library"><div class="timeline-heading"><h3>Drum patterns</h3><button type="button" id="new-pattern">＋ New pattern</button></div>
+      <div id="grooves"></div>
+      <label>Drums for new sections in the playlist<select id="next-groove"></select></label>
+      <p class="field-help">Choose a groove, then add a section to place both together. Drag a pattern onto a playlist column to replace its drums.</p></section>
+      <h3>Song playlist</h3><p id="song-length" class="muted"></p><div class="song-lanes"><div class="lane-labels" aria-hidden="true"><span>Chords</span><span>Drums</span></div><ol id="section-timeline" class="section-timeline" aria-label="Song section order"></ol></div><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
       <section id="melody-editor" class="melody-editor" aria-label="Melody editor" hidden></section>
       <section id="drum-editor" class="drum-editor" aria-label="Drum composer"></section>
       <button id="toggle-code" class="code-disclosure" type="button" aria-expanded="true" aria-controls="project-code-area">Hide code and JSON <span>⌃</span></button><div id="project-code-area">
@@ -111,6 +115,7 @@ export function mountComposer(
   document.addEventListener('keydown', (event) => {
     if (
       container.hidden ||
+      get('#pattern-fields').hidden === false ||
       event.defaultPrevented ||
       event.altKey ||
       !(event.ctrlKey || event.metaKey)
@@ -282,6 +287,7 @@ export function mountComposer(
   }
   function fill(next: ComposerProject, resetHistory = true): void {
     project = next;
+    nextGroove.selectedIndex = 0;
     activeSection = 0;
     activeTrack = 0;
     jsonDirty = false;
@@ -298,7 +304,97 @@ export function mountComposer(
   }
   const timeline = get('#section-timeline');
   const palette = get('#section-library');
-  let drag: { source: 'library' | 'playlist'; index: number } | undefined;
+  const nextGroove = get<HTMLSelectElement>('#next-groove');
+  function options(select: HTMLSelectElement, value: string) {
+    select.replaceChildren(
+      new Option('Section drums', 'default'),
+      new Option('No drums', 'off'),
+    );
+    project.drumPatterns.forEach(({ name }, i) =>
+      select.add(new Option(name, String(i))),
+    );
+    select.value = value;
+    if (select.selectedIndex < 0) select.selectedIndex = 0;
+  }
+  function withGroove(entry: PlaylistEntry, value: string): PlaylistEntry {
+    const { section, repeat } = entry;
+    return value === 'default'
+      ? { section, repeat }
+      : {
+          section,
+          repeat,
+          drumPattern: value === 'off' ? null : Number(value),
+        };
+  }
+  function assign(position: number, value: string) {
+    setPlaylist(
+      project.playlist.map((entry, i) =>
+        i === position ? withGroove(entry, value) : entry,
+      ),
+    );
+  }
+  function editGroove(index?: number) {
+    if (!valid) return;
+    const patterns = [...project.drumPatterns];
+    const initial =
+      index === undefined
+        ? { name: 'Groove ' + (patterns.length + 1), drums: part().drums }
+        : patterns[index];
+    drumEditor.editPattern(initial, (pattern) => {
+      const id = index ?? patterns.length;
+      patterns[id] = pattern;
+      project = parseProject({ ...project, drumPatterns: patterns });
+      render();
+      if (index === undefined) nextGroove.value = String(id);
+    });
+  }
+  get('#new-pattern').addEventListener('click', () => editGroove());
+  function renderGrooves() {
+    options(nextGroove, nextGroove.value);
+    const grooves = get('#grooves');
+    grooves.replaceChildren();
+    project.drumPatterns.forEach(({ name }, index) => {
+      const edit = document.createElement('button');
+      edit.textContent = name;
+      edit.title = 'Edit pattern or drag to playlist';
+      edit.draggable = true;
+      edit.onclick = () => editGroove(index);
+      edit.ondragstart = (event) => {
+        drag = { source: 'drums', index };
+        event.dataTransfer?.setData('text/plain', name);
+      };
+      edit.ondragend = () => {
+        drag = undefined;
+        timeline.classList.remove('receiving');
+      };
+      const remove = document.createElement('button');
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', 'Delete ' + name);
+      remove.disabled = project.playlist.some(
+        (entry) => entry.drumPattern === index,
+      );
+      remove.title = remove.disabled
+        ? 'Remove this pattern from the playlist first'
+        : 'Delete pattern';
+      remove.onclick = () => {
+        if (!valid) return;
+        const drumPatterns = project.drumPatterns.filter((_, i) => i !== index);
+        const playlist = project.playlist.map((entry) =>
+          typeof entry.drumPattern === 'number' && entry.drumPattern > index
+            ? { ...entry, drumPattern: entry.drumPattern - 1 }
+            : entry,
+        );
+        project = parseProject({ ...project, drumPatterns, playlist });
+        nextGroove.selectedIndex = 0;
+        render();
+      };
+      const chip = document.createElement('span');
+      chip.append(edit, remove);
+      grooves.append(chip);
+    });
+  }
+  let drag:
+    { source: 'library' | 'playlist' | 'drums'; index: number } | undefined;
   function setPlaylist(playlist: readonly PlaylistEntry[]) {
     if (!valid) return;
     history.endGroup();
@@ -314,7 +410,10 @@ export function mountComposer(
     const list = [...project.playlist];
     const entry =
       source === 'library'
-        ? { section: index, repeat: project.sections[index].repeat }
+        ? withGroove(
+            { section: index, repeat: project.sections[index].repeat },
+            nextGroove.value,
+          )
         : list.splice(index, 1)[0];
     list.splice(target, 0, entry);
     setPlaylist(list);
@@ -333,10 +432,14 @@ export function mountComposer(
       ? Array.from(timeline.children).indexOf(tile)
       : project.playlist.length;
     timeline.classList.remove('receiving');
-    place(drag.source, drag.index, target);
+    if (drag.source === 'drums') {
+      if (tile) assign(target, String(drag.index));
+      else nextGroove.value = String(drag.index);
+    } else place(drag.source, drag.index, target);
     drag = undefined;
   });
   function renderSections(): void {
+    renderGrooves();
     sectionSelect.replaceChildren();
     palette.replaceChildren();
     timeline.replaceChildren();
@@ -416,7 +519,22 @@ export function mountComposer(
           setPlaylist(project.playlist.filter((_, i) => i !== position)),
         );
       }
-      item.append(title, controls);
+      item.append(title);
+      if (position !== undefined) {
+        const select = document.createElement('select');
+        select.setAttribute(
+          'aria-label',
+          `Drums for ${section.name}, placement ${position + 1}`,
+        );
+        const id = project.playlist[position].drumPattern;
+        options(
+          select,
+          id === undefined ? 'default' : id === null ? 'off' : String(id),
+        );
+        select.onchange = () => assign(position, select.value);
+        item.append(select);
+      }
+      item.append(controls);
       return item;
     }
     project.sections.forEach((section, index) => {

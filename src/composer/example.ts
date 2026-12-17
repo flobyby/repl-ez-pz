@@ -10,7 +10,8 @@ import {
 import { parseProject } from './lib/project.js';
 
 export const exampleProject = parseProject({
-  version: 9,
+  version: 10,
+  drumPatterns: [],
   playlist: [{ section: 0, repeat: 1 }],
   name: 'My first progression',
   bpm: 100,
@@ -165,4 +166,17 @@ export const examplePlaybackCursor = createPlaybackCursor(
 export const exampleReusableSong = parseProject({
   ...exampleSongProject,
   playlist: [...exampleSongProject.playlist, { section: 0, repeat: 1 }],
+});
+
+/** The returning verse uses a different groove from the opening verse. */
+export const exampleDrumPlaylist = parseProject({
+  ...exampleReusableSong,
+  drumPatterns: [
+    { name: 'Backbeat', drums: { ...defaultComposerDrums(), enabled: true } },
+  ],
+  playlist: [
+    { section: 0, repeat: 2, drumPattern: null },
+    { section: 1, repeat: 1 },
+    { section: 0, repeat: 1, drumPattern: 0 },
+  ],
 });

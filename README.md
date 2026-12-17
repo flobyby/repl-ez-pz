@@ -36,7 +36,7 @@ Saving is explicit; there is no cloud sync or automatic project opening.
 **Export JSON / Import JSON** transfers one portable song between browsers.
 Imported songs become unsaved projects and cannot overwrite the previously
 open library entry. Imports are validated before replacing the composition.
-Version-9 projects store an ordered playlist and a library of
+Version-10 projects store an ordered playlist and a library of
 1–16 reusable sections, each with 1–8 pitched tracks and an optional drum track.
 Version-1/2/3 files and browser saves migrate into a single section, preserving
 the original musical recipe; version-1 projects receive disabled drums.
@@ -53,6 +53,14 @@ Drag placements or use the arrows to reorder them. **×** removes one placement.
 Remove all uses before deleting a library section. An empty playlist still
 allows section previews and project saves. Earlier projects retain their
 original song order and repeat counts on import.
+
+The **Chords** and **Drums** rows share playlist columns. Use **New pattern**
+to start with the selected section’s drum settings, edit the groove, and save it.
+Choose a pattern before adding a section to place both together. Drag a saved
+pattern onto a column or use its drum menu to change just that placement.
+Choose **Section drums** to follow the original section or **No drums** for silence.
+Editing a named pattern changes every placement that uses it. Section preview
+uses the original drums. Play the whole song to hear placement overrides.
 
 **Play whole song** follows the complete sequence and loops. **Play this section**
 loops the selected phrase once per cycle, ignoring its song repeat count.

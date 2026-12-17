@@ -1,3 +1,4 @@
+import type { DrumPattern } from './lib/project.js';
 import { drumKits } from '../drums/lib/kits.js';
 import { getDrumLoop } from '../drums/lib/loops.js';
 import {
@@ -12,8 +13,8 @@ export function mountDrumEditor(
   container: HTMLElement,
   initial: ComposerDrums,
   onChange: () => void,
-): { read(): ComposerDrums; fill(drums: ComposerDrums): void } {
-  container.innerHTML = `<div class="drum-heading"><div><p class="eyebrow">THE BACKBEAT</p><h3>Build a groove.</h3></div><div class="drum-summary"><label class="drum-toggle"><input id="drums-enabled" type="checkbox" /> Enable drums</label><button id="open-drum-machine" type="button">Open drum machine</button></div></div><p id="drum-pattern-summary" class="field-help"></p><dialog class="drum-machine-dialog" aria-labelledby="drum-machine-title"><div class="drum-machine-dialog-heading"><div><p class="eyebrow">THE BACKBEAT</p><h3 id="drum-machine-title">Drum machine</h3></div><button id="close-drum-machine" type="button">Close</button></div><div class="drum-settings"><label>Kit<select id="drum-kit"></select></label><label>Volume<input id="drum-gain" type="range" min="0" max="1" step="0.01" /></label><button id="drum-preset" type="button">Rock preset</button><button id="drum-clear" type="button">Clear hits</button></div><p class="field-help">One 4/4 bar repeats with your chords. Each button is a 32nd note; eight steps make a beat. Scroll to see the whole bar.</p><div class="drum-grid-scroll"><div id="drum-grid" class="drum-grid" role="group" aria-label="Drum pattern"></div></div></dialog>`;
+) {
+  container.innerHTML = `<div class="drum-heading"><div><p class="eyebrow">THE BACKBEAT</p><h3>Build a groove.</h3></div><div class="drum-summary"><label class="drum-toggle"><input id="drums-enabled" type="checkbox" /> Enable drums</label><button id="open-drum-machine" type="button">Open drum machine</button></div></div><p id="drum-pattern-summary" class="field-help"></p><dialog class="drum-machine-dialog" aria-labelledby="drum-machine-title"><div class="drum-machine-dialog-heading"><div><p class="eyebrow">THE BACKBEAT</p><h3 id="drum-machine-title">Drum machine</h3></div><button id="close-drum-machine" type="button">Close</button></div><div id="pattern-fields" hidden><label>Pattern name<input maxlength="80" required /></label><button type="button" class="primary">Save pattern</button></div><div class="drum-settings"><label>Kit<select id="drum-kit"></select></label><label>Volume<input id="drum-gain" type="range" min="0" max="1" step="0.01" /></label><button id="drum-preset" type="button">Rock preset</button><button id="drum-clear" type="button">Clear hits</button></div><p class="field-help">One 4/4 bar repeats with your chords. Each button is a 32nd note; eight steps make a beat. Scroll to see the whole bar.</p><div class="drum-grid-scroll"><div id="drum-grid" class="drum-grid" role="group" aria-label="Drum pattern"></div></div></dialog>`;
   const get = <T extends HTMLElement>(selector: string): T => {
     const node = container.querySelector<T>(selector);
     if (!node) throw new Error(`Missing drum control: ${selector}`);
@@ -23,6 +24,44 @@ export function mountDrumEditor(
   const kit = get<HTMLSelectElement>('#drum-kit');
   const gain = get<HTMLInputElement>('#drum-gain');
   const dialog = get<HTMLDialogElement>('.drum-machine-dialog');
+  const fields = get('#pattern-fields');
+  const name = get<HTMLInputElement>('#pattern-fields input');
+  let draft:
+    | { original: ComposerDrums; save: (pattern: DrumPattern) => void }
+    | undefined;
+  function editPattern(
+    pattern: DrumPattern,
+    save: (pattern: DrumPattern) => void,
+  ) {
+    draft = { original: read(), save };
+    fields.hidden = false;
+    name.value = pattern.name;
+    fill({ ...pattern.drums, enabled: true });
+    dialog.showModal();
+    name.select();
+  }
+  function finish() {
+    if (!draft) return;
+    fill(draft.original);
+    draft = undefined;
+    fields.hidden = true;
+  }
+  get('#pattern-fields button').addEventListener('click', () => {
+    if (!draft) return;
+    if (!name.value.trim()) {
+      name.focus();
+      return;
+    }
+    const pattern = { name: name.value.trim(), drums: read() };
+    const { save } = draft;
+    finish();
+    dialog.close();
+    save(pattern);
+  });
+  dialog.addEventListener('close', finish);
+  function changed() {
+    if (!draft) onChange();
+  }
   const summary = get<HTMLParagraphElement>('#drum-pattern-summary');
   get<HTMLButtonElement>('#open-drum-machine').addEventListener('click', () =>
     dialog.showModal(),
@@ -75,7 +114,7 @@ export function mountDrumEditor(
           'aria-pressed',
           String(button.getAttribute('aria-pressed') !== 'true'),
         );
-        onChange();
+        changed();
       });
       buttons.set(`${voice}-${slot}`, button);
       grid.append(button);
@@ -127,15 +166,15 @@ export function mountDrumEditor(
     return result;
   }
   for (const control of [enabled, kit, gain])
-    control.addEventListener('input', onChange);
+    control.addEventListener('input', changed);
   get('#drum-preset').addEventListener('click', () => {
     fill({ ...read(), hits: getDrumLoop('rock.simple').hits });
-    onChange();
+    changed();
   });
   get('#drum-clear').addEventListener('click', () => {
     fill({ ...read(), hits: { kick: [], snare: [], hiHat: [], rimshot: [] } });
-    onChange();
+    changed();
   });
   fill(initial);
-  return { read, fill };
+  return { read, fill, editPattern };
 }

@@ -96,7 +96,7 @@ describe('composer song sections', () => {
     const part = exampleSongProject.sections[0];
     const legacy = { ...part, version: 3, name: 'Legacy song', bpm: 120 };
     const migrated = parseProject(legacy);
-    expect(migrated.version).toBe(9);
+    expect(migrated.version).toBe(10);
     expect(migrated.sections).toEqual([
       { ...part, name: 'Legacy song', repeat: 1 },
     ]);

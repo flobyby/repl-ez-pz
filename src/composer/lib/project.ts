@@ -32,13 +32,20 @@ export interface ComposerSection {
   readonly degrees: readonly Degree[];
   readonly beatsPerChord: number;
 }
+export interface DrumPattern {
+  readonly name: string;
+  readonly drums: ComposerDrums;
+}
 export interface PlaylistEntry {
+  /** Omitted uses the section's drums. Null silences them. */
+  readonly drumPattern?: number | null;
   /** Index in the project's reusable section library. */
   readonly section: number;
   readonly repeat: number;
 }
 export interface ComposerProject {
-  readonly version: 9;
+  readonly version: 10;
+  readonly drumPatterns: readonly DrumPattern[];
   readonly playlist: readonly PlaylistEntry[];
   readonly name: string;
   readonly bpm: number;
@@ -221,8 +228,8 @@ export function parseProject(value: unknown): ComposerProject {
   if (typeof value !== 'object' || value === null || Array.isArray(value))
     throw new RangeError('Project must be a JSON object.');
   const data = value as Record<string, unknown>;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(data.version as number))
-    throw new RangeError('This editor supports project versions 1–9.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(data.version as number))
+    throw new RangeError('This editor supports project versions 1–10.');
   if (
     typeof data.name !== 'string' ||
     !data.name.trim() ||
@@ -235,7 +242,8 @@ export function parseProject(value: unknown): ComposerProject {
     data.version === 6 ||
     data.version === 7 ||
     data.version === 8 ||
-    data.version === 9
+    data.version === 9 ||
+    data.version === 10
       ? data.sections
       : [
           {
@@ -267,8 +275,27 @@ export function parseProject(value: unknown): ComposerProject {
       });
     return parseComposerSection(section);
   });
+  const patterns = data.version === 10 ? data.drumPatterns : [];
+  if (!Array.isArray(patterns))
+    throw new RangeError('Expected a drum pattern library.');
+  const drumPatterns = patterns.map((pattern: unknown): DrumPattern => {
+    if (
+      !pattern ||
+      typeof pattern !== 'object' ||
+      !('name' in pattern) ||
+      typeof pattern.name !== 'string' ||
+      !pattern.name.trim() ||
+      pattern.name.length > 80 ||
+      !('drums' in pattern)
+    )
+      throw new RangeError('Each drum pattern needs a name and drum settings.');
+    const drums = parseComposerDrums(pattern.drums);
+    if (!drums.enabled)
+      throw new RangeError('Library drum patterns must be enabled.');
+    return { name: pattern.name.trim(), drums };
+  });
   const entries =
-    data.version === 9
+    data.version === 9 || data.version === 10
       ? data.playlist
       : library.map(({ repeat }, section) => ({ section, repeat }));
   if (!Array.isArray(entries)) throw new RangeError('Expected a playlist.');
@@ -289,10 +316,20 @@ export function parseProject(value: unknown): ComposerProject {
     const repeat = number(entry.repeat, 1, 16, 'Playlist repeats');
     if (!Number.isInteger(section) || !Number.isInteger(repeat))
       throw new RangeError('Section index and repeats must be integers.');
+    if (data.version === 10 && 'drumPattern' in entry) {
+      const id = entry.drumPattern;
+      if (
+        id !== null &&
+        (typeof id !== 'number' || !Number.isInteger(id) || !drumPatterns[id])
+      )
+        throw new RangeError('Invalid drum pattern reference.');
+      return { section, repeat, drumPattern: id };
+    }
     return { section, repeat };
   });
   return {
-    version: 9,
+    version: 10,
+    drumPatterns,
     name: data.name.trim(),
     bpm: number(data.bpm, 40, 240, 'Tempo'),
     sections: library,
@@ -316,8 +353,16 @@ export function composerSection(section: ComposerSection) {
 /** Section order and repeats compile directly to the existing pure arrangement. */
 export function projectArrangement(project: ComposerProject) {
   return createArrangement(
-    project.playlist.map(({ section, repeat }) => ({
-      section: composerSection(project.sections[section]),
+    project.playlist.map(({ section, repeat, drumPattern }) => ({
+      section: composerSection({
+        ...project.sections[section],
+        drums:
+          drumPattern === undefined
+            ? project.sections[section].drums
+            : drumPattern === null
+              ? defaultComposerDrums()
+              : project.drumPatterns[drumPattern].drums,
+      }),
       repeat,
     })),
     createTiming(project.bpm),
@@ -338,11 +383,13 @@ export function projectCode(input: ComposerProject): string {
   const project = parseProject(input);
   if (!project.playlist.length)
     return '// Add a section to the playlist to generate playback code.';
+  const trackCode = (drums: ComposerDrums) =>
+    `createDrumTrack({ name: 'Drums', bars: 1, subdivisions: 8, kit: ${JSON.stringify(drums.kit)}, gain: ${drums.gain}, hits: ${JSON.stringify(drums.hits)} })`;
   const definitions = project.sections.map((section, index) => {
     const total = section.degrees.length * section.beatsPerChord;
     const bars = Math.ceil(total / 4);
     const drumCode = section.drums.enabled
-      ? `  drums: [createDrumTrack({ name: 'Drums', bars: 1, subdivisions: 8, kit: ${JSON.stringify(section.drums.kit)}, gain: ${section.drums.gain}, hits: ${JSON.stringify(section.drums.hits)} })],\n`
+      ? `  drums: [${trackCode(section.drums)}],\n`
       : '';
     return `const section${index} = (() => {
 const chords = createProgression(${JSON.stringify(section.tonic)}, ${JSON.stringify(section.degrees)}, { mode: ${JSON.stringify(section.mode)} });
@@ -360,7 +407,16 @@ import { playArrangement } from './src/arrangements/strudel.js';
 const projectName = ${JSON.stringify(project.name)};
 ${definitions.join('\n\n')}
 const arrangement = createArrangement([
-${project.playlist.map(({ section, repeat }) => `  { section: section${section}, repeat: ${repeat} },`).join('\n')}
+${project.playlist
+  .map(({ section, repeat, drumPattern }) => {
+    const base = `section${section}`;
+    const part =
+      drumPattern === undefined
+        ? base
+        : `createSection({ ...${base}, drums: [${drumPattern === null ? '' : trackCode(project.drumPatterns[drumPattern].drums)}] })`;
+    return `  { section: ${part}, repeat: ${repeat} },`;
+  })
+  .join('\n')}
 ], createTiming(${project.bpm}));
 await playArrangement(arrangement);
 `;

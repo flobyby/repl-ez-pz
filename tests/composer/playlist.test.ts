@@ -1,3 +1,4 @@
+import { exampleDrumPlaylist } from '../../src/composer/example.js';
 import { expect, it } from 'vitest';
 import { exampleReusableSong as song } from '../../src/composer/example.js';
 import { createPlaybackCursor } from '../../src/composer/lib/cursor.js';
@@ -46,4 +47,23 @@ it('rejects broken references and invalid repeat counts', () => {
     { section: 0, repeat: 17 },
   ])
     expect(() => parseProject({ ...song, playlist: [entry] })).toThrow();
+});
+
+it('assigns drums per placement and preserves references through JSON', () => {
+  const project = readProject(serializeProject(exampleDrumPlaylist));
+  const arrangement = projectArrangement(project);
+  expect(arrangement.entries[0].section.drums).toHaveLength(0);
+  expect(arrangement.entries[2].section.drums).toHaveLength(1);
+  expect(projectCode(project)).toContain(
+    '...section0, drums: [createDrumTrack',
+  );
+  expect(() =>
+    parseProject({
+      ...project,
+      playlist: [{ section: 0, repeat: 1, drumPattern: 1 }],
+    }),
+  ).toThrow('reference');
+  const legacy = parseProject({ ...song, version: 9 });
+  expect(legacy.drumPatterns).toEqual([]);
+  expect(legacy.playlist).toEqual(song.playlist);
 });

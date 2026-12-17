@@ -1389,3 +1389,72 @@ fieldset.track-settings {
   background: white;
   font-size: 15px;
 }
+.groove-library {
+  background: var(--drum-tint);
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+}
+.groove-library h3,
+.groove-library p {
+  margin-bottom: 0;
+}
+#grooves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+#grooves button[draggable] {
+  background: #25667b;
+  color: white;
+  cursor: grab;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+#grooves span {
+  display: flex;
+  min-width: 0;
+}
+.song-lanes {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.lane-labels,
+#section-timeline li {
+  display: grid;
+  grid-template-rows: 54px 40px auto;
+  gap: 6px;
+}
+.lane-labels {
+  font-size: 11px;
+  font-weight: bold;
+  align-items: center;
+  padding-top: 24px;
+}
+#section-timeline {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+#section-timeline li {
+  flex: 0 0 206px;
+  max-width: none;
+  grid-template-columns: 206px;
+}
+#section-timeline .section-title {
+  padding: 6px;
+  overflow: auto;
+}
+#section-timeline select {
+  background: var(--drum-tint);
+  font-size: 13px;
+  border-color: #76adc0;
+}
+#pattern-fields:not([hidden]) {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
