@@ -36,8 +36,8 @@ Saving is explicit; there is no cloud sync or automatic project opening.
 **Export JSON / Import JSON** transfers one portable song between browsers.
 Imported songs become unsaved projects and cannot overwrite the previously
 open library entry. Imports are validated before replacing the composition.
-Version-8 projects cover
-1–16 ordered sections, each with 1–8 pitched tracks and an optional drum track.
+Version-9 projects store an ordered playlist and a library of
+1–16 reusable sections, each with 1–8 pitched tracks and an optional drum track.
 Version-1/2/3 files and browser saves migrate into a single section, preserving
 the original musical recipe; version-1 projects receive disabled drums.
 Version-4 sections migrate with sustained notes in each pitched track;
@@ -45,12 +45,14 @@ version-5 rhythm patterns are preserved. Older tracks receive an inactive
 default melody. Version-6 melodies migrate with equal length weights; older melodies
 migrate with ties disabled.
 
-The **Song sections** controls select, name, add, duplicate, remove, and move
-parts earlier/later. Each section has its own key, scale, chords, beats per
-chord, pitched tracks, and drum pattern. **Add** starts a single-chord part
-using the current sounds; **Duplicate** makes an independent copy. Set **Repeats**
-(1–16) to repeat that part before moving on. The song timeline shows the order
-and total length, including each part's padding rest and repeats.
+**New section** and **Duplicate** add independent parts to **Sections**.
+Drag a section into the **Song playlist** or press **+** to append it.
+Editing a section updates every placement. Each placement starts with the
+section’s default repeats and has its own **−/+** controls (1–16).
+Drag placements or use the arrows to reorder them. **×** removes one placement.
+Remove all uses before deleting a library section. An empty playlist still
+allows section previews and project saves. Earlier projects retain their
+original song order and repeat counts on import.
 
 **Play whole song** follows the complete sequence and loops. **Play this section**
 loops the selected phrase once per cycle, ignoring its song repeat count.

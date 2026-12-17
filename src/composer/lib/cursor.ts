@@ -3,11 +3,12 @@ import type { ComposerProject } from './project.js';
 /** One scheduler cycle is one quarter-note beat. Padding occupies the final rest card. */
 export function createPlaybackCursor(project: ComposerProject) {
   let total = 0;
-  const spans = project.sections.map((section, index) => {
+  const spans = project.playlist.map((entry, index) => {
+    const section = project.sections[entry.section];
     const phrase = section.degrees.length * section.beatsPerChord;
     const length = Math.ceil(phrase / 4) * 4;
     const start = total;
-    total += length * section.repeat;
+    total += length * entry.repeat;
     return { section, index, phrase, length, start, end: total };
   });
   return (beat: number, trackIndex: number) => {

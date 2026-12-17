@@ -10,7 +10,8 @@ import {
 import { parseProject } from './lib/project.js';
 
 export const exampleProject = parseProject({
-  version: 8,
+  version: 9,
+  playlist: [{ section: 0, repeat: 1 }],
   name: 'My first progression',
   bpm: 100,
   sections: [
@@ -51,6 +52,10 @@ export const exampleBandProject = parseProject({
 export const exampleSongProject = parseProject({
   ...exampleBandProject,
   name: 'Verse and chorus',
+  playlist: [
+    { section: 0, repeat: 2 },
+    { section: 1, repeat: 1 },
+  ],
   sections: [
     { ...exampleBandProject.sections[0], name: 'Verse', repeat: 2 },
     {
@@ -155,3 +160,9 @@ export function exampleTempoUndo() {
 export const examplePlaybackCursor = createPlaybackCursor(
   exampleTiedMelodyProject,
 );
+
+/** The same verse returns after the chorus with a different repeat count. */
+export const exampleReusableSong = parseProject({
+  ...exampleSongProject,
+  playlist: [...exampleSongProject.playlist, { section: 0, repeat: 1 }],
+});

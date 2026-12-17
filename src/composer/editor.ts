@@ -25,6 +25,7 @@ import {
   composerSection,
   maxComposerSections,
   type ComposerSection,
+  type PlaylistEntry,
   type ComposerProject,
 } from './lib/project.js';
 import type { PlaygroundPlayer } from '../playground/lib/player.js';
@@ -40,7 +41,7 @@ export function mountComposer(
     <div class="composer-layout"><form id="composer-form" class="settings-panel">
       <label>Project name<input name="name" maxlength="80" /></label>
       <label>Song tempo · BPM<input name="bpm" type="number" min="40" max="240" step="any" /></label>
-      <details class="editor-group"><summary>Song sections <span>Arrange and edit</span></summary><fieldset class="track-settings"><legend>Song sections</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">＋ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button><button id="section-up" type="button">↑ Earlier</button><button id="section-down" type="button">↓ Later</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Repeats<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset></details>
+      <details class="editor-group"><summary>Song sections <span>Arrange and edit</span></summary><fieldset class="track-settings"><legend>Song sections</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">＋ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Default repeats for new placements<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset></details>
       <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
       <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label>
       <details class="editor-group"><summary>Pitched tracks <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>Pitched tracks</legend><label>Edit track<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="add-melody-track" type="button">＋ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
@@ -51,7 +52,10 @@ export function mountComposer(
       <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
       <p id="project-error" class="error" role="alert"></p><button id="preview-project" class="primary" type="submit">▶ Play whole song</button><button id="preview-section" type="button">Play this section</button>
-    </form><div class="composition-panel"><p class="eyebrow">YOUR SONG</p><p id="song-length" class="muted"></p><ol id="section-timeline" class="section-timeline" aria-label="Song section order"></ol><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
+    </form><div class="composition-panel"><div class="timeline-heading"><h3>Sections</h3><button type="button" id="new-section">＋ New section</button></div>
+      <p class="field-help">Select a section to edit every use. Drag it into the playlist or press + to append it.</p>
+      <ul id="section-library" class="section-timeline" aria-label="Available sections"></ul>
+      <h3>Song playlist</h3><p id="song-length" class="muted"></p><ol id="section-timeline" class="section-timeline" aria-label="Song section order"></ol><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
       <section id="melody-editor" class="melody-editor" aria-label="Melody editor" hidden></section>
       <section id="drum-editor" class="drum-editor" aria-label="Drum composer"></section>
       <button id="toggle-code" class="code-disclosure" type="button" aria-expanded="true" aria-controls="project-code-area">Hide code and JSON <span>⌃</span></button><div id="project-code-area">
@@ -213,14 +217,15 @@ export function mountComposer(
   function syncPlayback(): void {
     undo.disabled = !valid || !history.canUndo;
     redo.disabled = !valid || !history.canRedo;
-    preview.disabled = !valid || player.busy;
+    preview.disabled = !valid || player.busy || !project.playlist.length;
+    get<HTMLButtonElement>('#export-wav').disabled =
+      !valid || !project.playlist.length;
     renderSaveState();
     get<HTMLButtonElement>('#preview-section').disabled = !valid || player.busy;
     for (const selector of [
       '#save-project',
       '#save-copy',
       '#export-project',
-      '#export-wav',
       '#copy-project-code',
     ])
       get<HTMLButtonElement>(selector).disabled = !valid;
@@ -291,116 +296,161 @@ export function mountComposer(
     fillPart(track);
     render();
   }
+  const timeline = get('#section-timeline');
+  const palette = get('#section-library');
+  let drag: { source: 'library' | 'playlist'; index: number } | undefined;
+  function setPlaylist(playlist: readonly PlaylistEntry[]) {
+    if (!valid) return;
+    history.endGroup();
+    project = parseProject({ ...project, playlist });
+    render();
+    history.endGroup();
+  }
+  function place(
+    source: 'library' | 'playlist',
+    index: number,
+    target: number,
+  ) {
+    const list = [...project.playlist];
+    const entry =
+      source === 'library'
+        ? { section: index, repeat: project.sections[index].repeat }
+        : list.splice(index, 1)[0];
+    list.splice(target, 0, entry);
+    setPlaylist(list);
+  }
+  timeline.addEventListener('dragover', (event) => {
+    if (!drag || !valid) return;
+    event.preventDefault();
+    timeline.classList.add('receiving');
+  });
+  timeline.addEventListener('drop', (event) => {
+    if (!drag) return;
+    event.preventDefault();
+    const tile =
+      event.target instanceof Element ? event.target.closest('li') : null;
+    const target = tile
+      ? Array.from(timeline.children).indexOf(tile)
+      : project.playlist.length;
+    timeline.classList.remove('receiving');
+    place(drag.source, drag.index, target);
+    drag = undefined;
+  });
   function renderSections(): void {
     sectionSelect.replaceChildren();
-    const timeline = get('#section-timeline');
+    palette.replaceChildren();
     timeline.replaceChildren();
-    project.sections.forEach((section, index) => {
-      const option = document.createElement('option');
-      option.value = String(index);
-      option.textContent = `${index + 1}. ${section.name} ×${section.repeat}`;
-      sectionSelect.append(option);
+    function tile(sectionIndex: number, position?: number) {
+      const section = project.sections[sectionIndex];
       const item = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = `${section.name} · ${composerSection(section).bars} bars ×${section.repeat}`;
-      button.setAttribute('aria-pressed', String(index === activeSection));
-      const sectionColors = [
-        '#dff0e5',
-        '#fce4d6',
-        '#e3e5fb',
-        '#f8edc8',
-        '#d8edf2',
-        '#f5ddeb',
-      ];
-      const colorIndex =
-        Array.from(section.name).reduce(
-          (hash, character) => (hash * 31 + character.codePointAt(0)!) >>> 0,
-          0,
-        ) % sectionColors.length;
-      button.style.setProperty('--section-color', sectionColors[colorIndex]);
-      button.draggable = true;
-      button.setAttribute(
-        'aria-label',
-        `${section.name}, ${composerSection(section).bars} bars, position ${index + 1}. Drag to reorder.`,
+      const title = document.createElement('button');
+      title.type = 'button';
+      title.className = 'section-title';
+      title.textContent = `${section.name} · ${composerSection(section).bars} bars`;
+      title.setAttribute(
+        'aria-pressed',
+        String(sectionIndex === activeSection),
       );
-      button.addEventListener('click', () => selectSection(index));
-      button.addEventListener('dragstart', (event) => {
-        event.dataTransfer?.setData('text/plain', String(index));
-        if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
-      });
-      button.addEventListener('dragover', (event) => {
-        event.preventDefault();
-        button.classList.add('drop-target');
-      });
-      button.addEventListener('dragleave', () =>
-        button.classList.remove('drop-target'),
+      title.style.setProperty(
+        '--section-color',
+        `hsl(${(sectionIndex * 137 + 150) % 360} 70% 88%)`,
       );
-      button.addEventListener('drop', (event) => {
-        event.preventDefault();
-        button.classList.remove('drop-target');
-        const from = Number(event.dataTransfer?.getData('text/plain'));
-        if (
-          !Number.isInteger(from) ||
-          from === index ||
-          from < 0 ||
-          from >= project.sections.length
-        )
-          return;
-        const sections = [...project.sections];
-        const [moved] = sections.splice(from, 1);
-        sections.splice(index, 0, moved);
-        const nextActive =
-          activeSection === from
-            ? index
-            : from < activeSection && index >= activeSection
-              ? activeSection - 1
-              : from > activeSection && index <= activeSection
-                ? activeSection + 1
-                : activeSection;
-        changeSections(sections, nextActive);
+      title.addEventListener('click', () => selectSection(sectionIndex));
+      title.draggable = true;
+      title.addEventListener('dragstart', (event) => {
+        drag =
+          position === undefined
+            ? { source: 'library', index: sectionIndex }
+            : { source: 'playlist', index: position };
+        event.dataTransfer?.setData('text/plain', section.name);
       });
-      const repeatControl = document.createElement('span');
-      repeatControl.className = 'section-repeat-control';
-      const decrease = document.createElement('button');
-      decrease.type = 'button';
-      decrease.textContent = '−';
-      decrease.setAttribute('aria-label', `Decrease ${section.name} repeats`);
-      decrease.disabled = section.repeat <= 1;
-      const repeatCount = document.createElement('span');
-      repeatCount.textContent = `×${section.repeat}`;
-      repeatCount.setAttribute('aria-live', 'polite');
-      const increase = document.createElement('button');
-      increase.type = 'button';
-      increase.textContent = '+';
-      increase.setAttribute('aria-label', `Increase ${section.name} repeats`);
-      increase.disabled = section.repeat >= 16;
-      const changeRepeat = (delta: number) => {
-        const sections = [...project.sections];
-        sections[index] = {
-          ...sections[index],
-          repeat: sections[index].repeat + delta,
-        };
-        changeSections(sections, activeSection);
-      };
-      decrease.addEventListener('click', () => changeRepeat(-1));
-      increase.addEventListener('click', () => changeRepeat(1));
-      repeatControl.append(decrease, repeatCount, increase);
-      item.append(button, repeatControl);
-      timeline.append(item);
+      title.addEventListener('dragend', () => {
+        drag = undefined;
+        timeline.classList.remove('receiving');
+      });
+      const controls = document.createElement('span');
+      controls.className = 'section-repeat-control';
+      function action(
+        symbol: string,
+        label: string,
+        callback: () => void,
+        disabled = false,
+      ) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = symbol;
+        button.title = label + ' · ' + section.name;
+        button.setAttribute('aria-label', button.title);
+        button.disabled = disabled;
+        button.addEventListener('click', callback);
+        controls.append(button);
+      }
+      if (position === undefined) {
+        action('+', 'Append to playlist', () =>
+          place('library', sectionIndex, project.playlist.length),
+        );
+      } else {
+        const repeat = project.playlist[position].repeat;
+        const change = (delta: number) =>
+          setPlaylist(
+            project.playlist.map((entry, i) =>
+              i === position ? { ...entry, repeat: repeat + delta } : entry,
+            ),
+          );
+        action(
+          '←',
+          'Move earlier',
+          () => place('playlist', position, position - 1),
+          position === 0,
+        );
+        action('−', 'Decrease repeats', () => change(-1), repeat === 1);
+        controls.append('×' + repeat);
+        action('+', 'Increase repeats', () => change(1), repeat === 16);
+        action(
+          '→',
+          'Move later',
+          () => place('playlist', position, position + 1),
+          position === project.playlist.length - 1,
+        );
+        action('×', 'Remove from playlist', () =>
+          setPlaylist(project.playlist.filter((_, i) => i !== position)),
+        );
+      }
+      item.append(title, controls);
+      return item;
+    }
+    project.sections.forEach((section, index) => {
+      sectionSelect.add(new Option(section.name, String(index)));
+      palette.append(tile(index));
     });
+    project.playlist.forEach((entry, index) =>
+      timeline.append(tile(entry.section, index)),
+    );
     sectionSelect.value = String(activeSection);
-    get('#song-length').textContent =
-      `${arrangementDurationInBeats(projectArrangement(project)) / 4} bars total · ${project.bpm} BPM`;
-    for (const selector of ['#add-section', '#duplicate-section'])
+    get('#song-length').textContent = project.playlist.length
+      ? `${arrangementDurationInBeats(projectArrangement(project)) / 4} bars total · ${project.bpm} BPM`
+      : 'Drop a section here to start your song.';
+    for (const selector of [
+      '#new-section',
+      '#add-section',
+      '#duplicate-section',
+    ])
       get<HTMLButtonElement>(selector).disabled =
         project.sections.length >= maxComposerSections;
-    get<HTMLButtonElement>('#remove-section').disabled =
-      project.sections.length === 1;
-    get<HTMLButtonElement>('#section-up').disabled = activeSection === 0;
-    get<HTMLButtonElement>('#section-down').disabled =
-      activeSection === project.sections.length - 1;
+    const remove = get<HTMLButtonElement>('#remove-section');
+    const used = project.playlist.some(
+      (entry) => entry.section === activeSection,
+    );
+    remove.disabled = project.sections.length === 1 || used;
+    remove.title = used
+      ? 'Remove this section from the playlist first'
+      : 'Remove from library';
   }
+  get('#new-section').addEventListener('click', () => {
+    get<HTMLDetailsElement>('.editor-group').open = true;
+    get('#add-section').click();
+    if (valid) field('sectionName').focus();
+  });
   function selectSection(index: number): void {
     if (!update()) {
       sectionSelect.value = String(activeSection);
@@ -417,7 +467,15 @@ export function mountComposer(
     sections: readonly ComposerSection[],
     nextActive: number,
   ): void {
-    project = parseProject({ ...project, sections });
+    const playlist =
+      sections.length < project.sections.length
+        ? project.playlist.map((entry) => ({
+            ...entry,
+            section:
+              entry.section > activeSection ? entry.section - 1 : entry.section,
+          }))
+        : project.playlist;
+    project = parseProject({ ...project, sections, playlist });
     activeSection = nextActive;
     fillPart();
     render();
@@ -454,21 +512,6 @@ export function mountComposer(
       Math.min(activeSection, project.sections.length - 2),
     );
   });
-  for (const [selector, offset] of [
-    ['#section-up', -1],
-    ['#section-down', 1],
-  ] as const)
-    get(selector).addEventListener('click', () => {
-      if (!update()) return;
-      const target = activeSection + offset;
-      if (target < 0 || target >= project.sections.length) return;
-      const sections = [...project.sections];
-      [sections[target], sections[activeSection]] = [
-        sections[activeSection],
-        sections[target],
-      ];
-      changeSections(sections, target);
-    });
   function renderTracks(): void {
     trackSelect.replaceChildren();
     part().tracks.forEach((track, index) => {
@@ -597,7 +640,7 @@ export function mountComposer(
   function update(): boolean {
     try {
       project = parseProject({
-        version: 8,
+        ...project,
         name: field('name').value,
         bpm: Number(field('bpm').value),
         sections: project.sections.map((section, index) =>
@@ -660,17 +703,17 @@ export function mountComposer(
     }
   });
   function play(scope: 'song' | 'section'): void {
-    if (!valid) return;
+    if (!valid || (scope === 'song' && !project.playlist.length)) return;
     const snapshot = parseProject(
       scope === 'song'
         ? project
         : {
             ...project,
             name: part().name,
-            sections: [{ ...part(), repeat: 1 }],
+            playlist: [{ section: activeSection, repeat: 1 }],
           },
     );
-    const firstSection = scope === 'song' ? 0 : activeSection;
+
     const cursor = createPlaybackCursor(snapshot);
     const original = serializeProject(project);
     void player.play('composer-project', {
@@ -723,8 +766,10 @@ export function mountComposer(
               lastPosition = key;
               clear();
               if (position && key) {
-                const section = firstSection + position.section;
-                mark('#section-timeline button', section);
+                const section = snapshot.playlist[position.section].section;
+                mark('#section-library .section-title', section);
+                if (scope === 'song')
+                  mark('#section-timeline .section-title', position.section);
                 if (section === activeSection) {
                   mark('#chord-timeline li', position.chord);
                   if (position.melody >= 0) {

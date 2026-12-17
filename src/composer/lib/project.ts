@@ -32,8 +32,14 @@ export interface ComposerSection {
   readonly degrees: readonly Degree[];
   readonly beatsPerChord: number;
 }
+export interface PlaylistEntry {
+  /** Index in the project's reusable section library. */
+  readonly section: number;
+  readonly repeat: number;
+}
 export interface ComposerProject {
-  readonly version: 8;
+  readonly version: 9;
+  readonly playlist: readonly PlaylistEntry[];
   readonly name: string;
   readonly bpm: number;
   readonly sections: readonly ComposerSection[];
@@ -215,8 +221,8 @@ export function parseProject(value: unknown): ComposerProject {
   if (typeof value !== 'object' || value === null || Array.isArray(value))
     throw new RangeError('Project must be a JSON object.');
   const data = value as Record<string, unknown>;
-  if (![1, 2, 3, 4, 5, 6, 7, 8].includes(data.version as number))
-    throw new RangeError('This editor supports project versions 1–8.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(data.version as number))
+    throw new RangeError('This editor supports project versions 1–9.');
   if (
     typeof data.name !== 'string' ||
     !data.name.trim() ||
@@ -228,7 +234,8 @@ export function parseProject(value: unknown): ComposerProject {
     data.version === 5 ||
     data.version === 6 ||
     data.version === 7 ||
-    data.version === 8
+    data.version === 8 ||
+    data.version === 9
       ? data.sections
       : [
           {
@@ -244,26 +251,52 @@ export function parseProject(value: unknown): ComposerProject {
     sections.length > maxComposerSections
   )
     throw new RangeError(`Use 1–${maxComposerSections} sections.`);
+  const library = sections.map((section) => {
+    if (
+      (data.version === 4 ||
+        data.version === 5 ||
+        data.version === 6 ||
+        data.version === 7) &&
+      typeof section === 'object' &&
+      section !== null &&
+      !Array.isArray(section)
+    )
+      return parseComposerSection({
+        ...section,
+        tracks: parseTracks({ ...section, version: data.version }),
+      });
+    return parseComposerSection(section);
+  });
+  const entries =
+    data.version === 9
+      ? data.playlist
+      : library.map(({ repeat }, section) => ({ section, repeat }));
+  if (!Array.isArray(entries)) throw new RangeError('Expected a playlist.');
+  const playlist = entries.map((entry: unknown): PlaylistEntry => {
+    if (
+      !entry ||
+      typeof entry !== 'object' ||
+      !('section' in entry) ||
+      !('repeat' in entry)
+    )
+      throw new RangeError('Invalid playlist entry.');
+    const section = number(
+      entry.section,
+      0,
+      library.length - 1,
+      'Section index',
+    );
+    const repeat = number(entry.repeat, 1, 16, 'Playlist repeats');
+    if (!Number.isInteger(section) || !Number.isInteger(repeat))
+      throw new RangeError('Section index and repeats must be integers.');
+    return { section, repeat };
+  });
   return {
-    version: 8,
+    version: 9,
     name: data.name.trim(),
     bpm: number(data.bpm, 40, 240, 'Tempo'),
-    sections: sections.map((section) => {
-      if (
-        (data.version === 4 ||
-          data.version === 5 ||
-          data.version === 6 ||
-          data.version === 7) &&
-        typeof section === 'object' &&
-        section !== null &&
-        !Array.isArray(section)
-      )
-        return parseComposerSection({
-          ...section,
-          tracks: parseTracks({ ...section, version: data.version }),
-        });
-      return parseComposerSection(section);
-    }),
+    sections: library,
+    playlist,
   };
 }
 export function composerSection(section: ComposerSection) {
@@ -283,9 +316,9 @@ export function composerSection(section: ComposerSection) {
 /** Section order and repeats compile directly to the existing pure arrangement. */
 export function projectArrangement(project: ComposerProject) {
   return createArrangement(
-    project.sections.map((section) => ({
-      section: composerSection(section),
-      repeat: section.repeat,
+    project.playlist.map(({ section, repeat }) => ({
+      section: composerSection(project.sections[section]),
+      repeat,
     })),
     createTiming(project.bpm),
   );
@@ -303,6 +336,8 @@ export function readProject(text: string): ComposerProject {
 /** Generates executable library code for a file in the repository root. */
 export function projectCode(input: ComposerProject): string {
   const project = parseProject(input);
+  if (!project.playlist.length)
+    return '// Add a section to the playlist to generate playback code.';
   const definitions = project.sections.map((section, index) => {
     const total = section.degrees.length * section.beatsPerChord;
     const bars = Math.ceil(total / 4);
@@ -325,7 +360,7 @@ import { playArrangement } from './src/arrangements/strudel.js';
 const projectName = ${JSON.stringify(project.name)};
 ${definitions.join('\n\n')}
 const arrangement = createArrangement([
-${project.sections.map((section, index) => `  { section: section${index}, repeat: ${section.repeat} },`).join('\n')}
+${project.playlist.map(({ section, repeat }) => `  { section: section${section}, repeat: ${repeat} },`).join('\n')}
 ], createTiming(${project.bpm}));
 await playArrangement(arrangement);
 `;

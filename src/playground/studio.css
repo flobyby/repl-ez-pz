@@ -1350,3 +1350,42 @@ fieldset.track-settings {
 .code-disclosure span {
   font-size: 16px;
 }
+
+#section-library,
+#section-timeline {
+  flex-wrap: wrap;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--section-tint);
+}
+#section-timeline {
+  background: #edf5f1;
+  min-height: 84px;
+  border: 2px dashed #96b4a9;
+}
+#section-timeline.receiving {
+  border-color: var(--orange);
+}
+.section-timeline li {
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.section-timeline .section-title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#section-timeline li {
+  flex-direction: column;
+  align-items: stretch;
+}
+.section-timeline .section-repeat-control {
+  margin: 0;
+  justify-content: center;
+}
+.section-timeline .section-repeat-control button {
+  border: 1px solid var(--border);
+  background: white;
+  font-size: 15px;
+}

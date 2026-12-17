@@ -24,7 +24,7 @@ describe('composer drums and project migration', () => {
         voicing: track.voicing,
       }),
     );
-    expect(migrated.version).toBe(8);
+    expect(migrated.version).toBe(9);
     expect(migrated.sections[0].drums.enabled).toBe(false);
     expect(projectArrangement(migrated)).toEqual(
       projectArrangement(parseProject(exampleProject)),
