@@ -54,10 +54,11 @@ export function mountComposer(
     </form><div class="composition-panel"><p class="eyebrow">YOUR SONG</p><p id="song-length" class="muted"></p><ol id="section-timeline" class="section-timeline" aria-label="Song section order"></ol><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
       <section id="melody-editor" class="melody-editor" aria-label="Melody editor" hidden></section>
       <section id="drum-editor" class="drum-editor" aria-label="Drum composer"></section>
+      <button id="toggle-code" class="code-disclosure" type="button" aria-expanded="true" aria-controls="project-code-area">Hide code and JSON <span>⌃</span></button><div id="project-code-area">
       <div class="code-tabs" role="group" aria-label="Project code view"><button id="show-typescript" aria-pressed="true">Generated TypeScript</button><button id="show-json" aria-pressed="false">Edit project JSON</button></div>
       <div id="typescript-panel"><div class="code-toolbar"><span>Save as composition.ts in the repository root</span><button id="copy-project-code">Copy code</button></div><pre tabindex="0" aria-label="Generated TypeScript"><code id="project-code"></code></pre></div>
       <div id="json-panel" hidden><p class="muted">Tweak the project definition, then apply it to update the controls and preview. TypeScript is generated from this project.</p><label for="project-json">Project JSON</label><textarea id="project-json" class="json-editor" spellcheck="false"></textarea><div class="json-actions"><button id="apply-json" class="primary">Apply JSON</button><button id="reset-json">Reset to controls</button></div></div>
-      <p class="field-help">4/4 song · plays sections in order and loops until stopped. Changes are heard on the next Play. A short rest completes the last bar when needed.</p>
+      </div><p class="field-help">4/4 song · plays sections in order and loops until stopped. Changes are heard on the next Play. A short rest completes the last bar when needed.</p>
     </div></div>`;
   const get = <T extends HTMLElement>(selector: string): T => {
     const node = container.querySelector<T>(selector);
@@ -944,6 +945,16 @@ export function mountComposer(
     json.value = serializeProject(project);
     renderSaveState();
     setMessage('JSON reset to the current valid controls.');
+  });
+  const codeArea = get<HTMLDivElement>('#project-code-area');
+  const codeToggle = get<HTMLButtonElement>('#toggle-code');
+  codeToggle.addEventListener('click', () => {
+    const expanded = codeToggle.getAttribute('aria-expanded') === 'true';
+    codeToggle.setAttribute('aria-expanded', String(!expanded));
+    codeToggle.innerHTML = expanded
+      ? 'Show code and JSON <span>⌄</span>'
+      : 'Hide code and JSON <span>⌃</span>';
+    codeArea.hidden = expanded;
   });
   for (const kind of ['typescript', 'json'] as const)
     get(`#show-${kind}`).addEventListener('click', () => {

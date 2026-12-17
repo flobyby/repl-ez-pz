@@ -1338,3 +1338,15 @@ fieldset.track-settings {
   display: flex;
   align-items: center;
 }
+.code-disclosure {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 24px;
+  color: var(--ink);
+  background: #e2eee3;
+  border-color: #b8cdb8;
+}
+.code-disclosure span {
+  font-size: 16px;
+}
