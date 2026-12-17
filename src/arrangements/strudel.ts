@@ -1,4 +1,4 @@
-import { timeCat } from '@strudel/web';
+import { renderPatternAudio, timeCat } from '@strudel/web';
 import {
   toStrudelSection,
   type SectionSoundSelector,
@@ -16,6 +16,8 @@ export interface ArrangementPlaybackOptions {
   /** Called after a one-shot arrangement finishes, but not after manual Stop. */
   readonly onEnded?: () => void;
   readonly signal?: AbortSignal;
+  /** Read the scheduler position in beats after playback starts. */
+  readonly onClock?: (readBeat: () => number) => void;
 }
 
 function validateMode(options: ArrangementPlaybackOptions): void {
@@ -72,7 +74,7 @@ export async function playArrangement(
   if (options.signal?.aborted) return;
   // Strudel installs its mini-notation parser during initialization.
   const pattern = toStrudelArrangement(checked, sound, options);
-  if (options.mode !== 'once') {
+  if (options.mode !== 'once' && !options.onClock) {
     pattern.play();
     return;
   }
@@ -84,6 +86,8 @@ export async function playArrangement(
     engine.stop();
     return;
   }
+  options.onClock?.(() => engine.scheduler.now());
+  if (options.mode !== 'once') return;
   const duration = arrangementDurationInBeats(checked);
   // Follow the audio clock, including suspended audio contexts. The pattern
   // itself excludes the next loop even when browser timers are delayed.
@@ -102,4 +106,23 @@ export async function playArrangement(
     setTimeout(checkEnd, 100);
   };
   checkEnd();
+}
+
+/** Render the finite arrangement and download it as a WAV file. */
+export async function exportArrangementWav(
+  arrangement: Arrangement,
+  fileName: string,
+): Promise<void> {
+  const checked = createArrangement(arrangement.entries, arrangement.timing);
+  const pattern = toStrudelArrangement(checked, undefined, { mode: 'once' });
+  await renderPatternAudio(
+    pattern,
+    checked.timing.bpm / 60,
+    0,
+    arrangementDurationInBeats(checked),
+    44100,
+    16,
+    false,
+    fileName,
+  );
 }

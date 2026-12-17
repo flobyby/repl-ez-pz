@@ -764,3 +764,9 @@ syncopated 808 groove, its one-beat rotation, and its grid reversal at 100 BPM.
 Open `/sound-library.html` from the Vite server to preview the configured
 synthesizers and Dirt drum samples. The page also lists known packs that are
 not installed, so no extra assets or dependencies are added until requested.
+
+## Publish with GitHub Pages
+
+The included GitHub Actions workflow builds the static site and deploys it to GitHub Pages after pushes to `main`. In the repository settings, open **Pages** and select **GitHub Actions** as the build and deployment source. The workflow sets Vite's base path from the repository name, so project pages can load their assets and navigate between the composer, sound library, and drum library.
+
+The composition studio can export the current arrangement as a WAV file named after the project.

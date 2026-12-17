@@ -24,6 +24,17 @@ declare module '@strudel/web' {
     scheduler: { now(): number; started: boolean };
   }
 
+  export function renderPatternAudio(
+    pattern: Pattern,
+    cps: number,
+    begin: number,
+    end: number,
+    sampleRate: number,
+    maxPolyphony: number,
+    multiChannelOrbits: boolean,
+    downloadName?: string,
+  ): Promise<void>;
+
   export function initStrudel(
     options?: InitStrudelOptions,
   ): Promise<StrudelEngine>;

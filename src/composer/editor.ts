@@ -1,3 +1,4 @@
+import { createPlaybackCursor } from './lib/cursor.js';
 import { ProjectHistory } from './lib/history.js';
 import { mountMelodyEditor } from './melody-editor.js';
 import { BrowserProjectLibrary } from './lib/library.js';
@@ -33,7 +34,7 @@ export function mountComposer(
   player: PlaygroundPlayer,
 ): () => void {
   container.innerHTML = `
-    <div class="composer-heading"><div><p class="eyebrow">YOUR MUSICAL SKETCHBOOK</p><h2>Start with a few chords.</h2></div><div class="project-actions"><button id="undo" title="Undo (Ctrl/⌘ Z)">Undo</button><button id="redo" title="Redo (Ctrl/⌘ Shift Z)">Redo</button><button id="new-project">New project</button><button id="save-project">Save project</button><button id="save-copy">Save as copy</button><button id="export-project">Export JSON ↓</button><label class="file-button">Import JSON ↑<input id="import-project" type="file" accept=".json,application/json" /></label></div></div>
+    <div class="composer-heading"><div><p class="eyebrow">YOUR MUSICAL SKETCHBOOK</p><h2>Start with a few chords.</h2></div><div class="project-actions"><button id="undo" title="Undo (Ctrl/⌘ Z)">Undo</button><button id="redo" title="Redo (Ctrl/⌘ Shift Z)">Redo</button><button id="new-project">New project</button><button id="save-project">Save project</button><button id="save-copy">Save as copy</button><button id="export-project">Export JSON ↓</button><button id="export-wav">Export WAV ↓</button><label class="file-button">Import JSON ↑<input id="import-project" type="file" accept=".json,application/json" /></label></div></div>
     <div class="project-library"><label>Saved projects<select id="saved-projects"></select></label><button id="load-project">Open selected</button><button id="delete-project">Delete selected</button><span id="project-save-state" class="muted" role="status"></span></div>
     <p id="project-message" class="muted" role="status">Your project library stays in this browser. Export a JSON file to keep a portable copy.</p>
     <div class="composer-layout"><form id="composer-form" class="settings-panel">
@@ -218,6 +219,7 @@ export function mountComposer(
       '#save-project',
       '#save-copy',
       '#export-project',
+      '#export-wav',
       '#copy-project-code',
     ])
       get<HTMLButtonElement>(selector).disabled = !valid;
@@ -587,6 +589,9 @@ export function mountComposer(
             sections: [{ ...part(), repeat: 1 }],
           },
     );
+    const firstSection = scope === 'song' ? 0 : activeSection;
+    const cursor = createPlaybackCursor(snapshot);
+    const original = serializeProject(project);
     void player.play('composer-project', {
       title: snapshot.name,
       description: scope === 'song' ? 'Your song arrangement' : 'Your section',
@@ -594,6 +599,70 @@ export function mountComposer(
         const { playArrangement } = await import('../arrangements/strudel.js');
         await playArrangement(projectArrangement(snapshot), undefined, {
           signal: context?.signal,
+          onClock(readBeat) {
+            let frame = 0;
+            let previous: ComposerProject | undefined;
+            let matches = true;
+            let lastPosition = '';
+            const marked = new Set<Element>();
+            function clear() {
+              for (const element of marked)
+                element.removeAttribute('aria-current');
+              marked.clear();
+            }
+            function mark(selector: string, index: number) {
+              const element = container.querySelectorAll(selector)[index];
+              if (element) {
+                element.setAttribute('aria-current', 'time');
+                marked.add(element);
+              }
+            }
+            function tick() {
+              if (previous !== project) {
+                previous = project;
+                matches = serializeProject(project) === original;
+              }
+              const position = cursor(readBeat(), activeTrack);
+              const key =
+                position && valid && matches
+                  ? [
+                      position.section,
+                      position.chord,
+                      position.melody,
+                      activeSection,
+                      activeTrack,
+                    ].join('/')
+                  : '';
+              frame = requestAnimationFrame(tick);
+              if (
+                lastPosition === key &&
+                [...marked].every((element) => element.isConnected)
+              )
+                return;
+              lastPosition = key;
+              clear();
+              if (position && key) {
+                const section = firstSection + position.section;
+                mark('#section-timeline button', section);
+                if (section === activeSection) {
+                  mark('#chord-timeline li', position.chord);
+                  if (position.melody >= 0) {
+                    mark('.melody-step', position.melody);
+                    mark('.piano-roll-note', position.melody);
+                  }
+                }
+              }
+            }
+            context?.signal?.addEventListener(
+              'abort',
+              () => {
+                cancelAnimationFrame(frame);
+                clear();
+              },
+              { once: true },
+            );
+            tick();
+          },
         });
       },
     });
@@ -603,6 +672,23 @@ export function mountComposer(
     play('song');
   });
   get('#preview-section').addEventListener('click', () => play('section'));
+  get<HTMLButtonElement>('#export-wav').addEventListener('click', async () => {
+    if (!valid) return;
+    const button = get<HTMLButtonElement>('#export-wav');
+    button.disabled = true;
+    setMessage('Rendering WAV…');
+    try {
+      const snapshot = parseProject(project);
+      const { exportArrangementWav } =
+        await import('../arrangements/strudel.js');
+      await exportArrangementWav(projectArrangement(snapshot), snapshot.name);
+      setMessage(`Exported “${snapshot.name}” as a WAV file.`);
+    } catch (cause) {
+      report(cause);
+    } finally {
+      syncPlayback();
+    }
+  });
   function hasUnsavedChanges(): boolean {
     return !valid || jsonDirty || serializeProject(project) !== savedSnapshot;
   }

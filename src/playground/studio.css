@@ -908,3 +908,14 @@ code,
   outline-offset: 1px;
   z-index: 1;
 }
+
+#composer [aria-current='time'] {
+  outline: 3px solid var(--orange);
+  outline-offset: -3px;
+  box-shadow: inset 0 -5px var(--orange);
+}
+
+#composer .piano-roll-note[aria-current='time'] {
+  background: var(--orange);
+  color: white;
+}

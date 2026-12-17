@@ -1,3 +1,4 @@
+import { createPlaybackCursor } from './lib/cursor.js';
 import { ProjectHistory } from './lib/history.js';
 import { parseProjectLibrary } from './lib/library.js';
 import { defaultComposerDrums } from './lib/drums.js';
@@ -149,3 +150,8 @@ export function exampleTempoUndo() {
   history.record({ ...initial, project: { ...exampleProject, bpm: 120 } });
   return history.move('undo').project;
 }
+
+/** Follow the weighted melody on the third track, including its tied slots. */
+export const examplePlaybackCursor = createPlaybackCursor(
+  exampleTiedMelodyProject,
+);
