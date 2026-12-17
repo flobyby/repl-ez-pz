@@ -18,18 +18,22 @@ export interface ArrangementPlaybackOptions {
   readonly signal?: AbortSignal;
 }
 
-/** Every section occurrence starts at phase zero. Looping is the default. */
-export function toStrudelArrangement(
-  arrangement: Arrangement,
-  sound: SectionSoundSelector = (track) => track.instrument ?? 'triangle',
-  options: ArrangementPlaybackOptions = {},
-) {
+function validateMode(options: ArrangementPlaybackOptions): void {
   if (
     options.mode !== undefined &&
     options.mode !== 'loop' &&
     options.mode !== 'once'
   )
     throw new RangeError('Unknown arrangement playback mode.');
+}
+
+/** Every section occurrence starts at phase zero. Looping is the default. */
+export function toStrudelArrangement(
+  arrangement: Arrangement,
+  sound: SectionSoundSelector = (track) => track.instrument ?? 'triangle',
+  options: ArrangementPlaybackOptions = {},
+) {
+  validateMode(options);
   const checked = createArrangement(arrangement.entries, arrangement.timing);
   const duration = arrangementDurationInBeats(checked);
   // timeCat compresses each input into its slot; undo that compression first.
@@ -60,12 +64,14 @@ export async function playArrangement(
   options: ArrangementPlaybackOptions = {},
 ): Promise<void> {
   const checked = createArrangement(arrangement.entries, arrangement.timing);
-  const pattern = toStrudelArrangement(checked, sound, options);
+  validateMode(options);
   const engine = await initializeTimedAudio({
     pitched: [],
     drums: checked.entries.flatMap(({ section }) => section.drums),
   });
   if (options.signal?.aborted) return;
+  // Strudel installs its mini-notation parser during initialization.
+  const pattern = toStrudelArrangement(checked, sound, options);
   if (options.mode !== 'once') {
     pattern.play();
     return;

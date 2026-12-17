@@ -81,7 +81,7 @@ it('keeps unequal section durations, repeats, silence, and phase resets across s
   ]);
 });
 
-it('loads drums from all sections before playback', async () => {
+it('loads drums and waits for the notation parser before building patterns', async () => {
   const core = (await import(
     new URL('../../node_modules/@strudel/core/pattern.mjs', import.meta.url)
       .href
@@ -92,7 +92,10 @@ it('loads drums from all sections before playback', async () => {
   vi.mocked(toStrudelEnsemble).mockReturnValue(
     core.pure('note') as unknown as ReturnType<typeof toStrudelEnsemble>,
   );
-  await playArrangement(exampleArrangement);
+  const playback = playArrangement(exampleArrangement);
+  expect(toStrudelEnsemble).not.toHaveBeenCalled();
+  await playback;
+  expect(toStrudelEnsemble).toHaveBeenCalled();
   expect(initializeTimedAudio).toHaveBeenCalledWith({
     pitched: [],
     drums: exampleArrangement.entries.flatMap(({ section }) => section.drums),
