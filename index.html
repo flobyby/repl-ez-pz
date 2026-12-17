@@ -89,9 +89,12 @@
     <footer class="transport" aria-label="Playback controls">
       <div class="transport-dot" id="transport-dot"></div>
       <div class="transport-info">
-        <span class="eyebrow">NOW PLAYING</span>
-        <p id="status" aria-live="polite">Ready when you are.</p>
+        <span class="eyebrow">PLAYBACK</span>
+        <p id="status" aria-live="polite">Stopped.</p>
       </div>
+      <button id="play-song" class="primary" type="submit" form="composer-form">
+        ▶ Play song
+      </button>
       <button id="stop" disabled>■ Stop</button>
     </footer>
     <script type="module" src="./src/home.ts"></script>

@@ -7,6 +7,7 @@ const audio = vi.hoisted(() => ({
   hush: vi.fn(),
   initStrudel: vi.fn(),
   samples: vi.fn(),
+  soundAlias: vi.fn(),
   s: vi.fn(),
   cps: vi.fn(),
   gain: vi.fn(),
@@ -94,7 +95,8 @@ describe('drum preview player', () => {
     const { playDrumLoop } = await import('../../src/drums/player.js');
     await playDrumLoop(getDrumLoop('waltz'));
     const options = audio.initStrudel.mock.calls[0][0] as { prebake(): void };
-    options.prebake();
+    await options.prebake();
+    expect(audio.soundAlias).toHaveBeenCalledWith('808', 'dirt808');
     expect(audio.samples).toHaveBeenCalledWith(
       'github:tidalcycles/dirt-samples',
     );

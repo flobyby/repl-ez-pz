@@ -1,3 +1,4 @@
+import { drumPreview } from './lib/drums.js';
 import { createPlaybackCursor } from './lib/cursor.js';
 import { ProjectHistory } from './lib/history.js';
 import { mountMelodyEditor } from './melody-editor.js';
@@ -33,47 +34,65 @@ import type { PlaygroundPlayer } from '../playground/lib/player.js';
 export function mountComposer(
   container: HTMLElement,
   player: PlaygroundPlayer,
+  playSong: HTMLButtonElement,
 ): () => void {
   container.innerHTML = `
     <div class="composer-heading"><div><p class="eyebrow">YOUR MUSICAL SKETCHBOOK</p><h2>Start with a few chords.</h2></div><div class="project-actions"><button id="undo" title="Undo (Ctrl/⌘ Z)">Undo</button><button id="redo" title="Redo (Ctrl/⌘ Shift Z)">Redo</button><button id="new-project">New project</button><button id="save-project">Save project</button><button id="save-copy">Save as copy</button><button id="export-project">Export JSON ↓</button><button id="export-wav">Export WAV ↓</button><label class="file-button">Import JSON ↑<input id="import-project" type="file" accept=".json,application/json" /></label></div></div>
     <div class="project-library"><label>Saved projects<select id="saved-projects"></select></label><button id="load-project">Open selected</button><button id="delete-project">Delete selected</button><span id="project-save-state" class="muted" role="status"></span></div>
     <p id="project-message" class="muted" role="status">Your project library stays in this browser. Export a JSON file to keep a portable copy.</p>
-    <div class="composer-layout"><form id="composer-form" class="settings-panel">
-      <label>Project name<input name="name" maxlength="80" /></label>
-      <label>Song tempo · BPM<input name="bpm" type="number" min="40" max="240" step="any" /></label>
-      <details class="editor-group"><summary>Song sections <span>Arrange and edit</span></summary><fieldset class="track-settings"><legend>Song sections</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">＋ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Default repeats for new placements<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset></details>
-      <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
-      <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label>
-      <details class="editor-group"><summary>Pitched tracks <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>Pitched tracks</legend><label>Edit track<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="add-melody-track" type="button">＋ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
+    <div class="studio-stack">
+    <form id="composer-form">
+      <div class="project-basics">      <label>Project name<input name="name" maxlength="80" /></label>
+      <label>Song tempo · BPM<input name="bpm" type="number" min="40" max="240" step="any" /></label></div>
+      <p id="project-error" class="error" role="alert"></p>
+      <dialog id="section-dialog" aria-labelledby="section-heading">
+        <header class="preview-bar"><h2 id="section-heading">Section</h2>
+          <button id="preview-section" class="primary" type="button">▶ Play section</button>
+          <button class="stop-preview" type="button">■ Stop</button>
+          <button id="close-section" type="button">Close</button>
+        </header>
+        <p class="preview-status muted" role="status"></p><p id="section-error" class="error" role="alert"></p>
+        <fieldset class="track-settings"><legend>Section settings</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">＋ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Default repeats for new placements<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
+        <div class="section-key">      <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
+      <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
+        </div><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
+              <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
+      <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
+              <details class="editor-group"><summary>Tracklist <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>Pitched tracks</legend><label>Edit track<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="add-melody-track" type="button">＋ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
       <label>Track name<input name="trackName" maxlength="80" /></label>
       <div class="field-pair"><label>Instrument<select name="instrument"></select></label><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label></div>
       <div class="field-pair"><label>Voicing<select name="voicing"><option value="smooth">Smooth voice leading</option><option value="root">Root position</option><option value="bass">Bass · chord roots</option><option value="melody">Melody · own notes</option></select></label><label>Spacing<select name="spacing"><option value="closed">Closed</option><option value="drop2">Open · drop-2</option></select></label></div>
       <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays chord roots.</p><div id="pitched-rhythm-controls"><div class="rhythm-heading"><label>Steps per chord<select id="rhythm-size"></select></label><div class="track-actions"><button id="rhythm-hold" type="button">Sustain</button><button id="rhythm-pulse" type="button">Four pulses</button><button id="rhythm-offbeat" type="button">Offbeats</button></div></div><div id="track-rhythm" class="track-rhythm" role="group" aria-label="Pitched track rhythm"></div><p class="field-help">Each chord is divided equally. Active steps retrigger the notes; empty steps are rests. The rhythm repeats for every chord.</p></div></fieldset></details>
-      <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
-      <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
-      <p id="project-error" class="error" role="alert"></p><button id="preview-project" class="primary" type="submit">▶ Play whole song</button><button id="preview-section" type="button">Play this section</button>
-    </form><div class="composition-panel"><div class="timeline-heading"><h3>Sections</h3><button type="button" id="new-section">＋ New section</button></div>
-      <p class="field-help">Select a section to edit every use. Drag it into the playlist or press + to append it.</p>
-      <ul id="section-library" class="section-timeline" aria-label="Available sections"></ul>
-      <section class="groove-library"><div class="timeline-heading"><h3>Drum patterns</h3><button type="button" id="new-pattern">＋ New pattern</button></div>
-      <div id="grooves"></div>
-      <label>Drums for new sections in the playlist<select id="next-groove"></select></label>
-      <p class="field-help">Choose a groove, then add a section to place both together. Drag a pattern onto a playlist column to replace its drums.</p></section>
-      <h3>Song playlist</h3><p id="song-length" class="muted"></p><div class="song-lanes"><div class="lane-labels" aria-hidden="true"><span>Chords</span><span>Drums</span></div><ol id="section-timeline" class="section-timeline" aria-label="Song section order"></ol></div><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
-      <section id="melody-editor" class="melody-editor" aria-label="Melody editor" hidden></section>
+              <section id="melody-editor" class="melody-editor" aria-label="Melody editor" hidden></section>
       <section id="drum-editor" class="drum-editor" aria-label="Drum composer"></section>
-      <button id="toggle-code" class="code-disclosure" type="button" aria-expanded="true" aria-controls="project-code-area">Hide code and JSON <span>⌃</span></button><div id="project-code-area">
+      </dialog>
+    </form>
+    <details class="studio-fold sections-fold" open><summary>Sections</summary>
+      <div class="fold-body"><button type="button" id="new-section">＋ New section</button>
+            <p class="field-help">Select a section to edit every use. Drag it into the playlist or press + to append it.</p>
+      <ul id="section-library" class="section-timeline" aria-label="Available sections"></ul></div></details>
+    <details class="studio-fold drums-fold"><summary>Drums</summary>
+      <div class="fold-body groove-library"><button type="button" id="new-pattern">＋ New pattern</button>
+            <div id="grooves"></div>
+      <label>Drums for new sections in the playlist<select id="next-groove"></select></label>
+      <p class="field-help">Choose a groove, then add a section to place both together. Drag a pattern onto a playlist column to replace its drums.</p></div></details>
+    <details class="studio-fold playlist-fold" open><summary>Tracklist · Song playlist</summary>
+      <div class="fold-body"><p id="song-length" class="muted"></p><div class="song-lanes"><div class="lane-labels" aria-hidden="true"><span>Chords</span><span>Drums</span></div><ol id="section-timeline" class="section-timeline" aria-label="Song section order"></ol></div>
+      <button id="preview-project" class="primary" type="submit" form="composer-form">▶ Play whole song</button></div></details>
+      <button id="toggle-code" class="code-disclosure" type="button" aria-expanded="false" aria-controls="project-code-area">Show code and JSON <span>⌄</span></button><div id="project-code-area" hidden>
       <div class="code-tabs" role="group" aria-label="Project code view"><button id="show-typescript" aria-pressed="true">Generated TypeScript</button><button id="show-json" aria-pressed="false">Edit project JSON</button></div>
       <div id="typescript-panel"><div class="code-toolbar"><span>Save as composition.ts in the repository root</span><button id="copy-project-code">Copy code</button></div><pre tabindex="0" aria-label="Generated TypeScript"><code id="project-code"></code></pre></div>
       <div id="json-panel" hidden><p class="muted">Tweak the project definition, then apply it to update the controls and preview. TypeScript is generated from this project.</p><label for="project-json">Project JSON</label><textarea id="project-json" class="json-editor" spellcheck="false"></textarea><div class="json-actions"><button id="apply-json" class="primary">Apply JSON</button><button id="reset-json">Reset to controls</button></div></div>
       </div><p class="field-help">4/4 song · plays sections in order and loops until stopped. Changes are heard on the next Play. A short rest completes the last bar when needed.</p>
-    </div></div>`;
+    </div>`;
   const get = <T extends HTMLElement>(selector: string): T => {
     const node = container.querySelector<T>(selector);
     if (!node) throw new Error(`Missing composer control: ${selector}`);
     return node;
   };
   const form = get<HTMLFormElement>('#composer-form');
+  const sectionDialog = get<HTMLDialogElement>('#section-dialog');
+  get('#close-section').onclick = () => sectionDialog.close();
   const field = (name: string) =>
     get<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`);
   const message = get<HTMLParagraphElement>('#project-message');
@@ -146,6 +165,36 @@ export function mountComposer(
   let valid = true;
   let jsonDirty = false;
   const drumEditor = mountDrumEditor(get('#drum-editor'), part().drums, update);
+  const drumDialog = get<HTMLDialogElement>('.drum-machine-dialog');
+  // Library patterns can be opened while the section editor is closed.
+  container.append(drumDialog);
+  for (const [dialog, id] of [
+    [sectionDialog, 'composer-section'],
+    [drumDialog, 'composer-drums'],
+  ] as const) {
+    dialog.addEventListener('close', () => {
+      if (player.state.id === id && player.state.phase === 'playing')
+        void player.stop();
+    });
+  }
+  for (const button of container.querySelectorAll<HTMLButtonElement>(
+    '.stop-preview',
+  ))
+    button.onclick = () => void player.stop();
+  get('#preview-drums').onclick = () => {
+    const drums = drumEditor.read();
+    const bpm = project.bpm;
+    void player.play('composer-drums', {
+      title: 'Drum pattern',
+      description: 'One bar of drums',
+      async play(context) {
+        const { playArrangement } = await import('../arrangements/strudel.js');
+        await playArrangement(drumPreview(drums, bpm), undefined, {
+          signal: context?.signal,
+        });
+      },
+    });
+  };
   const melodyEditor = mountMelodyEditor(
     get('#melody-editor'),
     part().tracks[0].melody,
@@ -220,9 +269,48 @@ export function mountComposer(
     });
   }
   function syncPlayback(): void {
+    get('#section-error').textContent = error.textContent;
+    const { phase, id } = player.state;
+    const playing = phase === 'playing';
+    get<HTMLButtonElement>('#preview-drums').disabled = player.busy;
+    for (const button of container.querySelectorAll<HTMLButtonElement>(
+      '.stop-preview',
+    ))
+      button.disabled = !playing;
+    for (const status of container.querySelectorAll<HTMLElement>(
+      '.preview-status',
+    ))
+      status.textContent =
+        phase === 'error'
+          ? (player.state.error ?? 'Playback failed.')
+          : player.busy
+            ? 'Please wait…'
+            : playing
+              ? 'Playing ' +
+                player.state.title +
+                ' · Press Play again to hear edits.'
+              : '';
+    if (
+      playing &&
+      ((id === 'composer-section' && !sectionDialog.open) ||
+        (id === 'composer-drums' && !drumDialog.open))
+    ) {
+      void player.stop();
+      return;
+    }
     undo.disabled = !valid || !history.canUndo;
     redo.disabled = !valid || !history.canRedo;
     preview.disabled = !valid || player.busy || !project.playlist.length;
+    playSong.disabled = preview.disabled;
+    playSong.textContent =
+      player.state.phase === 'playing' && player.state.id === 'composer-project'
+        ? '↻ Restart song'
+        : '▶ Play song';
+    playSong.title = !valid
+      ? 'Correct the project settings first'
+      : !project.playlist.length
+        ? 'Add a section to the playlist first'
+        : 'Play the whole song';
     get<HTMLButtonElement>('#export-wav').disabled =
       !valid || !project.playlist.length;
     renderSaveState();
@@ -458,7 +546,10 @@ export function mountComposer(
         '--section-color',
         `hsl(${(sectionIndex * 137 + 150) % 360} 70% 88%)`,
       );
-      title.addEventListener('click', () => selectSection(sectionIndex));
+      title.addEventListener('click', () => {
+        selectSection(sectionIndex);
+        sectionDialog.showModal();
+      });
       title.draggable = true;
       title.addEventListener('dragstart', (event) => {
         drag =
@@ -565,7 +656,7 @@ export function mountComposer(
       : 'Remove from library';
   }
   get('#new-section').addEventListener('click', () => {
-    get<HTMLDetailsElement>('.editor-group').open = true;
+    sectionDialog.showModal();
     get('#add-section').click();
     if (valid) field('sectionName').focus();
   });
@@ -807,6 +898,10 @@ export function mountComposer(
   }
   form.addEventListener('input', (event) => {
     if (
+      !(
+        event.target instanceof Element &&
+        event.target.closest('#drum-editor, #melody-editor')
+      ) &&
       event.target !== trackSelect &&
       event.target !== sectionSelect &&
       event.target !== rhythmSize
@@ -834,86 +929,91 @@ export function mountComposer(
 
     const cursor = createPlaybackCursor(snapshot);
     const original = serializeProject(project);
-    void player.play('composer-project', {
-      title: snapshot.name,
-      description: scope === 'song' ? 'Your song arrangement' : 'Your section',
-      async play(context) {
-        const { playArrangement } = await import('../arrangements/strudel.js');
-        await playArrangement(projectArrangement(snapshot), undefined, {
-          signal: context?.signal,
-          onClock(readBeat) {
-            let frame = 0;
-            let previous: ComposerProject | undefined;
-            let matches = true;
-            let lastPosition = '';
-            const marked = new Set<Element>();
-            function clear() {
-              for (const element of marked)
-                element.removeAttribute('aria-current');
-              marked.clear();
-            }
-            function mark(selector: string, index: number) {
-              const element = container.querySelectorAll(selector)[index];
-              if (element) {
-                element.setAttribute('aria-current', 'time');
-                marked.add(element);
+    void player.play(
+      scope === 'song' ? 'composer-project' : 'composer-section',
+      {
+        title: snapshot.name,
+        description:
+          scope === 'song' ? 'Your song arrangement' : 'Your section',
+        async play(context) {
+          const { playArrangement } =
+            await import('../arrangements/strudel.js');
+          await playArrangement(projectArrangement(snapshot), undefined, {
+            signal: context?.signal,
+            onClock(readBeat) {
+              let frame = 0;
+              let previous: ComposerProject | undefined;
+              let matches = true;
+              let lastPosition = '';
+              const marked = new Set<Element>();
+              function clear() {
+                for (const element of marked)
+                  element.removeAttribute('aria-current');
+                marked.clear();
               }
-            }
-            function tick() {
-              if (previous !== project) {
-                previous = project;
-                matches = serializeProject(project) === original;
+              function mark(selector: string, index: number) {
+                const element = container.querySelectorAll(selector)[index];
+                if (element) {
+                  element.setAttribute('aria-current', 'time');
+                  marked.add(element);
+                }
               }
-              const position = cursor(readBeat(), activeTrack);
-              const key =
-                position && valid && matches
-                  ? [
-                      position.section,
-                      position.chord,
-                      position.melody,
-                      activeSection,
-                      activeTrack,
-                    ].join('/')
-                  : '';
-              frame = requestAnimationFrame(tick);
-              if (
-                lastPosition === key &&
-                [...marked].every((element) => element.isConnected)
-              )
-                return;
-              lastPosition = key;
-              clear();
-              if (position && key) {
-                const section = snapshot.playlist[position.section].section;
-                mark('#section-library .section-title', section);
-                if (scope === 'song')
-                  mark('#section-timeline .section-title', position.section);
-                if (section === activeSection) {
-                  mark('#chord-timeline li', position.chord);
-                  if (position.melody >= 0) {
-                    mark('.melody-step', position.melody);
-                    mark('.piano-roll-note', position.melody);
+              function tick() {
+                if (previous !== project) {
+                  previous = project;
+                  matches = serializeProject(project) === original;
+                }
+                const position = cursor(readBeat(), activeTrack);
+                const key =
+                  position && valid && matches
+                    ? [
+                        position.section,
+                        position.chord,
+                        position.melody,
+                        activeSection,
+                        activeTrack,
+                      ].join('/')
+                    : '';
+                frame = requestAnimationFrame(tick);
+                if (
+                  lastPosition === key &&
+                  [...marked].every((element) => element.isConnected)
+                )
+                  return;
+                lastPosition = key;
+                clear();
+                if (position && key) {
+                  const section = snapshot.playlist[position.section].section;
+                  mark('#section-library .section-title', section);
+                  if (scope === 'song')
+                    mark('#section-timeline .section-title', position.section);
+                  if (section === activeSection) {
+                    mark('#chord-timeline li', position.chord);
+                    if (position.melody >= 0) {
+                      mark('.melody-step', position.melody);
+                      mark('.piano-roll-note', position.melody);
+                    }
                   }
                 }
               }
-            }
-            context?.signal?.addEventListener(
-              'abort',
-              () => {
-                cancelAnimationFrame(frame);
-                clear();
-              },
-              { once: true },
-            );
-            tick();
-          },
-        });
+              context?.signal?.addEventListener(
+                'abort',
+                () => {
+                  cancelAnimationFrame(frame);
+                  clear();
+                },
+                { once: true },
+              );
+              tick();
+            },
+          });
+        },
       },
-    });
+    );
   }
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    play('song');
+    play(sectionDialog.open ? 'section' : 'song');
   });
   get('#preview-section').addEventListener('click', () => play('section'));
   get<HTMLButtonElement>('#export-wav').addEventListener('click', async () => {

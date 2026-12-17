@@ -14,6 +14,7 @@ const audio = vi.hoisted(() => {
     stack: vi.fn(() => pattern),
     initStrudel: vi.fn(),
     samples: vi.fn(),
+    soundAlias: vi.fn(),
   };
 });
 vi.mock('@strudel/web', () => audio);

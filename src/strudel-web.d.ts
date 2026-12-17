@@ -39,7 +39,9 @@ declare module '@strudel/web' {
     options?: InitStrudelOptions,
   ): Promise<StrudelEngine>;
   export function hush(): void;
+  export function resetGlobalEffects(): void;
   export function note(pattern: string): Pattern;
+  export function soundAlias(original: string, alias: string): void;
   export function samples(source: string): unknown;
   export function s(pattern: string): Pattern;
   export function stack(...patterns: Pattern[]): Pattern;

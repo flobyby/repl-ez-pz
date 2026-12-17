@@ -6,7 +6,10 @@ import {
   readProject,
   serializeProject,
 } from '../../src/composer/lib/project.js';
-import { parseComposerDrums } from '../../src/composer/lib/drums.js';
+import {
+  drumPreview,
+  parseComposerDrums,
+} from '../../src/composer/lib/drums.js';
 import { drumTrackDurationInBeats } from '../../src/tracks/lib/drum-track.js';
 
 describe('composer drums and project migration', () => {
@@ -81,4 +84,15 @@ describe('composer drums and project migration', () => {
       expect(() => parseProject({ ...exampleProject, drums })).toThrow();
     }
   });
+});
+
+it('previews one bar of the current grid at song tempo even when section drums are off', () => {
+  const drums = exampleProject.drums;
+  const preview = drumPreview({ ...drums, enabled: false }, 105);
+  expect(preview.timing.bpm).toBe(105);
+  expect(preview.entries).toHaveLength(1);
+  const { section } = preview.entries[0];
+  expect(section.bars).toBe(1);
+  expect(section.tracks).toHaveLength(0);
+  expect(section.drums[0].hits).toEqual(drums.hits);
 });

@@ -1,5 +1,5 @@
 import { hush, initStrudel, s, samples } from '@strudel/web';
-import { dirtSamplesSource } from '../sounds/catalog.js';
+import { loadDrumSamples } from '../drums/load-samples.js';
 import { drumLoopCyclesPerSecond, type DrumLoop } from './lib/loops.js';
 import { toStrudelDrumLoop } from './strudel.js';
 import { DrumKit } from './lib/kits.js';
@@ -17,7 +17,7 @@ export async function playDrumLoop(
 ): Promise<boolean> {
   const current = ++request;
   initialization ??= initStrudel({
-    prebake: () => samples(dirtSamplesSource),
+    prebake: () => loadDrumSamples(),
   }).catch((error: unknown) => {
     initialization = undefined;
     throw error;

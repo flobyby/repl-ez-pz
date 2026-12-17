@@ -18,7 +18,7 @@ describe('drum kits', () => {
   });
   it('uses distinct verified samples including rimshot articulations', () => {
     const loop = getDrumLoop('reggae.one-drop');
-    expect(toStrudelDrumLoop(loop, DrumKit.TR808)).toContain('808:5');
+    expect(toStrudelDrumLoop(loop, DrumKit.TR808)).toContain('dirt808:5');
     expect(toStrudelDrumLoop(loop, DrumKit.TR909)).toContain('RolandTR909_rim');
     expect(toStrudelDrumLoop(loop, DrumKit.Acoustic)).toContain('gretsch:21');
     expect(toStrudelDrumLoop(loop, DrumKit.Acoustic)).toContain('gretsch:13');

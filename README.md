@@ -45,6 +45,11 @@ version-5 rhythm patterns are preserved. Older tracks receive an inactive
 default melody. Version-6 melodies migrate with equal length weights; older melodies
 migrate with ties disabled.
 
+Expand **Sections**, **Drums**, or **Tracklist · Song playlist** to work on each part.
+Click a section tile to edit and preview it. **Play drums** loops the current
+grid at song tempo, including unsaved edits. Press Play again after editing.
+Stop or close the preview dialog to end its loop.
+
 **New section** and **Duplicate** add independent parts to **Sections**.
 Drag a section into the **Song playlist** or press **+** to append it.
 Editing a section updates every placement. Each placement starts with the
@@ -62,14 +67,14 @@ Choose **Section drums** to follow the original section or **No drums** for sile
 Editing a named pattern changes every placement that uses it. Section preview
 uses the original drums. Play the whole song to hear placement overrides.
 
-**Play whole song** follows the complete sequence and loops. **Play this section**
+**Play whole song** follows the complete sequence and loops. **Play section**
 loops the selected phrase once per cycle, ignoring its song repeat count.
 All sections use **Song tempo**. Tracks restart at section boundaries.
 Correct invalid settings before switching parts. `exampleSongProject` in
 `src/composer/example.ts` and the **Composition studio: verse and chorus**
 example show a verse played twice followed by a shorter chorus.
 
-The **Pitched tracks** controls let you select, rename, duplicate, or remove a
+The section dialog’s **Tracklist** controls let you select, rename, duplicate, or remove a
 part. **Add bass** starts a root-note bass part; you can change its instrument
 or voicing to make another chord part. Each track has its own instrument,
 octave, voicing, spacing, volume, and mute. Within each section, pitched tracks follow the same

@@ -1,3 +1,6 @@
+import { createArrangement } from '../../arrangements/lib/arrangement.js';
+import { createSection } from '../../sections/lib/section.js';
+import { createTiming } from '../../timing/lib/timing.js';
 import { DrumKit } from '../../drums/lib/kits.js';
 import { getDrumLoop, type DrumVoice } from '../../drums/lib/loops.js';
 import { createDrumTrack } from '../../tracks/lib/drum-track.js';
@@ -85,4 +88,20 @@ export function composerDrumTrack(drums: ComposerDrums) {
     gain: drums.gain,
     hits: drums.hits,
   });
+}
+
+/** Audition the grid independently of the section's enable switch. */
+export function drumPreview(drums: ComposerDrums, bpm: number) {
+  return createArrangement(
+    [
+      {
+        section: createSection({
+          name: 'Drums',
+          bars: 1,
+          drums: [composerDrumTrack(drums)],
+        }),
+      },
+    ],
+    createTiming(bpm),
+  );
 }

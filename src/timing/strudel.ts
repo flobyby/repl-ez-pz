@@ -2,7 +2,7 @@ import { initStrudel, samples, s, stack } from '@strudel/web';
 import { DrumKit } from '../drums/lib/kits.js';
 import { drumMachineSamplesSource } from '../drums/kit-samples.js';
 import { toStrudelDrumGrid } from '../drums/strudel.js';
-import { dirtSamplesSource } from '../sounds/catalog.js';
+import { loadDrumSamples } from '../drums/load-samples.js';
 import {
   drumTrackGridSize,
   drumTrackDurationInBeats,
@@ -55,7 +55,7 @@ export async function initializeTimedAudio(parts: TimedParts) {
   return initStrudel({
     prebake: () =>
       Promise.all([
-        ...(parts.drums.length ? [samples(dirtSamplesSource)] : []),
+        ...(parts.drums.length ? [loadDrumSamples()] : []),
         ...(parts.drums.some((track) => track.kit === DrumKit.TR909)
           ? [samples(drumMachineSamplesSource)]
           : []),

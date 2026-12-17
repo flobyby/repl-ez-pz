@@ -2,6 +2,7 @@ import { drumSampleIds } from '../sounds/catalog.js';
 import { DrumKit } from './lib/kits.js';
 import type { DrumVoice } from './lib/loops.js';
 
+export const tr808Alias = 'dirt808';
 export const drumMachineSamplesSource =
   'https://raw.githubusercontent.com/felixroos/dough-samples/main/tidal-drum-machines.json';
 
@@ -13,8 +14,8 @@ export const drumKitSamples: Readonly<
   [DrumKit.TR808]: {
     kick: '808bd',
     snare: '808sd',
-    hiHat: '808:1',
-    rimshot: '808:5',
+    hiHat: `${tr808Alias}:1`,
+    rimshot: `${tr808Alias}:5`,
   },
   [DrumKit.TR909]: {
     kick: 'RolandTR909_bd',

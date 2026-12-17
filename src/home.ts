@@ -36,12 +36,14 @@ let syncComposer = () => {};
 const playButtons = new Map<string, HTMLButtonElement>();
 const cards = new Map<string, HTMLLIElement>();
 const player = new PlaygroundPlayer(async () => {
-  const { hush } = await import('@strudel/web');
+  const { hush, resetGlobalEffects } = await import('@strudel/web');
   hush();
+  // Disconnect sustained notes and effect tails after stopping the scheduler.
+  resetGlobalEffects();
 }, renderPlayback);
 function renderPlayback(state: PlaybackState): void {
   const messages: Record<PlaybackState['phase'], string> = {
-    idle: 'Ready when you are.',
+    idle: 'Stopped.',
     loading: `Preparing ${state.title}…`,
     playing: `Playing: ${state.title}`,
     stopping: 'Stopping…',
@@ -64,7 +66,11 @@ function renderPlayback(state: PlaybackState): void {
   }
   syncComposer();
 }
-syncComposer = mountComposer(get('#composer'), player);
+syncComposer = mountComposer(
+  get('#composer'),
+  player,
+  get<HTMLButtonElement>('#play-song'),
+);
 stop.addEventListener('click', () => {
   void player.stop();
 });
@@ -165,6 +171,7 @@ function filter(): void {
 }
 search.addEventListener('input', filter);
 function show(view: 'composer' | 'demos'): void {
+  get('#play-song').hidden = view !== 'composer';
   get('#composer').hidden = view !== 'composer';
   get('#demo-browser').hidden = view !== 'demos';
   get('#show-composer').setAttribute(
