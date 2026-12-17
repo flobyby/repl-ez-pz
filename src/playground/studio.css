@@ -1242,3 +1242,73 @@ fieldset.track-settings {
   border: 2px solid var(--green);
   box-shadow: 0 5px 16px #253c3620;
 }
+
+/* Component color key: structure, harmony, melody, rhythm, and code. */
+:root {
+  --section-tint: #e6e5fa;
+  --chord-tint: #f7e7c7;
+  --melody-tint: #f5ddea;
+  --drum-tint: #dceef3;
+  --code-tint: #e2eee3;
+  --settings-tint: #edf0f4;
+}
+.composer-heading {
+  border-top: 4px solid #8790c6;
+}
+.editor-group {
+  background: var(--settings-tint);
+  border-color: #d9deea;
+}
+.section-timeline li {
+  border-radius: 12px;
+}
+.section-timeline button {
+  border-top: 4px solid #8889c5;
+}
+.chord-timeline li {
+  background: var(--chord-tint);
+  border-left-color: #d39a45;
+}
+.chord-timeline span,
+.chord-timeline small {
+  color: #715522;
+}
+#melody-editor {
+  border-top: 3px solid #b66b91;
+}
+.melody-step {
+  background: var(--melody-tint);
+}
+.piano-roll-surface {
+  background: #fcf5f9;
+}
+.piano-roll-lane.accidental {
+  background: #f2e5ec;
+}
+.piano-roll-note {
+  background: #a64e7c;
+}
+.piano-roll-note.rest {
+  background: #9c7d91;
+}
+.drum-editor {
+  border-top: 3px solid #4e97ac;
+  background: var(--drum-tint);
+}
+.drum-machine-dialog .drum-editor {
+  background: transparent;
+}
+.drum-hit[aria-pressed='true'] {
+  background: #347f96;
+  border-color: #28697e;
+}
+.track-rhythm button[aria-pressed='true'] {
+  background: #647d4e;
+  border-color: #536a40;
+}
+#typescript-panel pre {
+  border-top: 4px solid #789c70;
+}
+#json-panel textarea {
+  border-color: #789c70;
+}
