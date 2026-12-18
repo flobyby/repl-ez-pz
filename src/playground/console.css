@@ -521,3 +521,26 @@ body
     flex-basis: 100%;
   }
 }
+#section-dialog .chord-timeline li[draggable] {
+  display: flex;
+  flex-direction: column;
+  cursor: grab;
+}
+#section-dialog .chord-timeline li.receiving {
+  background: var(--violet);
+  outline: 2px dashed var(--ink);
+  outline-offset: -4px;
+}
+.slot-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.slot-actions button {
+  padding: 2px;
+  width: 32px;
+  height: 30px;
+  border-color: var(--ink);
+  font-size: 15px;
+}

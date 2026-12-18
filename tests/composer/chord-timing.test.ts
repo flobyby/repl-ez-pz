@@ -1,5 +1,6 @@
 import {
   chordTileUnits,
+  moveChordSlot,
   phraseTiming,
 } from '../../src/composer/lib/chord-timing.js';
 import { expect, it } from 'vitest';
@@ -123,4 +124,17 @@ it('supports leading, trailing and consecutive rests in shared timing', () => {
       degrees.map((d) => d === null),
     );
   }
+});
+
+it('moves a rest together with its duration in both timing modes', () => {
+  const moved = moveChordSlot(['I', 'V', null], [2, 1, 0.5], 2, 0);
+  expect(moved).toEqual({ degrees: [null, 'I', 'V'], lengths: [0.5, 2, 1] });
+  expect(moveChordSlot(moved.degrees, moved.lengths, 0, 2)).toEqual({
+    degrees: ['I', 'V', null],
+    lengths: [2, 1, 0.5],
+  });
+  expect(moveChordSlot(['I', null], undefined, 1, 0).degrees).toEqual([
+    null,
+    'I',
+  ]);
 });

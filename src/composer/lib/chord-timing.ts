@@ -45,3 +45,18 @@ export function chordTileUnits({
   if (rest > 0) units.push(Math.max(1, rest / shortest));
   return units;
 }
+
+/** Move a whole slot, including any duration saved while shared timing is active. */
+export function moveChordSlot(
+  degrees: ComposerSection['degrees'],
+  lengths: readonly number[] | undefined,
+  from: number,
+  to: number,
+) {
+  const order = degrees.map((_, index) => index);
+  order.splice(to, 0, order.splice(from, 1)[0]);
+  return {
+    degrees: order.map((i) => degrees[i]),
+    lengths: lengths && order.map((i) => lengths[i]),
+  };
+}

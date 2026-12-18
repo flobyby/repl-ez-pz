@@ -1,5 +1,6 @@
 import {
   chordTileUnits,
+  moveChordSlot,
   noteLengths,
   noteLengthLabel,
   phraseTiming,
@@ -84,8 +85,8 @@ export function mountComposer(
         <fieldset class="track-settings"><legend>Section settings</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">+ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Default repeats for new placements<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
         <div class="section-key">      <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
       <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
-              <div class="chord-heading"><h3>Chords</h3><label class="duration-toggle"><input id="individual-lengths" type="checkbox" />Individual note lengths</label><button type="button" id="degree-view" aria-pressed="false">Roman numerals</button><select id="insert-rest" aria-label="Insert rest"></select><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
-      <p class="field-help">Choose a root, accidental and chord type. Changing the key transposes the progression.</p>
+              <div class="chord-heading"><h3>Chords</h3><label class="duration-toggle"><input id="individual-lengths" type="checkbox" />Individual note lengths</label><button type="button" id="degree-view" aria-pressed="false">Roman numerals</button><button type="button" id="insert-rest">+ Rest</button><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
+      <p class="field-help">Drag progression tiles or use their arrows to move chords and rests.</p>
         <div class="timeline-heading"><div><p class="eyebrow">CHORD PROGRESSION</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
               <details class="editor-group"><summary>Instruments <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>One part of this section</legend><button type="button" id="preview-instrument">▶ Play instrument</button><label>Edit instrument<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">+ Add bass</button><button id="add-melody-track" type="button">+ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
       <label>Part name<input name="trackName" maxlength="80" /></label>
@@ -264,15 +265,7 @@ export function mountComposer(
     );
   }
   let roman = false;
-  const insertRest = get<HTMLSelectElement>('#insert-rest');
   let degrees: (Degree | null)[] = [];
-  insertRest.addEventListener('input', () => {
-    if (!insertRest.value || degrees.length >= 16) return;
-    const index = Number(insertRest.value);
-    degrees.splice(index, 0, null);
-    lengths?.splice(index, 0, part().beatsPerChord);
-    renderChords(degrees);
-  });
   let lengths: number[] | undefined;
   const individual = get<HTMLInputElement>('#individual-lengths');
   const sharedLength = get<HTMLInputElement>('[name="beatsPerChord"]');
@@ -292,16 +285,7 @@ export function mountComposer(
   });
   function renderChords(values: readonly (Degree | null)[]): void {
     degrees = [...values];
-    const prompt = new Option('+ Rest', '');
-    prompt.disabled = true;
-    insertRest.replaceChildren(prompt, new Option('At start', '0'));
-    degrees.forEach((degree, i) =>
-      insertRest.add(
-        new Option(`After ${i + 1} · ${degree ?? 'Rest'}`, String(i + 1)),
-      ),
-    );
-    insertRest.value = '';
-    insertRest.disabled = degrees.length >= 16;
+    get<HTMLButtonElement>('#insert-rest').disabled = degrees.length >= 16;
     sharedLength.disabled = individual.checked;
     chords.classList.toggle('individual-lengths', individual.checked);
     const picker = chordPicker(part().tonic, part().mode);
@@ -473,6 +457,22 @@ export function mountComposer(
     ])
       get<HTMLButtonElement>(selector).disabled = !valid;
   }
+  function focusSlot(index: number, direction = -1) {
+    const tile = get('#chord-timeline').children[index];
+    const action = tile?.querySelectorAll('button')[direction < 0 ? 0 : 1];
+    const target = action?.disabled
+      ? tile.querySelector<HTMLButtonElement>('button:enabled')
+      : action;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function moveSlot(from: number, to: number) {
+    if (from === to || !valid) return;
+    const moved = moveChordSlot(degrees, lengths, from, to);
+    lengths = moved.lengths;
+    renderChords(moved.degrees);
+    if (update()) focusSlot(to, to - from);
+  }
   function render(): void {
     const focused = document.activeElement;
     history.record(
@@ -494,6 +494,7 @@ export function mountComposer(
       .map((units) => `minmax(calc(var(--tile-width) * ${units}), ${units}fr)`)
       .join(' ');
     const picker = chordPicker(part().tonic, part().mode);
+    let dragging: number | undefined;
     part().degrees.forEach((value, index) => {
       const item = document.createElement('li');
       const degree = document.createElement('strong');
@@ -519,6 +520,38 @@ export function mountComposer(
         : `${beats} ${beats === 1 ? 'beat' : 'beats'}`;
       duration.textContent = value === null ? label : `${value} · ${label}`;
       item.append(degree, pitches, duration);
+      const controls = document.createElement('div');
+      controls.className = 'slot-actions';
+      for (const delta of [-1, 1]) {
+        const move = document.createElement('button');
+        move.type = 'button';
+        move.textContent = delta < 0 ? '←' : '→';
+        move.title = `Move ${value === null ? 'rest' : 'chord'} ${index + 1} ${delta < 0 ? 'earlier' : 'later'}`;
+        move.setAttribute('aria-label', move.title);
+        move.disabled = index + delta < 0 || index + delta >= degrees.length;
+        move.onclick = () => moveSlot(index, index + delta);
+        controls.append(move);
+      }
+      item.append(controls);
+      item.draggable = true;
+      item.ondragstart = (event) => {
+        dragging = index;
+        event.dataTransfer?.setData('text/plain', degree.textContent ?? '');
+      };
+      item.ondragend = () => {
+        dragging = undefined;
+      };
+      item.ondragover = (event) => {
+        if (dragging === undefined || dragging === index) return;
+        event.preventDefault();
+        item.classList.add('receiving');
+      };
+      item.ondragleave = () => item.classList.remove('receiving');
+      item.ondrop = (event) => {
+        event.preventDefault();
+        item.classList.remove('receiving');
+        if (dragging !== undefined) moveSlot(dragging, index);
+      };
       timeline.append(item);
     });
     const { rest } = timing;
@@ -1041,14 +1074,14 @@ export function mountComposer(
         renderChords(part().degrees);
     }
   });
-  get('#add-chord').addEventListener('click', () => {
-    const values = [...degrees];
-    if (values.length < 16) {
-      lengths?.push(part().beatsPerChord);
-      renderChords([...values, 'I']);
-      update();
-    }
-  });
+  function appendSlot(value: Degree | null) {
+    if (degrees.length >= 16) return;
+    lengths?.push(part().beatsPerChord);
+    renderChords([...degrees, value]);
+    if (update() && value === null) focusSlot(degrees.length - 1);
+  }
+  get('#add-chord').addEventListener('click', () => appendSlot('I'));
+  get('#insert-rest').addEventListener('click', () => appendSlot(null));
   function playInstrument(section: number, track: number) {
     if (!valid || player.busy) return;
     const arrangement = instrumentPreview(project, section, track);
