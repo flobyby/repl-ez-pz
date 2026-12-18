@@ -261,3 +261,34 @@ body
     margin: 0;
   }
 }
+
+.arrange-grid .track-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border-color: transparent;
+  background: transparent;
+  padding: 2px 0;
+  font-weight: 700;
+}
+.arrange-grid .track-title::after {
+  content: '✎';
+  margin-left: 4px;
+  font-size: 15px;
+}
+.arrange-grid .track-title:hover {
+  background: #ffffff80;
+}
+.rename-track {
+  width: min(360px, 94vw);
+  color: var(--ink);
+  border: 2px solid;
+  box-shadow: var(--key-shadow);
+  padding: 20px;
+}
+.rename-track::backdrop {
+  background: #1b193380;
+}

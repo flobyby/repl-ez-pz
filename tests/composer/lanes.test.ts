@@ -90,3 +90,28 @@ it('converts linked v11 beats once and keeps silent slots and explicit patterns'
     'drum patterns',
   );
 });
+
+it('keeps arrangement names independent of clip names and audio', () => {
+  const named = parseProject({
+    ...project,
+    lanes: project.lanes.map((row, i) => ({
+      ...row,
+      name: ['  Keys  ', 'Bass', 'Kit'][i],
+    })),
+  });
+  const saved = readProject(serializeProject(named));
+  expect(saved.lanes.map((row) => row.name)).toEqual(['Keys', 'Bass', 'Kit']);
+  expect(projectArrangement(saved)).toEqual(projectArrangement(project));
+  const cleared = parseProject({
+    ...named,
+    lanes: named.lanes.map((row) => ({ ...row, name: '  ' })),
+  });
+  expect(cleared.lanes).toEqual(project.lanes);
+  for (const name of [42, 'a'.repeat(81)])
+    expect(() =>
+      parseProject({
+        ...project,
+        lanes: project.lanes.map((row) => ({ ...row, name })),
+      }),
+    ).toThrow('Track name');
+});

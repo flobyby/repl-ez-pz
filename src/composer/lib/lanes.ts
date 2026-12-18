@@ -2,7 +2,9 @@ import type { ComposerProject, ComposerSection } from './project.js';
 
 export const laneTypes = ['section', 'instrument', 'drums'] as const;
 export type LaneType = (typeof laneTypes)[number];
+export const maxLaneNameLength = 80;
 export interface Lane {
+  readonly name?: string;
   readonly kind: LaneType;
   readonly muted: boolean;
   readonly solo: boolean;
@@ -33,7 +35,17 @@ export function parseLanes(value: unknown): Lane[] {
       throw new RangeError('Invalid playlist row.');
     const kind = laneTypes.find((k) => k === row.kind);
     if (!kind) throw new RangeError('Unknown row type.');
-    return { kind, muted: row.muted, solo: row.solo };
+    const name = 'name' in row ? row.name : '';
+    if (typeof name !== 'string' || name.trim().length > maxLaneNameLength)
+      throw new RangeError(
+        `Track name must be text up to ${maxLaneNameLength} characters.`,
+      );
+    return {
+      kind,
+      ...(name.trim() ? { name: name.trim() } : {}),
+      muted: row.muted,
+      solo: row.solo,
+    };
   });
 }
 export function parseClips(

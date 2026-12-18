@@ -99,7 +99,7 @@ export function mountComposer(
       <label>Pair new placements with a pattern<select id="next-groove"></select></label>
       <p class="field-help">Choose a groove, then add a section to place both together. Drag a pattern onto a playlist column to replace its drums.</p></div></details>
     <details class="studio-fold playlist-fold" open><summary>Arrangement</summary>
-      <div class="fold-body"><p id="song-length" class="muted"></p><p class="field-help">Columns play left to right. Stack rows to play together. Section plays all its instruments, Instrument plays one part, and Drums plays a beat. Short clips loop to fill the longest part. M mutes a row and S solos it.</p>
+      <div class="fold-body"><p id="song-length" class="muted"></p><p class="field-help">Click a track name to rename it. Columns play left to right. Stack rows to play together. Section plays all its instruments, Instrument plays one part, and Drums plays a beat. Short clips loop to fill the longest part. M mutes a row and S solos it.</p>
       <div id="section-timeline" tabindex="0" aria-label="Arrangement tracks"></div>
       <button id="preview-project" class="primary" type="submit" form="composer-form">▶ Play whole song</button></div></details>
       <button id="toggle-code" class="code-disclosure" type="button" aria-expanded="false" aria-controls="project-code-area">Show code and JSON <span>⌄</span></button><div id="project-code-area" hidden>
@@ -159,6 +159,7 @@ export function mountComposer(
     if (
       container.hidden ||
       drumDialog.open ||
+      container.querySelector('.rename-track[open]') ||
       event.defaultPrevented ||
       event.altKey ||
       !(event.ctrlKey || event.metaKey)

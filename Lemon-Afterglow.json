@@ -3,26 +3,31 @@
   "lanes": [
     {
       "kind": "instrument",
+      "name": "Chords",
       "muted": false,
       "solo": false
     },
     {
       "kind": "instrument",
+      "name": "Piano lead",
       "muted": false,
       "solo": false
     },
     {
       "kind": "instrument",
+      "name": "Bass",
       "muted": false,
       "solo": false
     },
     {
       "kind": "instrument",
+      "name": "Guitar",
       "muted": false,
       "solo": false
     },
     {
       "kind": "drums",
+      "name": "Drums",
       "muted": false,
       "solo": false
     }

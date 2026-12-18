@@ -2,6 +2,7 @@ import {
   columnPlan,
   lane,
   laneTypes,
+  maxLaneNameLength,
   type Clip,
   type Lane,
   type LaneType,
@@ -186,10 +187,45 @@ export function renderArranger(
       clip: { kind: 'drums', pattern: i },
     }),
   );
+  const dialog = document.createElement('dialog');
+  dialog.className = 'rename-track';
+  dialog.setAttribute('aria-label', 'Rename track');
+  dialog.innerHTML = `<form method="dialog">
+    <label>Track name<input type="text" maxlength="${maxLaneNameLength}" autocomplete="off"></label>
+    <p class="field-help">Clear the name to restore the default label.</p>
+    <button type="button">Cancel</button> <button class="primary" type="submit">Save name</button>
+  </form>`;
+  const input = dialog.querySelector('input')!;
+  dialog.querySelector('button')!.onclick = () => dialog.close();
+  host.append(dialog);
   lanes.forEach((row, r) => {
     const head = cell('row-head ' + row.kind);
-    const title = document.createElement('strong');
-    title.textContent = r + 1 + ' · ' + labels[row.kind];
+    const label = row.name ?? labels[row.kind];
+    const title = button(
+      `${r + 1} · ${label}`,
+      `Rename track ${r + 1}: ${label}`,
+      () => {
+        input.value = row.name ?? '';
+        input.placeholder = labels[row.kind];
+        dialog.onsubmit = (event) => {
+          event.preventDefault();
+          const name = input.value.trim();
+          dialog.close();
+          if (name === (row.name ?? '')) return;
+          actions.change(
+            lanes.map((l, i) => (i === r ? { ...l, name } : l)),
+            playlist,
+          );
+          host
+            .querySelectorAll<HTMLButtonElement>('.track-title')
+            [r]?.focus({ preventScroll: true });
+        };
+        dialog.showModal();
+        input.select();
+      },
+    );
+    title.className = 'track-title';
+    title.title = `${label} · ${labels[row.kind]} · Click to rename`;
     const tools = document.createElement('div');
     for (const key of ['muted', 'solo'] as const) {
       const toggle = button(
@@ -223,7 +259,7 @@ export function renderArranger(
       const select = document.createElement('select');
       select.setAttribute(
         'aria-label',
-        `${labels[row.kind]} row ${r + 1}, column ${i + 1}`,
+        `${label} row ${r + 1}, column ${i + 1}`,
       );
       select.add(new Option('— Empty —', ''));
       const options = choices[row.kind];

@@ -65,7 +65,8 @@ you need and use the cell menus or drag clips into place.
 - A **drums** row plays only reusable patterns. Section previews omit drums.
   Use **New pattern** to make a variation and **Play drums** to preview it.
 
-Editing a source updates every use. Use **M** to mute a row and **S** to solo it.
+Click a track name to rename its row. Clearing the name restores the default label.
+Track names stay with the row when clips change. Editing a source updates every use. Use **M** to mute a row and **S** to solo it.
 Each column lasts as long as its longest pitched clip, or one bar without
 pitched clips. Shorter parts loop. Use **−/+** to repeat the column 1–16
 times and drag its header to move all its clips together. Older projects
