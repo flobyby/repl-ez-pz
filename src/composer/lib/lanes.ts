@@ -1,3 +1,4 @@
+import { phraseTiming } from './chord-timing.js';
 import type { ComposerProject, ComposerSection } from './project.js';
 
 export const laneTypes = ['section', 'instrument', 'drums'] as const;
@@ -132,10 +133,7 @@ export function columnPlan(project: ComposerProject, entry: PlaylistEntry) {
     if (clip.kind !== 'drums') {
       const part = project.sections[clip.section];
       name ||= part.name;
-      bars = Math.max(
-        bars,
-        Math.ceil((part.degrees.length * part.beatsPerChord) / 4),
-      );
+      bars = Math.max(bars, phraseTiming(part).bars);
     }
     const row = project.lanes[i];
     if (row.muted || (solo && !row.solo)) return;

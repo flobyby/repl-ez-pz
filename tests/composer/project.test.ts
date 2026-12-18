@@ -1,3 +1,4 @@
+import { exampleChordLengths } from '../../src/composer/example.js';
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import * as composition from '../../src/index.js';
@@ -46,6 +47,7 @@ describe('composer projects', () => {
   });
   it('generates valid TypeScript that executes to the same arrangement as the preview', () => {
     for (const project of [
+      exampleChordLengths,
       exampleProject,
       exampleDrumProject,
       exampleBandProject,

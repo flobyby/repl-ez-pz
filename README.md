@@ -59,6 +59,12 @@ The studio opens with **Lemon Afterglow**, a 44-bar song at 108 BPM. Press
 **Play song** to hear it or **New project** to start with four chords.
 Opening the demo leaves your saved projects untouched.
 
+In the section editor, check **Individual note lengths** to choose a duration
+for each chord. A half note, a quarter and two eighths fill one 4/4 bar.
+The section grows with the sum of the durations. A rest completes the last
+bar when needed. Uncheck the box to use **Beats per chord** again. Your
+individual lengths stay saved. See `exampleChordLengths` in `src/composer/example.ts`.
+
 Create a section, then open its **Instruments** panel to add bass or melody.
 Use **Play instrument** to hear the selected part alone, including unsaved edits.
 You can also press **Listen** in the instrument library. Replay after editing.
@@ -93,7 +99,7 @@ The section dialog’s **Tracklist** controls let you select, rename, duplicate,
 part. **Add bass** starts a root-note bass part; you can change its instrument
 or voicing to make another chord part. Each track has its own instrument,
 octave, voicing, spacing, volume, and mute. Within each section, pitched tracks follow the same
-key, scale, chord degrees, and beats per chord, including any final padding
+key, scale, chord degrees, and chord timing, including any final padding
 rest. Mute retains the track for editing and saving. Correct invalid settings
 before switching tracks. `exampleBandProject` in `src/composer/example.ts`
 demonstrates piano, bass, and drums together.

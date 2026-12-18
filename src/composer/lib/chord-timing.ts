@@ -1,0 +1,31 @@
+import type { ComposerSection } from './project.js';
+
+export interface ChordTiming {
+  readonly enabled: boolean;
+  /** Quarter-note beats, in degree order. Kept when switching to shared timing. */
+  readonly beats: readonly number[];
+}
+
+export const noteLengths = new Map<number, string>([
+  [4, 'Whole'],
+  [3, 'Dotted half'],
+  [2, 'Half'],
+  [1.5, 'Dotted quarter'],
+  [1, 'Quarter'],
+  [0.75, 'Dotted eighth'],
+  [0.5, 'Eighth'],
+  [0.25, 'Sixteenth'],
+]);
+
+export function noteLengthLabel(beats: number) {
+  return noteLengths.get(beats) ?? `${beats} beats`;
+}
+
+export function phraseTiming(section: ComposerSection) {
+  const lengths = section.chordTiming?.enabled
+    ? section.chordTiming.beats
+    : section.degrees.map(() => section.beatsPerChord);
+  const total = lengths.reduce((sum, value) => sum + value, 0);
+  const bars = Math.ceil(total / 4);
+  return { lengths, total, bars, rest: bars * 4 - total };
+}

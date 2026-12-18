@@ -1,0 +1,72 @@
+import { expect, it } from 'vitest';
+import {
+  exampleChordLengths as song,
+  exampleMelodyProject,
+} from '../../src/composer/example.js';
+import { createPlaybackCursor } from '../../src/composer/lib/cursor.js';
+import {
+  parseProject,
+  projectArrangement,
+  serializeProject,
+  readProject,
+} from '../../src/composer/lib/project.js';
+import { replCode } from '../../src/composer/repl.js';
+
+const section = song.sections[0];
+function timed(chordTiming: unknown) {
+  return parseProject({ ...song, sections: [{ ...section, chordTiming }] });
+}
+it('scales rhythm subdivisions and independent melody to the new phrase', () => {
+  const copy = readProject(serializeProject(song));
+  expect(copy).toEqual(song);
+  const part = projectArrangement(copy).entries[0].section;
+  expect(part.bars).toBe(1);
+  const durations = part.tracks.map((t) =>
+    t.steps.map((s) => s.duration?.value),
+  );
+  expect(durations[0]).toEqual([2, 1, 0.5, 0.5]);
+  expect(durations[1]).toEqual([
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    ...Array(8).fill(0.125),
+  ]);
+  expect(durations[2]).toEqual([1, 1, 1, 1]);
+  expect(replCode(copy)).toContain('[1, pure(stack(');
+});
+it('pads the final bar and highlights the right chord, rest and loop', () => {
+  const project = timed({ enabled: true, beats: [2, 1, 0.5, 0.25] });
+  const part = projectArrangement(project).entries[0].section;
+  expect(part.tracks[0].steps.at(-1)?.duration?.value).toBe(0.25);
+  const cursor = createPlaybackCursor(project);
+  expect(
+    [0, 1.99, 2, 3, 3.5, 3.75, 4].map((beat) => cursor(beat, 0)?.chord),
+  ).toEqual([0, 0, 1, 2, 3, 4, 0]);
+  expect(cursor(3.75, 2)?.melody).toBe(-1);
+});
+it('restores shared timing and remembers the individual values', () => {
+  const project = timed({ ...section.chordTiming, enabled: false });
+  expect(projectArrangement(project)).toEqual(
+    projectArrangement(exampleMelodyProject),
+  );
+  expect(
+    readProject(serializeProject(project)).sections[0].chordTiming?.beats,
+  ).toEqual([2, 1, 0.5, 0.5]);
+});
+it('rejects invalid or mismatched durations even when inactive', () => {
+  for (const beats of [
+    [],
+    [1, 1],
+    [1, 1, 1, 0],
+    [1, 1, 1, 17],
+    [1, 1, 1, '4'],
+    [1, 1, 1, NaN],
+  ])
+    expect(() => timed({ enabled: false, beats })).toThrow();
+  expect(() => timed({ enabled: 'true', beats: [1, 1, 1, 1] })).toThrow();
+});

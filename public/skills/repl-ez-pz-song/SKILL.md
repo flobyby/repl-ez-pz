@@ -83,6 +83,7 @@ Keep the fields shown above, including inactive track settings. Song, section, t
 ### Harmony
 
 - Provide 1–16 sections, each with 1–16 degrees, 1–8 pitched tracks, and `beatsPerChord` from 0.25 to 16. Both repeat fields take integers from 1 to 16. Section repeat is the default for new placements. Only playlist repeat determines playback.
+- For individual note lengths, add `"chordTiming":{"enabled":true,"beats":[2,1,0.5,0.5]}` to a four-chord section. Supply one duration per degree, each 0.25–16 quarter-note beats. Whole, half, quarter, eighth and sixteenth are 4, 2, 1, 0.5 and 0.25. Dotted notes last 1.5 times as long. Sum the durations before rounding up to bars. Keep `beatsPerChord` for shared timing when the checkbox is off. Omit `chordTiming` for uniform lengths.
 - Use `major`, `minor`, `harmonicMinor` or `melodicMinor` (ascending). Tonic and melody pitches accept uppercase A–G, single flats like `Bb`, and sharps `C# D# F# G# A#`. Use ASCII b and #.
 - Store Roman degrees I through VII. Mode sets root offsets. Case and suffix explicitly choose quality, even in minor. For example, use `i` for the minor tonic. A single leading b or # shifts the root one semitone.
 - Valid forms include `I`, `i`, `i°`, `I7`, `Imaj7`, `i7`, `i°7`, `iø7`, `I9`, `Imaj9`, `i9`. Uppercase 7 and 9 are dominant. In C major, Dm9–G7–Cmaj7 becomes `["ii9","V7","Imaj7"]`. Ninth chords include a seventh.

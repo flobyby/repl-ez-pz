@@ -1,3 +1,8 @@
+import {
+  noteLengths,
+  noteLengthLabel,
+  phraseTiming,
+} from './lib/chord-timing.js';
 import { instrumentIcons } from './instrument-icons.js';
 import { replCode } from './repl.js';
 import { renderArranger, type Drag } from './arranger.js';
@@ -78,7 +83,7 @@ export function mountComposer(
         <fieldset class="track-settings"><legend>Section settings</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">+ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Default repeats for new placements<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
         <div class="section-key">      <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
       <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
-              <div class="chord-heading"><h3>Chords</h3><button type="button" id="degree-view" aria-pressed="false">Roman numerals</button><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
+              <div class="chord-heading"><h3>Chords</h3><label class="duration-toggle"><input id="individual-lengths" type="checkbox" />Individual note lengths</label><button type="button" id="degree-view" aria-pressed="false">Roman numerals</button><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Choose a root, accidental and chord type. Changing the key transposes the progression.</p>
         <div class="timeline-heading"><div><p class="eyebrow">CHORD PROGRESSION</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
               <details class="editor-group"><summary>Instruments <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>One part of this section</legend><button type="button" id="preview-instrument">▶ Play instrument</button><label>Edit instrument<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">+ Add bass</button><button id="add-melody-track" type="button">+ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
@@ -259,6 +264,17 @@ export function mountComposer(
   }
   let roman = false;
   let degrees: Degree[] = [];
+  let lengths: number[] | undefined;
+  const individual = get<HTMLInputElement>('#individual-lengths');
+  const sharedLength = get<HTMLInputElement>('[name="beatsPerChord"]');
+  individual.addEventListener('input', () => {
+    if (individual.checked) {
+      if (!sharedLength.validity.valid || !sharedLength.value)
+        sharedLength.value = String(part().beatsPerChord);
+      lengths ??= degrees.map(() => Number(sharedLength.value));
+    }
+    renderChords(degrees);
+  });
   const degreeView = get<HTMLButtonElement>('#degree-view');
   degreeView.addEventListener('click', () => {
     roman = !roman;
@@ -267,6 +283,8 @@ export function mountComposer(
   });
   function renderChords(values: readonly Degree[]): void {
     degrees = [...values];
+    sharedLength.disabled = individual.checked;
+    chords.classList.toggle('individual-lengths', individual.checked);
     const picker = chordPicker(part().tonic, part().mode);
     chords.replaceChildren();
     degrees.forEach((degree, index) => {
@@ -286,6 +304,7 @@ export function mountComposer(
         select.setAttribute('aria-label', `Chord ${index + 1} ${name}`);
         for (const value of options)
           select.add(new Option(label(value), value));
+        if (name === 'degree') select.className = 'chord-degree';
         if (name === 'type') {
           for (const option of select.options) {
             const full = qualities[option.value as ChordChoice['quality']][0];
@@ -336,6 +355,20 @@ export function mountComposer(
           (quality) => setChoice({ quality }),
         );
       }
+      if (individual.checked && lengths) {
+        const value = lengths[index];
+        const options = Array.from(noteLengths.keys());
+        if (!noteLengths.has(value)) options.push(value);
+        control(
+          'duration',
+          String(value),
+          options.map(String),
+          (v) => noteLengthLabel(Number(v)),
+          (v) => {
+            if (lengths) lengths[index] = Number(v);
+          },
+        );
+      }
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = '×';
@@ -344,6 +377,7 @@ export function mountComposer(
       remove.addEventListener('click', () => {
         const values = [...degrees];
         values.splice(index, 1);
+        lengths?.splice(index, 1);
         renderChords(values);
         update();
       });
@@ -421,9 +455,9 @@ export function mountComposer(
     get('#repl-code').textContent = replCode(project);
     if (!jsonDirty) json.value = serializeProject(project);
     get('#phrase-title').textContent = part().name;
-    const duration = composerSection(part()).bars * 4;
+    const timing = phraseTiming(part());
     get('#phrase-length').textContent =
-      `${duration / 4} bars · ${project.bpm} BPM`;
+      `${timing.bars} ${timing.bars === 1 ? 'bar' : 'bars'} · ${project.bpm} BPM`;
     const timeline = get<HTMLOListElement>('#chord-timeline');
     timeline.replaceChildren();
     const picker = chordPicker(part().tonic, part().mode);
@@ -442,11 +476,15 @@ export function mountComposer(
       const pitches = document.createElement('span');
       pitches.textContent = chordNoteNames(letter, chord.notes).join(' · ');
       const duration = document.createElement('small');
-      duration.textContent = `${part().degrees[index]} · ${part().beatsPerChord} beats`;
+      const beats = timing.lengths[index];
+      const label = individual.checked
+        ? noteLengthLabel(beats)
+        : `${beats} ${beats === 1 ? 'beat' : 'beats'}`;
+      duration.textContent = `${part().degrees[index]} · ${label}`;
       item.append(degree, pitches, duration);
       timeline.append(item);
     });
-    const rest = duration - part().degrees.length * part().beatsPerChord;
+    const { rest } = timing;
     if (rest > 0) {
       const item = document.createElement('li');
       item.className = 'rest';
@@ -463,6 +501,9 @@ export function mountComposer(
     field('sectionName').value = part().name;
     for (const name of ['tonic', 'mode', 'beatsPerChord', 'repeat'] as const)
       field(name).value = String(part()[name]);
+    const timing = part().chordTiming;
+    lengths = timing ? [...timing.beats] : undefined;
+    individual.checked = timing?.enabled ?? false;
     fillTrack();
     renderChords(part().degrees);
   }
@@ -722,6 +763,9 @@ export function mountComposer(
           name: `Section ${project.sections.length + 1}`,
           repeat: 1,
           degrees: ['I'],
+          chordTiming: part().chordTiming?.enabled
+            ? { enabled: true, beats: [part().beatsPerChord] }
+            : undefined,
         },
       ],
       project.sections.length,
@@ -921,6 +965,9 @@ export function mountComposer(
                 tonic: field('tonic').value,
                 mode: field('mode').value,
                 degrees,
+                chordTiming: lengths
+                  ? { enabled: individual.checked, beats: lengths }
+                  : undefined,
                 beatsPerChord: Number(field('beatsPerChord').value),
               }
             : section,
@@ -960,6 +1007,7 @@ export function mountComposer(
   get('#add-chord').addEventListener('click', () => {
     const values = [...degrees];
     if (values.length < 16) {
+      lengths?.push(part().beatsPerChord);
       renderChords([...values, 'I']);
       update();
     }

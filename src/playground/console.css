@@ -455,3 +455,43 @@ body
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+#section-dialog .duration-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+#individual-lengths {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+#section-dialog input[name='beatsPerChord']:disabled {
+  opacity: 0.55;
+}
+#section-dialog #chord-inputs.individual-lengths {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+}
+#chord-inputs.individual-lengths .chord-row :is(.chord-type, .chord-degree) {
+  flex: 1 1 72px;
+}
+.individual-lengths .chord-row select:last-of-type {
+  flex: 1 1 125px;
+  background: #e8e1ff;
+}
+@media (max-width: 440px) {
+  #section-dialog .duration-toggle {
+    order: 1;
+    flex-basis: 100%;
+    margin-top: 6px;
+  }
+  .individual-lengths .chord-row {
+    flex-wrap: wrap;
+  }
+  .individual-lengths .chord-row select:last-of-type {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

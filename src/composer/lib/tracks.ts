@@ -1,3 +1,4 @@
+import type { phraseTiming } from './chord-timing.js';
 import { normalizeNote } from '../../notes/lib/note.js';
 import type { Pitch } from '../../voicings/lib/voicing.js';
 import type { Chord } from '../../chords/chord.js';
@@ -201,8 +202,7 @@ export function melodySegments(
 export function composerTrack(
   track: ComposerTrack,
   chords: readonly Chord[],
-  beatsPerChord: number,
-  bars: number,
+  { lengths, total, rest }: ReturnType<typeof phraseTiming>,
 ) {
   const pitches =
     track.voicing === 'melody'
@@ -231,20 +231,19 @@ export function composerTrack(
           timedStep(
             polyphony(pitch === null ? [] : [pitch]),
             beats(
-              (chords.length * beatsPerChord * weight) /
+              (total * weight) /
                 track.melodyWeights.reduce((sum, weight) => sum + weight, 0),
             ),
           ),
         )
-      : pitches.flatMap((pitches) =>
+      : pitches.flatMap((pitches, chordIndex) =>
           track.rhythm.map((hit) =>
             timedStep(
               polyphony(hit ? pitches : []),
-              beats(beatsPerChord / track.rhythm.length),
+              beats(lengths[chordIndex] / track.rhythm.length),
             ),
           ),
         );
-  const rest = bars * 4 - chords.length * beatsPerChord;
   if (rest > 0) steps.push(timedStep(polyphony([]), beats(rest)));
   return { bass, guitar, piano }[track.instrument]({
     name: track.name,
@@ -257,7 +256,7 @@ export function composerTrack(
 export function composerTrackCode(
   track: ComposerTrack,
   index: number,
-  beatsPerChord: number,
+  total: number,
   rest: number,
 ): string {
   if (track.voicing === 'melody')
@@ -269,7 +268,7 @@ melody${index}.forEach((pitch, step) => {
   if (ties${index}[step]) segments${index}[segments${index}.length - 1].weight += weights${index}[step];
   else segments${index}.push({ pitch, weight: weights${index}[step] });
 });
-const steps${index} = segments${index}.map(({ pitch, weight }) => timedStep(polyphony(pitch === null ? [] : [pitch]), beats(chords.length * ${beatsPerChord} * weight / weights${index}.reduce((sum, weight) => sum + weight, 0))));
+const steps${index} = segments${index}.map(({ pitch, weight }) => timedStep(polyphony(pitch === null ? [] : [pitch]), beats(${total} * weight / weights${index}.reduce((sum, weight) => sum + weight, 0))));
 ${rest > 0 ? `steps${index}.push(timedStep(polyphony([]), beats(${rest})));\n` : ''}const track${index} = ${track.instrument}({ name: ${JSON.stringify(track.name)}, gain: ${track.gain}, muted: ${track.muted}, steps: steps${index} });
 `;
   const voicing =
@@ -280,7 +279,7 @@ ${rest > 0 ? `steps${index}.push(timedStep(polyphony([]), beats(${rest})));\n` :
         : `chords.map((chord) => voiceChord(chord, { octave: ${track.octave}, spacing: ${JSON.stringify(track.spacing)} }))`;
   return `const pitches${index} = ${voicing};
 const rhythm${index}: readonly boolean[] = ${JSON.stringify(track.rhythm)};
-const steps${index} = pitches${index}.flatMap((pitches) => rhythm${index}.map((hit) => timedStep(polyphony(hit ? pitches : []), beats(${beatsPerChord} / rhythm${index}.length))));
+const steps${index} = pitches${index}.flatMap((pitches, chordIndex) => rhythm${index}.map((hit) => timedStep(polyphony(hit ? pitches : []), beats(chordBeats[chordIndex] / rhythm${index}.length))));
 ${rest > 0 ? `steps${index}.push(timedStep(polyphony([]), beats(${rest})));\n` : ''}const track${index} = ${track.instrument}({ name: ${JSON.stringify(track.name)}, gain: ${track.gain}, muted: ${track.muted}, steps: steps${index} });
 `;
 }

@@ -206,3 +206,13 @@ export const exampleMixedChords = parseProject({
     { ...exampleProject.sections[0], degrees: ['I', 'bVII7', 'ii9', 'V9'] },
   ],
 });
+
+/** One bar with a half note, a quarter and two eighths. */
+export const exampleChordLengths = parseProject({
+  ...exampleMelodyProject,
+  name: 'Quick turnaround',
+  sections: exampleMelodyProject.sections.map((section) => ({
+    ...section,
+    chordTiming: { enabled: true, beats: [2, 1, 0.5, 0.5] },
+  })),
+});
