@@ -204,13 +204,6 @@ export function composerTrack(
   beatsPerChord: number,
   bars: number,
 ) {
-  if (
-    track.voicing === 'smooth' &&
-    chords.some((chord) => chord.notes.length !== chords[0].notes.length)
-  )
-    throw new RangeError(
-      `${track.name}: smooth voicing needs equal voice counts. Use all triads, all sevenths, or root-position voicing.`,
-    );
   const pitches =
     track.voicing === 'melody'
       ? []
@@ -224,6 +217,7 @@ export function composerTrack(
               spacing: track.spacing,
               strategy: 'global',
               loop: true,
+              allowMixedSizes: true,
             })
           : chords.map((chord) =>
               voiceChord(chord, {
@@ -282,7 +276,7 @@ ${rest > 0 ? `steps${index}.push(timedStep(polyphony([]), beats(${rest})));\n` :
     track.voicing === 'bass'
       ? `chords.map((chord) => [{ note: chord.root, octave: ${track.octave} }])`
       : track.voicing === 'smooth'
-        ? `voiceLead(chords, { octave: ${track.octave}, minPitch: { note: 'C', octave: ${track.octave - 1} }, maxPitch: { note: 'B', octave: ${track.octave + 2} }, spacing: ${JSON.stringify(track.spacing)}, strategy: 'global', loop: true })`
+        ? `voiceLead(chords, { octave: ${track.octave}, minPitch: { note: 'C', octave: ${track.octave - 1} }, maxPitch: { note: 'B', octave: ${track.octave + 2} }, spacing: ${JSON.stringify(track.spacing)}, strategy: 'global', loop: true, allowMixedSizes: true })`
         : `chords.map((chord) => voiceChord(chord, { octave: ${track.octave}, spacing: ${JSON.stringify(track.spacing)} }))`;
   return `const pitches${index} = ${voicing};
 const rhythm${index}: readonly boolean[] = ${JSON.stringify(track.rhythm)};

@@ -51,6 +51,10 @@ describe('composer projects', () => {
       exampleBandProject,
       parseProject({
         ...exampleProject,
+        degrees: ['I', 'bVIImaj9', 'ii9', 'V7'],
+      }),
+      parseProject({
+        ...exampleProject,
         name: 'Quotes " and </script>',
         tracks: [
           {
@@ -112,10 +116,10 @@ describe('composer projects', () => {
     expect(() => readProject('{')).toThrow();
     expect(() => readProject(' '.repeat(100_001))).toThrow();
   });
-  it('allows mixed chord sizes with root voicings but explains smooth-voicing restrictions', () => {
+  it('allows mixed chord sizes with smooth and root voicings', () => {
     expect(() =>
-      parseProject({ ...exampleProject, degrees: ['I', 'V7'] }),
-    ).toThrow('equal voice counts');
+      parseProject({ ...exampleProject, degrees: ['I', 'V7', 'ii9'] }),
+    ).not.toThrow();
     expect(
       parseProject({
         ...exampleProject,

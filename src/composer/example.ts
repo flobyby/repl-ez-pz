@@ -205,3 +205,11 @@ export const exampleReplCode = replCode(exampleLayeredProject);
 
 /** Opening the studio loads the full demo. New project keeps the simple starter. */
 export const startupProject = readProject(lemonAfterglow);
+
+/** Smooth voice leading with three, four and five voices. */
+export const exampleMixedChords = parseProject({
+  ...exampleProject,
+  sections: [
+    { ...exampleProject.sections[0], degrees: ['I', 'bVII7', 'ii9', 'V9'] },
+  ],
+});

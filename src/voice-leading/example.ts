@@ -69,3 +69,8 @@ export const exampleVoiceLeading = createArrangement(
   })),
   createTiming(100),
 );
+
+export const mixedVoicings = voiceLead(
+  createProgression('C', ['I', 'ii9', 'V7', 'Imaj9']),
+  { allowMixedSizes: true, strategy: 'global', loop: true },
+);

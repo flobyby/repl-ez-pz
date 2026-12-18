@@ -248,6 +248,8 @@ main {
   align-items: center;
   justify-content: space-between;
   margin: 24px 0 14px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .chord-heading h3 {
   margin: 0;
@@ -258,14 +260,27 @@ main {
 }
 .chord-row {
   display: flex;
-  align-items: end;
-  gap: 10px;
-  margin-bottom: 10px;
+  align-items: center;
+  gap: 5px;
 }
-.chord-row label {
-  flex: 1;
+.chord-row select {
+  min-width: 0;
+  padding: 8px 4px;
+  font-size: 14px;
 }
+.chord-row select:not(:last-of-type) {
+  flex: 0 0 45px;
+}
+.chord-row strong {
+  font-size: 12px;
+  color: var(--muted);
+}
+#degree-view[aria-pressed='true'] {
+  background: var(--violet);
+}
+
 .chord-row button {
+  flex-shrink: 0;
   width: 38px;
   height: 41px;
   font-size: 18px;
@@ -1514,8 +1529,8 @@ fieldset.track-settings {
 }
 #section-dialog #chord-inputs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 10px 24px;
 }
 #section-dialog .track-settings > label {
   margin-bottom: 8px;

@@ -17,16 +17,31 @@ export interface VoiceLeadingOptions {
   readonly strategy?: 'greedy' | 'global';
   /** Include last-to-first movement in global optimization. Defaults to false. */
   readonly loop?: boolean;
+  /** Allow voices to enter or leave when chord sizes differ. */
+  readonly allowMixedSizes?: boolean;
   /** Candidate spacing. Defaults to closed; drop2 lowers the second-highest voice. */
   readonly spacing?: VoicingSpacing;
 }
 
-const movement = (left: readonly Pitch[], right: readonly Pitch[]): number =>
-  left.reduce(
-    (total, pitch, index) =>
-      total + Math.abs(pitchHeight(pitch) - pitchHeight(right[index])),
-    0,
-  );
+function movement(left: readonly Pitch[], right: readonly Pitch[]): number {
+  if (left.length === right.length)
+    return left.reduce(
+      (total, pitch, index) =>
+        total + Math.abs(pitchHeight(pitch) - pitchHeight(right[index])),
+      0,
+    );
+  // Match each voice in the smaller chord in order, skipping extra voices.
+  const [small, large] =
+    left.length < right.length ? [left, right] : [right, left];
+  const costs: number[] = [0, ...small.map(() => Infinity)];
+  for (const pitch of large) {
+    for (let i = small.length; i > 0; i--) {
+      const travel = Math.abs(pitchHeight(small[i - 1]) - pitchHeight(pitch));
+      costs[i] = Math.min(costs[i], costs[i - 1] + travel);
+    }
+  }
+  return costs[small.length];
+}
 
 /** Minimizes ascending-voice movement using the selected spacing within a register. */
 export function voiceLead(
@@ -60,7 +75,10 @@ export function voiceLead(
     throw new RangeError(
       'Pitch range must be ordered and span at most 10 octaves.',
     );
-  if (chords.some((chord) => chord.notes.length !== chords[0].notes.length))
+  if (
+    !options.allowMixedSizes &&
+    chords.some((chord) => chord.notes.length !== chords[0].notes.length)
+  )
     throw new RangeError(
       'Voice leading requires the same voice count throughout.',
     );

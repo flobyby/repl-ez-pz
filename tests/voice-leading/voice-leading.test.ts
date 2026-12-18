@@ -229,3 +229,14 @@ describe('voiceLead', () => {
     expect(chords[0].notes).toEqual(['C', 'E', 'G']);
   });
 });
+
+it('keeps common pitches when voices enter and leave', () => {
+  const chords = [Chord.major('C'), Chord.major9('C'), Chord.major('C')];
+  const voices = voiceLead(chords, {
+    allowMixedSizes: true,
+    strategy: 'global',
+    loop: true,
+  });
+  expect(voices[1]).toEqual(expect.arrayContaining([...voices[0]]));
+  expect(voices[2]).toEqual(voices[0]);
+});

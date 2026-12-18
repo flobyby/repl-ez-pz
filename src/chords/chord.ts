@@ -43,6 +43,18 @@ export class Chord {
     return Chord.fromIntervals(root, [0, 4, 7, 10]);
   }
 
+  static major9(root: NoteInput): Chord {
+    return Chord.fromIntervals(root, [0, 4, 7, 11, 14]);
+  }
+
+  static minor9(root: NoteInput): Chord {
+    return Chord.fromIntervals(root, [0, 3, 7, 10, 14]);
+  }
+
+  static dominant9(root: NoteInput): Chord {
+    return Chord.fromIntervals(root, [0, 4, 7, 10, 14]);
+  }
+
   /** Builds a diminished triad with a minor seventh. */
   static halfDiminished7(root: NoteInput): Chord {
     return Chord.fromIntervals(root, [0, 3, 6, 10]);

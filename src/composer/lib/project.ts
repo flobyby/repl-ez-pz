@@ -1,3 +1,4 @@
+import { projectDegrees } from './chord-picker.js';
 import {
   columnPlan,
   defaultLanes,
@@ -83,25 +84,7 @@ export const projectTonics: readonly NoteInput[] = [
   'Cb',
   'Fb',
 ];
-const romanDegrees = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const;
-export const projectDegrees: readonly Degree[] = romanDegrees.flatMap(
-  (upper) => {
-    const lower = upper.toLowerCase() as Lowercase<typeof upper>;
-    const base = [
-      upper,
-      lower,
-      `${lower}°`,
-      `${upper}7`,
-      `${lower}7`,
-      `${upper}maj7`,
-      `${lower}°7`,
-      `${lower}ø7`,
-    ] as const;
-    return base.flatMap(
-      (degree) => [degree, `b${degree}`, `#${degree}`] as const,
-    );
-  },
-);
+export { projectDegrees } from './chord-picker.js';
 function choice<T extends string>(
   value: unknown,
   values: readonly T[],

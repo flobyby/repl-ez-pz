@@ -20,7 +20,18 @@ import {
   type ComposerTrack,
 } from './lib/tracks.js';
 import { mountDrumEditor } from './drum-editor.js';
-import { createProgression } from '../progressions/lib/progression.js';
+import {
+  chordPicker,
+  chordNoteNames,
+  qualities,
+  letters,
+  accidentals,
+  type ChordChoice,
+} from './lib/chord-picker.js';
+import {
+  createProgression,
+  type Degree,
+} from '../progressions/lib/progression.js';
 import { arrangementDurationInBeats } from '../arrangements/lib/arrangement.js';
 import { exampleProject, startupProject } from './example.js';
 import {
@@ -67,8 +78,8 @@ export function mountComposer(
         <div class="section-key">      <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
       <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
         <div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
-              <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
-      <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
+              <div class="chord-heading"><h3>Chord progression</h3><button type="button" id="degree-view" aria-pressed="false">Roman numerals</button><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
+      <p class="field-help">Choose a root, accidental and chord type. Changing the key transposes the progression.</p>
               <details class="editor-group"><summary>Instruments <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>One part of this section</legend><button type="button" id="preview-instrument">▶ Play instrument</button><label>Edit instrument<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">+ Add bass</button><button id="add-melody-track" type="button">+ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
       <label>Part name<input name="trackName" maxlength="80" /></label>
       <div class="field-pair"><label>Instrument<select name="instrument"></select></label><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label></div>
@@ -243,41 +254,89 @@ export function mountComposer(
         : 'This action could not be completed.',
     );
   }
-  function readDegrees(): string[] {
-    return Array.from(
-      chords.querySelectorAll<HTMLSelectElement>('select'),
-      (select) => select.value,
-    );
-  }
-  function renderChords(degrees: readonly string[]): void {
+  let roman = false;
+  let degrees: Degree[] = [];
+  const degreeView = get<HTMLButtonElement>('#degree-view');
+  degreeView.addEventListener('click', () => {
+    roman = !roman;
+    degreeView.setAttribute('aria-pressed', String(roman));
+    renderChords(degrees);
+  });
+  function renderChords(values: readonly Degree[]): void {
+    degrees = [...values];
+    const picker = chordPicker(part().tonic, part().mode);
     chords.replaceChildren();
     degrees.forEach((degree, index) => {
       const row = document.createElement('div');
       row.className = 'chord-row';
-      const label = document.createElement('label');
-      label.textContent = `Chord ${index + 1}`;
-      const select = document.createElement('select');
-      select.className = 'degree-input';
-      for (const value of projectDegrees) {
-        const option = document.createElement('option');
-        option.value = value;
-        option.textContent = value;
-        select.append(option);
+      const number = document.createElement('strong');
+      number.textContent = String(index + 1);
+      row.append(number);
+      function control<T extends string>(
+        name: string,
+        selected: T,
+        options: readonly T[],
+        label: (value: T) => string,
+        change: (value: T) => void,
+      ) {
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', `Chord ${index + 1} ${name}`);
+        for (const value of options)
+          select.add(new Option(label(value), value));
+        select.value = selected;
+        select.addEventListener('input', () => change(select.value as T));
+        row.append(select);
       }
-      select.value = degree;
-      label.append(select);
+      if (roman) {
+        control(
+          'degree',
+          degree,
+          projectDegrees,
+          (v) => v,
+          (v) => {
+            degrees[index] = v;
+          },
+        );
+      } else {
+        const choice = picker.choice(degree);
+        function setChoice(change: Partial<ChordChoice>) {
+          Object.assign(choice, change);
+          degrees[index] = picker.degree(choice);
+        }
+        control(
+          'root',
+          choice.letter,
+          letters,
+          (v) => v,
+          (letter) => setChoice({ letter }),
+        );
+        control(
+          'accidental',
+          choice.accidental,
+          Object.keys(accidentals) as ChordChoice['accidental'][],
+          (v) => accidentals[v],
+          (accidental) => setChoice({ accidental }),
+        );
+        control(
+          'type',
+          choice.quality,
+          Object.keys(qualities) as ChordChoice['quality'][],
+          (v) => qualities[v][0],
+          (quality) => setChoice({ quality }),
+        );
+      }
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = '×';
       remove.setAttribute('aria-label', `Remove chord ${index + 1}`);
       remove.disabled = degrees.length === 1;
       remove.addEventListener('click', () => {
-        const values = readDegrees();
+        const values = [...degrees];
         values.splice(index, 1);
         renderChords(values);
         update();
       });
-      row.append(label, remove);
+      row.append(remove);
       chords.append(row);
     });
   }
@@ -356,16 +415,23 @@ export function mountComposer(
       `${duration / 4} bars · ${project.bpm} BPM`;
     const timeline = get<HTMLOListElement>('#chord-timeline');
     timeline.replaceChildren();
+    const picker = chordPicker(part().tonic, part().mode);
     createProgression(part().tonic, part().degrees, {
       mode: part().mode,
     }).forEach((chord, index) => {
       const item = document.createElement('li');
       const degree = document.createElement('strong');
-      degree.textContent = part().degrees[index];
+      const { letter, accidental, quality } = picker.choice(
+        part().degrees[index],
+      );
+      degree.textContent =
+        letter +
+        (accidental ? accidentals[accidental] : '') +
+        qualities[quality][1];
       const pitches = document.createElement('span');
-      pitches.textContent = chord.notes.join(' · ');
+      pitches.textContent = chordNoteNames(letter, chord.notes).join(' · ');
       const duration = document.createElement('small');
-      duration.textContent = `${part().beatsPerChord} beats`;
+      duration.textContent = `${part().degrees[index]} · ${part().beatsPerChord} beats`;
       item.append(degree, pitches, duration);
       timeline.append(item);
     });
@@ -376,7 +442,7 @@ export function mountComposer(
       item.textContent = `${rest} beat rest`;
       timeline.append(item);
     }
-    get<HTMLButtonElement>('#add-chord').disabled = readDegrees().length >= 16;
+    get<HTMLButtonElement>('#add-chord').disabled = degrees.length >= 16;
     renderSections();
     renderTracks();
     syncPlayback();
@@ -850,7 +916,7 @@ export function mountComposer(
                 drums: drumEditor.read(),
                 tonic: field('tonic').value,
                 mode: field('mode').value,
-                degrees: readDegrees(),
+                degrees,
                 beatsPerChord: Number(field('beatsPerChord').value),
               }
             : section,
@@ -879,11 +945,16 @@ export function mountComposer(
       event.target !== trackSelect &&
       event.target !== sectionSelect &&
       event.target !== rhythmSize
-    )
-      update();
+    ) {
+      if (
+        update() &&
+        (event.target === field('tonic') || event.target === field('mode'))
+      )
+        renderChords(part().degrees);
+    }
   });
   get('#add-chord').addEventListener('click', () => {
-    const values = readDegrees();
+    const values = [...degrees];
     if (values.length < 16) {
       renderChords([...values, 'I']);
       update();

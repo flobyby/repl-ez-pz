@@ -55,3 +55,10 @@ export const exampleMinorModes = (
   mode,
   chords: createProgression('A', ['i', 'VI', 'vii°', 'i'], { mode }),
 }));
+
+/** D minor ninth, G dominant ninth, C major ninth. */
+export const exampleNinthProgression = createProgression('C', [
+  'ii9',
+  'V9',
+  'Imaj9',
+]);

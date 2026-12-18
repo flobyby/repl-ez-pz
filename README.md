@@ -15,7 +15,9 @@ and shared playback controls. The existing sound/drum libraries and tour remain
 available from the header.
 
 In **Compose**, choose a key, scale, instrument, tempo, voicing, spacing, and
-chord degrees. The phrase preview and generated TypeScript update together.
+chords. Choose a root letter, accidental and chord type in each row. For
+B♭maj9, select **B**, **♭** and **Major 9**. Toggle **Roman numerals** to edit
+scale degrees directly. Changing the key transposes the progression.
 **Edit project JSON** provides an editable in-browser project definition: apply
 it to update the controls, or reset an unapplied draft. Playback uses a snapshot;
 changes take effect on the next Play. Incomplete 4/4 bars end with a rest.
@@ -371,10 +373,9 @@ Chord.minor7('D'); // D F A C
 Chord.dominant7('G'); // G B D F
 ```
 
-Single `b`/`#` degree alterations also work with seventh suffixes. Existing
-voicings, drop-2 spacing, and voice leading support these chords; automatic voice
-leading still requires the same voice count throughout a phrase, so mixing triads
-and sevenths requires explicit voicings. The **Seventh chords: ii–V–I** demo compares
+Single `b`/`#` alterations work with seventh and ninth suffixes. Try
+`ii9`, `V9`, `Imaj9` for minor, dominant and major ninth chords. Each includes
+the seventh and ninth. The studio supports mixed chord sizes with smooth voicing. The **Seventh chords: ii–V–I** demo compares
 closed and drop-2 piano voicings for Dm7–G7–Cmaj7–Cmaj7 with global loop optimization.
 See `src/progressions/example.ts`.
 
@@ -447,8 +448,9 @@ const part = piano({ steps: groups });
 The inclusive range defaults to C3–B5; configure it with `minPitch` and `maxPitch`
 (each a `{ note, octave }` pitch). `octave` defaults to 4 and sets the preferred
 root position of the first chord. If that position does not fit, the nearest
-valid candidate is chosen. Ranges must span at most 10 octaves. All chords must
-have the same voice count; triads and major sevenths are supported separately.
+valid candidate is chosen. Ranges must span at most 10 octaves. By default,
+`voiceLead` requires equal chord sizes. Set `allowMixedSizes: true` to match
+voices in pitch order while allowing extra notes to enter or leave.
 Empty input returns an empty sequence; impossible ranges throw `RangeError`.
 The default `strategy: 'greedy'` makes local choices. Use `strategy: 'global'` to
 minimize total movement across the entire progression; add `loop: true` to include

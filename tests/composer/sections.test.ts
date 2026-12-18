@@ -141,9 +141,9 @@ describe('composer song sections', () => {
         ...exampleSongProject,
         sections: [
           exampleSongProject.sections[0],
-          { ...exampleSongProject.sections[1], degrees: ['I', 'V7'] },
+          { ...exampleSongProject.sections[1], degrees: ['I', 'V13'] },
         ],
       }),
-    ).toThrow('equal voice counts');
+    ).toThrow('chord degree');
   });
 });

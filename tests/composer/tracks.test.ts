@@ -126,7 +126,7 @@ describe('composer pitched tracks', () => {
       ).toThrow();
     }
   });
-  it('validates smooth voice counts in every track, while bass supports mixed chords', () => {
+  it('allows mixed chord sizes alongside bass in a smooth track', () => {
     const project = {
       ...exampleProject,
       degrees: ['I', 'V7'],
@@ -141,6 +141,6 @@ describe('composer pitched tracks', () => {
           { ...exampleProject.tracks[0], muted: true },
         ],
       }),
-    ).toThrow('equal voice counts');
+    ).not.toThrow();
   });
 });
