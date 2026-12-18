@@ -1,3 +1,4 @@
+import { instrumentIcons } from './instrument-icons.js';
 import { replCode } from './repl.js';
 import { renderArranger, type Drag } from './arranger.js';
 import {
@@ -226,6 +227,9 @@ export function mountComposer(
     update,
   );
   const labels: Record<string, string> = {
+    piano: instrumentIcons.piano + ' Piano',
+    guitar: instrumentIcons.guitar + ' Guitar',
+    bass: instrumentIcons.bass + ' Bass',
     major: 'Major',
     minor: 'Natural minor',
     harmonicMinor: 'Harmonic minor',
@@ -515,7 +519,7 @@ export function mountComposer(
     grooves.replaceChildren();
     project.drumPatterns.forEach(({ name }, index) => {
       const edit = document.createElement('button');
-      edit.textContent = name;
+      edit.textContent = '🥁 ' + name;
       edit.title = 'Edit pattern or drag to playlist';
       edit.draggable = true;
       edit.onclick = () => editGroove(index);
@@ -745,7 +749,7 @@ export function mountComposer(
     part().tracks.forEach((track, index) => {
       const option = document.createElement('option');
       option.value = String(index);
-      option.textContent = `${index + 1}. ${track.name}${track.muted ? ' · muted' : ''}`;
+      option.textContent = `${index + 1}. ${instrumentIcons[track.instrument]} ${track.name}${track.muted ? ' · muted' : ''}`;
       trackSelect.append(option);
     });
     trackSelect.value = String(activeTrack);

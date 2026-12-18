@@ -1,3 +1,4 @@
+import { instrumentIcons } from './instrument-icons.js';
 import {
   columnPlan,
   lane,
@@ -176,14 +177,14 @@ export function renderArranger(
     });
     part.tracks.forEach((t, track) =>
       choices.instrument.push({
-        name: part.name + ' / ' + t.name,
+        name: instrumentIcons[t.instrument] + ' ' + part.name + ' / ' + t.name,
         clip: { kind: 'instrument', section, track },
       }),
     );
   });
   project.drumPatterns.forEach((pattern, i) =>
     choices.drums.push({
-      name: pattern.name,
+      name: '🥁 ' + pattern.name,
       clip: { kind: 'drums', pattern: i },
     }),
   );
