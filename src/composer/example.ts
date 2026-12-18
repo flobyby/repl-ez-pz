@@ -1,3 +1,4 @@
+import lemonAfterglow from '../../Lemon-Afterglow.json?raw';
 import { replCode } from './repl.js';
 import { lane } from './lib/lanes.js';
 import { createPlaybackCursor } from './lib/cursor.js';
@@ -9,7 +10,7 @@ import {
   defaultComposerTrack,
   melodyComposerTrack,
 } from './lib/tracks.js';
-import { parseProject } from './lib/project.js';
+import { parseProject, readProject } from './lib/project.js';
 
 export const exampleProject = parseProject({
   version: 10,
@@ -201,3 +202,6 @@ export const exampleLayeredProject = parseProject({
 
 /** Paste this expression into the Strudel REPL. */
 export const exampleReplCode = replCode(exampleLayeredProject);
+
+/** Opening the studio loads the full demo. New project keeps the simple starter. */
+export const startupProject = readProject(lemonAfterglow);

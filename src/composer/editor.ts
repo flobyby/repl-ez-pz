@@ -22,7 +22,7 @@ import {
 import { mountDrumEditor } from './drum-editor.js';
 import { createProgression } from '../progressions/lib/progression.js';
 import { arrangementDurationInBeats } from '../arrangements/lib/arrangement.js';
-import { exampleProject } from './example.js';
+import { exampleProject, startupProject } from './example.js';
 import {
   parseProject,
   readProject,
@@ -114,7 +114,7 @@ export function mountComposer(
   const json = get<HTMLTextAreaElement>('#project-json');
   const preview = get<HTMLButtonElement>('#preview-project');
   const chords = get<HTMLDivElement>('#chord-inputs');
-  let project: ComposerProject = exampleProject;
+  let project: ComposerProject = startupProject;
   const library = new BrowserProjectLibrary({
     getItem: (key) => localStorage.getItem(key),
     setItem: (key, value) => localStorage.setItem(key, value),

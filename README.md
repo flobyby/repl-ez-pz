@@ -45,6 +45,10 @@ version-5 rhythm patterns are preserved. Older tracks receive an inactive
 default melody. Version-6 melodies migrate with equal length weights; older melodies
 migrate with ties disabled.
 
+The studio opens with **Lemon Afterglow**, a 44-bar song at 108 BPM. Press
+**Play song** to hear it or **New project** to start with four chords.
+Opening the demo leaves your saved projects untouched.
+
 Create a section, then open its **Instruments** panel to add bass or melody.
 Use **Play instrument** to hear the selected part alone, including unsaved edits.
 You can also press **Listen** in the instrument library. Replay after editing.

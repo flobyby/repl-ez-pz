@@ -1,0 +1,1887 @@
+{
+  "version": 11,
+  "lanes": [
+    {
+      "kind": "instrument",
+      "muted": false,
+      "solo": false
+    },
+    {
+      "kind": "instrument",
+      "muted": false,
+      "solo": false
+    },
+    {
+      "kind": "instrument",
+      "muted": false,
+      "solo": false
+    },
+    {
+      "kind": "instrument",
+      "muted": false,
+      "solo": false
+    },
+    {
+      "kind": "drums",
+      "muted": false,
+      "solo": false
+    }
+  ],
+  "drumPatterns": [],
+  "name": "Lemon Afterglow",
+  "bpm": 108,
+  "sections": [
+    {
+      "name": "Intro",
+      "repeat": 1,
+      "tracks": [
+        {
+          "name": "Velvet chords",
+          "instrument": "piano",
+          "spacing": "drop2",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.19,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Lemon piano",
+          "instrument": "piano",
+          "spacing": "closed",
+          "voicing": "melody",
+          "octave": 4,
+          "gain": 0.39,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            null,
+            {
+              "note": "G",
+              "octave": 4
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "E",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "A",
+              "octave": 4
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "D",
+              "octave": 5
+            }
+          ],
+          "melodyWeights": [
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2
+          ],
+          "melodyTies": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "name": "Bass",
+          "instrument": "bass",
+          "spacing": "closed",
+          "voicing": "bass",
+          "octave": 2,
+          "gain": 0.34,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Upstroke guitar",
+          "instrument": "guitar",
+          "spacing": "closed",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.12,
+          "muted": false,
+          "rhythm": [
+            false,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        }
+      ],
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0,
+            16
+          ],
+          "snare": [],
+          "hiHat": [
+            8,
+            24
+          ],
+          "rimshot": [
+            12,
+            28
+          ]
+        }
+      },
+      "tonic": "C",
+      "mode": "major",
+      "degrees": [
+        "Imaj7",
+        "vi7",
+        "IVmaj7",
+        "V7"
+      ],
+      "beatsPerChord": 4
+    },
+    {
+      "name": "Verse 1",
+      "repeat": 1,
+      "tracks": [
+        {
+          "name": "Velvet chords",
+          "instrument": "piano",
+          "spacing": "drop2",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.19,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Lemon piano",
+          "instrument": "piano",
+          "spacing": "closed",
+          "voicing": "melody",
+          "octave": 4,
+          "gain": 0.39,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "E",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "G",
+              "octave": 4
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "A",
+              "octave": 4
+            },
+            {
+              "note": "G",
+              "octave": 4
+            },
+            {
+              "note": "A",
+              "octave": 4
+            },
+            {
+              "note": "E",
+              "octave": 4
+            },
+            null,
+            {
+              "note": "G",
+              "octave": 4
+            },
+            null,
+            {
+              "note": "E",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "G",
+              "octave": 4
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "F",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "A",
+              "octave": 4
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            null,
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            }
+          ],
+          "melodyWeights": [
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2
+          ],
+          "melodyTies": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "name": "Bass",
+          "instrument": "bass",
+          "spacing": "closed",
+          "voicing": "bass",
+          "octave": 2,
+          "gain": 0.34,
+          "muted": false,
+          "rhythm": [
+            true,
+            false,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Upstroke guitar",
+          "instrument": "guitar",
+          "spacing": "closed",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.12,
+          "muted": false,
+          "rhythm": [
+            false,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        }
+      ],
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0,
+            12,
+            20
+          ],
+          "snare": [
+            8,
+            24
+          ],
+          "hiHat": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            30
+          ],
+          "rimshot": [
+            14,
+            30
+          ]
+        }
+      },
+      "tonic": "C",
+      "mode": "major",
+      "degrees": [
+        "vi7",
+        "iii7",
+        "IVmaj7",
+        "Imaj7",
+        "vi7",
+        "iii7",
+        "ii7",
+        "V7"
+      ],
+      "beatsPerChord": 4
+    },
+    {
+      "name": "Chorus",
+      "repeat": 1,
+      "tracks": [
+        {
+          "name": "Velvet chords",
+          "instrument": "piano",
+          "spacing": "drop2",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.19,
+          "muted": false,
+          "rhythm": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Lemon piano",
+          "instrument": "piano",
+          "spacing": "closed",
+          "voicing": "melody",
+          "octave": 4,
+          "gain": 0.39,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "A",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "G",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "A",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "A",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "F",
+              "octave": 5
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            {
+              "note": "C",
+              "octave": 6
+            },
+            {
+              "note": "B",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            }
+          ],
+          "melodyWeights": [
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2
+          ],
+          "melodyTies": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "name": "Bass",
+          "instrument": "bass",
+          "spacing": "closed",
+          "voicing": "bass",
+          "octave": 2,
+          "gain": 0.34,
+          "muted": false,
+          "rhythm": [
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Upstroke guitar",
+          "instrument": "guitar",
+          "spacing": "closed",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.12,
+          "muted": false,
+          "rhythm": [
+            false,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        }
+      ],
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0,
+            8,
+            16,
+            24,
+            28
+          ],
+          "snare": [
+            8,
+            24
+          ],
+          "hiHat": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24,
+            26,
+            28,
+            30
+          ],
+          "rimshot": [
+            6,
+            22,
+            30
+          ]
+        }
+      },
+      "tonic": "C",
+      "mode": "major",
+      "degrees": [
+        "IVmaj7",
+        "V7",
+        "iii7",
+        "vi7",
+        "IVmaj7",
+        "V7",
+        "Imaj7",
+        "Imaj7"
+      ],
+      "beatsPerChord": 4
+    },
+    {
+      "name": "Verse 2",
+      "repeat": 1,
+      "tracks": [
+        {
+          "name": "Velvet chords",
+          "instrument": "piano",
+          "spacing": "drop2",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.19,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Lemon piano",
+          "instrument": "piano",
+          "spacing": "closed",
+          "voicing": "melody",
+          "octave": 4,
+          "gain": 0.39,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "G",
+              "octave": 4
+            },
+            null,
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "A",
+              "octave": 4
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "A",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "G",
+              "octave": 4
+            },
+            {
+              "note": "A",
+              "octave": 4
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "F",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "G",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2
+          ],
+          "melodyTies": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "name": "Bass",
+          "instrument": "bass",
+          "spacing": "closed",
+          "voicing": "bass",
+          "octave": 2,
+          "gain": 0.34,
+          "muted": false,
+          "rhythm": [
+            true,
+            false,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Upstroke guitar",
+          "instrument": "guitar",
+          "spacing": "closed",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.12,
+          "muted": false,
+          "rhythm": [
+            false,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        }
+      ],
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0,
+            12,
+            20
+          ],
+          "snare": [
+            8,
+            24
+          ],
+          "hiHat": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            30
+          ],
+          "rimshot": [
+            14,
+            30
+          ]
+        }
+      },
+      "tonic": "C",
+      "mode": "major",
+      "degrees": [
+        "vi7",
+        "iii7",
+        "IVmaj7",
+        "Imaj7",
+        "vi7",
+        "iii7",
+        "ii7",
+        "V7"
+      ],
+      "beatsPerChord": 4
+    },
+    {
+      "name": "Bridge",
+      "repeat": 1,
+      "tracks": [
+        {
+          "name": "Velvet chords",
+          "instrument": "piano",
+          "spacing": "drop2",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.19,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Lemon piano",
+          "instrument": "piano",
+          "spacing": "closed",
+          "voicing": "melody",
+          "octave": 4,
+          "gain": 0.39,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "F",
+              "octave": 4
+            },
+            {
+              "note": "A",
+              "octave": 4
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "G",
+              "octave": 4
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "A",
+              "octave": 4
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "A",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            {
+              "note": "F",
+              "octave": 5
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "B",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2
+          ],
+          "melodyTies": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "name": "Bass",
+          "instrument": "bass",
+          "spacing": "closed",
+          "voicing": "bass",
+          "octave": 2,
+          "gain": 0.34,
+          "muted": false,
+          "rhythm": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Upstroke guitar",
+          "instrument": "guitar",
+          "spacing": "closed",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.12,
+          "muted": false,
+          "rhythm": [
+            false,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        }
+      ],
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0,
+            14,
+            20
+          ],
+          "snare": [
+            16
+          ],
+          "hiHat": [
+            0,
+            8,
+            16,
+            24
+          ],
+          "rimshot": [
+            10,
+            26
+          ]
+        }
+      },
+      "tonic": "C",
+      "mode": "major",
+      "degrees": [
+        "ii7",
+        "iii7",
+        "IVmaj7",
+        "V7"
+      ],
+      "beatsPerChord": 4
+    },
+    {
+      "name": "Outro",
+      "repeat": 1,
+      "tracks": [
+        {
+          "name": "Velvet chords",
+          "instrument": "piano",
+          "spacing": "drop2",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.19,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Lemon piano",
+          "instrument": "piano",
+          "spacing": "closed",
+          "voicing": "melody",
+          "octave": 4,
+          "gain": 0.39,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "A",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "C",
+              "octave": 5
+            },
+            {
+              "note": "B",
+              "octave": 4
+            },
+            {
+              "note": "D",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            null,
+            {
+              "note": "E",
+              "octave": 5
+            },
+            {
+              "note": "G",
+              "octave": 5
+            },
+            {
+              "note": "C",
+              "octave": 6
+            },
+            null,
+            {
+              "note": "C",
+              "octave": 5
+            },
+            null,
+            null,
+            null
+          ],
+          "melodyWeights": [
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2,
+            3,
+            1,
+            2,
+            2
+          ],
+          "melodyTies": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "name": "Bass",
+          "instrument": "bass",
+          "spacing": "closed",
+          "voicing": "bass",
+          "octave": 2,
+          "gain": 0.34,
+          "muted": false,
+          "rhythm": [
+            true
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        },
+        {
+          "name": "Upstroke guitar",
+          "instrument": "guitar",
+          "spacing": "closed",
+          "voicing": "smooth",
+          "octave": 4,
+          "gain": 0.12,
+          "muted": false,
+          "rhythm": [
+            false,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "melody": [
+            {
+              "note": "C",
+              "octave": 4
+            }
+          ],
+          "melodyWeights": [
+            1
+          ],
+          "melodyTies": [
+            false
+          ]
+        }
+      ],
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0
+          ],
+          "snare": [],
+          "hiHat": [],
+          "rimshot": []
+        }
+      },
+      "tonic": "C",
+      "mode": "major",
+      "degrees": [
+        "IVmaj7",
+        "V7",
+        "Imaj7",
+        "Imaj7"
+      ],
+      "beatsPerChord": 4
+    }
+  ],
+  "playlist": [
+    {
+      "repeat": 1,
+      "clips": [
+        {
+          "kind": "instrument",
+          "section": 0,
+          "track": 0
+        },
+        {
+          "kind": "instrument",
+          "section": 0,
+          "track": 1
+        },
+        null,
+        null,
+        {
+          "kind": "drums",
+          "section": 0
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clips": [
+        {
+          "kind": "instrument",
+          "section": 1,
+          "track": 0
+        },
+        {
+          "kind": "instrument",
+          "section": 1,
+          "track": 1
+        },
+        {
+          "kind": "instrument",
+          "section": 1,
+          "track": 2
+        },
+        null,
+        {
+          "kind": "drums",
+          "section": 1
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clips": [
+        {
+          "kind": "instrument",
+          "section": 2,
+          "track": 0
+        },
+        {
+          "kind": "instrument",
+          "section": 2,
+          "track": 1
+        },
+        {
+          "kind": "instrument",
+          "section": 2,
+          "track": 2
+        },
+        {
+          "kind": "instrument",
+          "section": 2,
+          "track": 3
+        },
+        {
+          "kind": "drums",
+          "section": 2
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clips": [
+        {
+          "kind": "instrument",
+          "section": 3,
+          "track": 0
+        },
+        {
+          "kind": "instrument",
+          "section": 3,
+          "track": 1
+        },
+        {
+          "kind": "instrument",
+          "section": 3,
+          "track": 2
+        },
+        {
+          "kind": "instrument",
+          "section": 3,
+          "track": 3
+        },
+        {
+          "kind": "drums",
+          "section": 3
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clips": [
+        {
+          "kind": "instrument",
+          "section": 4,
+          "track": 0
+        },
+        {
+          "kind": "instrument",
+          "section": 4,
+          "track": 1
+        },
+        {
+          "kind": "instrument",
+          "section": 4,
+          "track": 2
+        },
+        null,
+        {
+          "kind": "drums",
+          "section": 4
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clips": [
+        {
+          "kind": "instrument",
+          "section": 2,
+          "track": 0
+        },
+        {
+          "kind": "instrument",
+          "section": 2,
+          "track": 1
+        },
+        {
+          "kind": "instrument",
+          "section": 2,
+          "track": 2
+        },
+        {
+          "kind": "instrument",
+          "section": 2,
+          "track": 3
+        },
+        {
+          "kind": "drums",
+          "section": 2
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clips": [
+        {
+          "kind": "instrument",
+          "section": 5,
+          "track": 0
+        },
+        {
+          "kind": "instrument",
+          "section": 5,
+          "track": 1
+        },
+        {
+          "kind": "instrument",
+          "section": 5,
+          "track": 2
+        },
+        null,
+        {
+          "kind": "drums",
+          "section": 5
+        }
+      ]
+    }
+  ]
+}
