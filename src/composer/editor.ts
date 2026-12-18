@@ -1,3 +1,4 @@
+import { replCode } from './repl.js';
 import { renderArranger, type Drag } from './arranger.js';
 import {
   lane,
@@ -90,8 +91,9 @@ export function mountComposer(
       <div id="section-timeline" tabindex="0" aria-label="Arrangement tracks"></div>
       <button id="preview-project" class="primary" type="submit" form="composer-form">▶ Play whole song</button></div></details>
       <button id="toggle-code" class="code-disclosure" type="button" aria-expanded="false" aria-controls="project-code-area">Show code and JSON <span>⌄</span></button><div id="project-code-area" hidden>
-      <div class="code-tabs" role="group" aria-label="Project code view"><button id="show-typescript" aria-pressed="true">Generated TypeScript</button><button id="show-json" aria-pressed="false">Edit project JSON</button></div>
-      <div id="typescript-panel"><div class="code-toolbar"><span>Save as composition.ts in the repository root</span><button id="copy-project-code">Copy code</button></div><pre tabindex="0" aria-label="Generated TypeScript"><code id="project-code"></code></pre></div>
+      <div class="code-tabs" role="group" aria-label="Project code view"><button id="show-repl" aria-pressed="true">Strudel REPL</button><button id="show-typescript" aria-pressed="false">TypeScript</button><button id="show-json" aria-pressed="false">Edit project JSON</button></div>
+      <div id="repl-panel"><div class="code-toolbar"><span>Paste into <a href="https://strudel.cc/" target="_blank" rel="noopener">strudel.cc ↗</a> and press Play</span><button id="copy-repl">Copy Strudel code</button></div><pre tabindex="0" aria-label="Strudel REPL code"><code id="repl-code"></code></pre></div>
+      <div id="typescript-panel" hidden><div class="code-toolbar"><span>Save as composition.ts in the repository root</span><button id="copy-project-code">Copy TypeScript</button></div><pre tabindex="0" aria-label="Generated TypeScript"><code id="project-code"></code></pre></div>
       <div id="json-panel" hidden><p class="muted">Tweak the project definition, then apply it to update the controls and preview. TypeScript is generated from this project.</p><label for="project-json">Project JSON</label><textarea id="project-json" class="json-editor" spellcheck="false"></textarea><div class="json-actions"><button id="apply-json" class="primary">Apply JSON</button><button id="reset-json">Reset to controls</button></div></div>
       </div><p class="field-help">4/4 song · plays sections in order and loops until stopped. Changes are heard on the next Play. A short rest completes the last bar when needed.</p>
     </div>`;
@@ -323,8 +325,9 @@ export function mountComposer(
       : !project.playlist.length
         ? 'Add a section to the playlist first'
         : 'Play the whole song';
-    get<HTMLButtonElement>('#export-wav').disabled =
-      !valid || !project.playlist.length;
+    get<HTMLButtonElement>('#copy-repl').disabled = get<HTMLButtonElement>(
+      '#export-wav',
+    ).disabled = !valid || !project.playlist.length;
     renderSaveState();
     get<HTMLButtonElement>('#preview-section').disabled = !valid || player.busy;
     for (const selector of [
@@ -344,6 +347,7 @@ export function mountComposer(
         ['text', 'number'].includes(focused.type),
     );
     code.textContent = projectCode(project);
+    get('#repl-code').textContent = replCode(project);
     if (!jsonDirty) json.value = serializeProject(project);
     get('#phrase-title').textContent = part().name;
     const duration = composerSection(part()).bars * 4;
@@ -859,7 +863,8 @@ export function mountComposer(
       valid = false;
       error.textContent =
         cause instanceof Error ? cause.message : 'Check your settings.';
-      code.textContent = 'Correct the settings to generate code.';
+      get('#repl-code').textContent = code.textContent =
+        'Correct the settings to generate code.';
       syncPlayback();
       return false;
     }
@@ -1166,18 +1171,29 @@ export function mountComposer(
       }
     },
   );
-  get('#copy-project-code').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(projectCode(project));
-      setMessage(
-        'TypeScript copied. Save it in a file at the repository root.',
-      );
-    } catch {
-      setMessage(
-        'Clipboard unavailable. Select the generated code and copy it manually.',
-      );
-    }
-  });
+  for (const [button, source, message] of [
+    [
+      '#copy-repl',
+      '#repl-code',
+      'Strudel code copied. Paste into strudel.cc and press Play.',
+    ],
+    [
+      '#copy-project-code',
+      '#project-code',
+      'TypeScript copied. Save it in a file at the repository root.',
+    ],
+  ] as const) {
+    get(button).addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(get(source).textContent ?? '');
+        setMessage(message);
+      } catch {
+        setMessage(
+          'Clipboard unavailable. Select the generated code and copy it manually.',
+        );
+      }
+    });
+  }
   json.addEventListener('input', () => {
     jsonDirty = true;
     renderSaveState();
@@ -1212,15 +1228,16 @@ export function mountComposer(
       : 'Hide code and JSON <span>⌃</span>';
     codeArea.hidden = expanded;
   });
-  for (const kind of ['typescript', 'json'] as const)
+  const views = ['repl', 'typescript', 'json'] as const;
+  for (const kind of views)
     get(`#show-${kind}`).addEventListener('click', () => {
-      get('#typescript-panel').hidden = kind !== 'typescript';
-      get('#json-panel').hidden = kind !== 'json';
-      get('#show-typescript').setAttribute(
-        'aria-pressed',
-        String(kind === 'typescript'),
-      );
-      get('#show-json').setAttribute('aria-pressed', String(kind === 'json'));
+      for (const view of views) {
+        get(`#${view}-panel`).hidden = kind !== view;
+        get(`#show-${view}`).setAttribute(
+          'aria-pressed',
+          String(kind === view),
+        );
+      }
     });
   fill(project);
   try {

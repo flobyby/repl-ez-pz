@@ -1,3 +1,4 @@
+import { replCode } from './repl.js';
 import { lane } from './lib/lanes.js';
 import { createPlaybackCursor } from './lib/cursor.js';
 import { ProjectHistory } from './lib/history.js';
@@ -197,3 +198,6 @@ export const exampleLayeredProject = parseProject({
     },
   ],
 });
+
+/** Paste this expression into the Strudel REPL. */
+export const exampleReplCode = replCode(exampleLayeredProject);

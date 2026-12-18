@@ -349,6 +349,7 @@ main {
   font-size: 12px;
 }
 .code-tabs {
+  flex-wrap: wrap;
   display: flex;
   border-bottom: 1px solid var(--border);
   gap: 10px;
@@ -1278,6 +1279,7 @@ fieldset.track-settings {
   background: #647d4e;
   border-color: #536a40;
 }
+#repl-panel pre,
 #typescript-panel pre {
   border-top: 4px solid #789c70;
 }

@@ -127,6 +127,11 @@ save/load, and generated TypeScript all share the same drum settings; presets
 and clearing only replace hits. See `exampleDrumProject` in
 `src/composer/example.ts`.
 
+Open **Show code and JSON → Strudel REPL → Copy Strudel code** and paste
+into [Strudel](https://strudel.cc/) to play the arrangement. This standalone
+pattern loops independently of the studio playback toggle. The REPL uses
+its own Roland drum banks, so samples can sound different.
+
 Generated TypeScript uses the existing composition API and can be copied into a
 repository-root `composition.ts` for integration into a browser entry point.
 The editable panel currently accepts project JSON, not arbitrary TypeScript.
