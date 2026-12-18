@@ -549,3 +549,28 @@ body
   border-color: var(--ink);
   font-size: 15px;
 }
+.roll-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px;
+  background: var(--violet);
+  border: 2px solid var(--ink);
+}
+#fixed-melody {
+  width: auto;
+  margin: 0;
+}
+.roll-tools select {
+  width: auto;
+  margin: 0 0 0 6px;
+  padding: 6px;
+}
+.piano-roll-surface.fixed-beats {
+  min-width: 0;
+}
+.piano-roll-note.selected {
+  outline: 2px solid var(--ink);
+  z-index: 1;
+}

@@ -93,7 +93,8 @@ Keep the fields shown above, including inactive track settings. Song, section, t
 
 - Instruments are `piano`, `guitar` and `bass`. Choose `smooth` for voice leading, `root` for root-position chords, `bass` for single roots or `melody` for explicit notes. Spacing is `closed` or `drop2`. Track octave is an integer from 2 to 5.
 - Rhythm is 1–16 booleans dividing **each chord** evenly. True triggers a note, false rests. Use `[true]` for sustained chords.
-- Melody spans the **whole phrase** before bar padding. Supply 1–32 pitches or null rests. Pitch octave is an integer from 2 to 6. Give each slot a weight from 0.25 to 16 and a boolean tie flag. All three arrays must have equal length. Durations are proportional to weights. A true flag continues the preceding identical pitch and octave. The first slot and rests cannot tie.
+- By default melody spans the **whole phrase** before bar padding. Supply 1–32 pitches or null rests. Pitch octave is an integer from 2 to 6. Give each slot a weight from 0.25 to 16 and a boolean tie flag. All three arrays must have equal length. Durations are proportional to weights. A true flag continues the preceding identical pitch and octave. The first slot and rests cannot tie.
+- For fixed lengths set `"melodyTiming":"beats"` on the melody track. Then `melodyWeights` are literal beats for notes and rests. The longest part determines section length before bar padding.
 
 ### Beats and placement
 

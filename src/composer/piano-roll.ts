@@ -12,6 +12,8 @@ export function renderPianoRoll(
   pitches: readonly (Pitch | null)[],
   weights: readonly number[],
   ties: readonly boolean[],
+  fixed: boolean,
+  selectStep: (index: number) => void,
   edit: (index: number, pitch: Pitch | null, weight: number) => void,
 ): void {
   host.replaceChildren();
@@ -22,6 +24,11 @@ export function renderPianoRoll(
   }
   const surface = document.createElement('div');
   surface.className = 'piano-roll-surface';
+  if (fixed) {
+    surface.classList.add('fixed-beats');
+    surface.style.width =
+      44 + weights.reduce((sum, w) => sum + w, 0) * 112 + 'px';
+  }
   surface.setAttribute(
     'aria-label',
     'Piano roll: pitch vertically, phrase time horizontally',
@@ -52,6 +59,7 @@ export function renderPianoRoll(
       'aria-label',
       `Step ${index + 1}: ${pitch ? pitch.note + pitch.octave : 'rest'}, length ${weights[index]}. Arrow up/down changes pitch; left/right changes length; Delete rests.`,
     );
+    button.addEventListener('focus', () => selectStep(index));
     button.addEventListener('keydown', (event) => {
       let nextPitch = pitch;
       let weight = weights[index];
@@ -73,6 +81,7 @@ export function renderPianoRoll(
     });
     button.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
+      selectStep(index);
       event.preventDefault();
       event.stopPropagation();
       const bounds = surface.getBoundingClientRect();
@@ -89,6 +98,7 @@ export function renderPianoRoll(
               weights,
               index,
               (up.clientX - bounds.left - 44) / (bounds.width - 44),
+              fixed,
             ),
           );
         else

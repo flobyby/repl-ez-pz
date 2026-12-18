@@ -1,6 +1,7 @@
 import {
   exampleChordLengths,
   exampleChordRest,
+  exampleFixedMelody,
 } from '../../src/composer/example.js';
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
@@ -52,6 +53,7 @@ describe('composer projects', () => {
     for (const project of [
       exampleChordLengths,
       exampleChordRest,
+      exampleFixedMelody,
       exampleProject,
       exampleDrumProject,
       exampleBandProject,

@@ -32,6 +32,7 @@ export function resizedWeight(
   weights: readonly number[],
   index: number,
   end: number,
+  fixed = false,
 ): number {
   const before = weights
     .slice(0, index)
@@ -40,6 +41,10 @@ export function resizedWeight(
     (sum, weight, i) => sum + (i === index ? 0 : weight),
     0,
   );
+  if (fixed) {
+    const beats = end * (others + weights[index]) - before;
+    return Math.max(0.25, Math.min(16, Math.round(beats * 4) / 4));
+  }
   if (!others) return weights[index];
   // The final boundary is fixed at 1, so interpret its drag as a weight delta.
   if (index === weights.length - 1) {

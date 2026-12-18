@@ -124,11 +124,12 @@ offbeat bass. Per-chord rhythm variations remain future work.
 
 **Add melody** creates a pitched part with **Melody · own notes** voicing.
 Its editor lets you choose notes, octaves 2–6, and rests, with 1–32 steps. The
-steps share the section's chord phrase in proportion to their **Length ×**
+steps by default share the section's chord phrase in proportion to their **Length ×**
 weights, independently of chord boundaries. A weight of 2 lasts twice as long
 as 1. Weights range from 0.25 to 16; the entire phrase stays aligned with the
 chords. The usual bar-padding rest completes the section. Adding/removing
 steps or changing weights redistributes their durations. All-rest melodies are allowed.
+In the piano roll, enable **Note durations** to interpret weights as beats. Choose a step and a length, such as an eighth note (0.5 beats). Shorter parts end in silence and longer melodies extend the section.
 
 Melody pitches are literal: changing the section key does not transpose them.
 Flat notes in JSON normalize to canonical sharp spellings. Each track/section

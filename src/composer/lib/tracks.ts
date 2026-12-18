@@ -1,4 +1,4 @@
-import type { phraseTiming } from './chord-timing.js';
+import { trackBeats, type phraseTiming } from './chord-timing.js';
 import { normalizeNote } from '../../notes/lib/note.js';
 import type { Pitch } from '../../voicings/lib/voicing.js';
 import type { Chord } from '../../chords/chord.js';
@@ -28,6 +28,7 @@ export interface ComposerTrack {
   readonly rhythm: readonly boolean[];
   /** Equal note/rest slots across the entire section phrase. */
   readonly melody: readonly (Pitch | null)[];
+  readonly melodyTiming?: 'beats';
   readonly melodyWeights: readonly number[];
   /** Join this slot to the preceding identical pitch without another attack. */
   readonly melodyTies: readonly boolean[];
@@ -137,6 +138,8 @@ export function parseComposerTrack(value: unknown): ComposerTrack {
     data.rhythm.some((step) => typeof step !== 'boolean')
   )
     throw new RangeError('Track rhythm needs 1–16 note/rest steps.');
+  if (data.melodyTiming !== undefined && data.melodyTiming !== 'beats')
+    throw new RangeError('Unknown melody timing.');
   const melody = parseMelody(data.melody);
   if (
     !Array.isArray(data.melodyWeights) ||
@@ -183,6 +186,9 @@ export function parseComposerTrack(value: unknown): ComposerTrack {
     muted: data.muted,
     rhythm: [...data.rhythm],
     melody,
+    ...(data.melodyTiming === 'beats'
+      ? { melodyTiming: 'beats' as const }
+      : {}),
     melodyWeights: [...data.melodyWeights],
     melodyTies: [...data.melodyTies],
   };
@@ -202,8 +208,10 @@ export function melodySegments(
 export function composerTrack(
   track: ComposerTrack,
   chords: readonly Chord[],
-  { lengths, total, rest, chordIndices }: ReturnType<typeof phraseTiming>,
+  { lengths, total, bars, chordIndices }: ReturnType<typeof phraseTiming>,
 ) {
+  const duration = trackBeats(track, total);
+  const rest = bars * 4 - duration;
   const pitches =
     track.voicing === 'melody'
       ? []
@@ -231,7 +239,7 @@ export function composerTrack(
           timedStep(
             polyphony(pitch === null ? [] : [pitch]),
             beats(
-              (total * weight) /
+              (duration * weight) /
                 track.melodyWeights.reduce((sum, weight) => sum + weight, 0),
             ),
           ),
@@ -256,9 +264,11 @@ export function composerTrack(
 export function composerTrackCode(
   track: ComposerTrack,
   index: number,
-  total: number,
-  rest: number,
+  phrase: number,
+  bars: number,
 ): string {
+  const total = trackBeats(track, phrase);
+  const rest = bars * 4 - total;
   if (track.voicing === 'melody')
     return `const melody${index}: readonly (Pitch | null)[] = ${JSON.stringify(track.melody)};
 const weights${index} = ${JSON.stringify(track.melodyWeights)};

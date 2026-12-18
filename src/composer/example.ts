@@ -224,3 +224,16 @@ export const exampleChordRest = parseProject({
     { ...exampleChordLengths.sections[0], degrees: ['I', null, 'vi', 'IV'] },
   ],
 });
+
+/** One four-beat melody that keeps its durations independently of the chords. */
+export const exampleFixedMelody = parseProject({
+  ...exampleMelodyProject,
+  sections: exampleMelodyProject.sections.map((section) => ({
+    ...section,
+    tracks: section.tracks.map((track) =>
+      track.voicing === 'melody'
+        ? { ...track, melodyTiming: 'beats', melodyWeights: [2, 1, 0.5, 0.5] }
+        : track,
+    ),
+  })),
+});

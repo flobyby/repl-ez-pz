@@ -1,9 +1,12 @@
+import { createPlaybackCursor } from '../../src/composer/lib/cursor.js';
+import { resizedWeight } from '../../src/composer/lib/piano-roll.js';
 import { legacySections } from './legacy-fixtures.js';
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import * as composition from '../../src/index.js';
 import {
   exampleWeightedMelodyProject,
+  exampleFixedMelody,
   exampleMelodyProject,
 } from '../../src/composer/example.js';
 import {
@@ -101,4 +104,46 @@ describe('variable melody lengths', () => {
       ),
     ).toEqual(projectArrangement(exampleWeightedMelodyProject));
   });
+});
+
+it('keeps fixed notes independent and pads shorter tracks', () => {
+  const song = readProject(serializeProject(exampleFixedMelody));
+  const melody = projectArrangement(song).entries[0].section.tracks[2];
+  expect(melody.steps.map((step) => step.duration?.value)).toEqual([
+    2, 1, 0.5, 0.5, 12,
+  ]);
+  expect(melody.steps.at(-1)?.pitches).toEqual([]);
+  const cursor = createPlaybackCursor(song);
+  expect([0, 2, 3, 3.5, 4].map((beat) => cursor(beat, 2)?.melody)).toEqual([
+    0, 1, 2, 3, -1,
+  ]);
+  expect(resizedWeight([2, 1, 1], 1, 0.625, true)).toBe(0.5);
+  expect(resizedWeight([1], 0, 2, true)).toBe(2);
+});
+it('extends a shorter chord phrase to fit fixed notes and rejects invalid timing', () => {
+  const section = exampleFixedMelody.sections[0];
+  const song = parseProject({
+    ...exampleFixedMelody,
+    sections: [
+      {
+        ...section,
+        degrees: ['I'],
+        beatsPerChord: 1,
+        tracks: section.tracks.map((t) => ({
+          ...t,
+          melodyWeights:
+            t.voicing === 'melody' ? [4, 2, 1, 1] : t.melodyWeights,
+        })),
+      },
+    ],
+  });
+  expect(projectArrangement(song).entries[0].section.bars).toBe(2);
+  expect(() =>
+    parseProject({
+      ...song,
+      sections: [
+        { ...section, tracks: [{ ...section.tracks[2], melodyTiming: 'bad' }] },
+      ],
+    }),
+  ).toThrow('timing');
 });

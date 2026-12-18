@@ -1,3 +1,4 @@
+import type { ComposerTrack } from './tracks.js';
 import type { ComposerSection } from './project.js';
 
 export interface ChordTiming {
@@ -21,12 +22,22 @@ export function noteLengthLabel(beats: number) {
   return noteLengths.get(beats) ?? `${beats} beats`;
 }
 
+export function trackBeats(track: ComposerTrack, phrase: number) {
+  return track.voicing === 'melody' && track.melodyTiming === 'beats'
+    ? track.melodyWeights.reduce((a, b) => a + b, 0)
+    : phrase;
+}
+
 export function phraseTiming(section: ComposerSection) {
   const lengths = section.chordTiming?.enabled
     ? section.chordTiming.beats
     : section.degrees.map(() => section.beatsPerChord);
   const total = lengths.reduce((sum, value) => sum + value, 0);
-  const bars = Math.ceil(total / 4);
+  const longest = Math.max(
+    total,
+    ...section.tracks.map((track) => trackBeats(track, total)),
+  );
+  const bars = Math.ceil(longest / 4);
   // Voice leading only sees sounding chords. Map each timed slot back to its voicing.
   let index = 0;
   const chordIndices = section.degrees.map((degree) =>

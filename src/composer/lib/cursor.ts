@@ -1,4 +1,4 @@
-import { phraseTiming } from './chord-timing.js';
+import { phraseTiming, trackBeats } from './chord-timing.js';
 import { columnPlan } from './lanes.js';
 import type { ComposerProject } from './project.js';
 
@@ -32,9 +32,12 @@ export function createPlaybackCursor(project: ComposerProject) {
     }
     const track = section.tracks[trackIndex];
     let melody = -1;
-    if (offset < phrase && track?.voicing === 'melody') {
+    if (track?.voicing === 'melody' && offset < trackBeats(track, phrase)) {
       const weights = track.melodyWeights;
-      const weight = (offset * weights.reduce((sum, n) => sum + n, 0)) / phrase;
+      const weight =
+        track.melodyTiming === 'beats'
+          ? offset
+          : (offset * weights.reduce((sum, n) => sum + n, 0)) / phrase;
       let boundary = 0;
       melody = weights.findIndex((n) => (boundary += n) > weight);
     }

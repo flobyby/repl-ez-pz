@@ -443,12 +443,12 @@ export function projectCode(input: ComposerProject): string {
   const trackCode = (drums: ComposerDrums) =>
     `createDrumTrack({ name: 'Drums', bars: 1, subdivisions: 8, kit: ${JSON.stringify(drums.kit)}, gain: ${drums.gain}, hits: ${JSON.stringify(drums.hits)} })`;
   const definitions = project.sections.map((section, index) => {
-    const { lengths, total, bars, rest, chordIndices } = phraseTiming(section);
+    const { lengths, total, bars, chordIndices } = phraseTiming(section);
     return `const section${index} = (() => {
 const chords = createProgression(${JSON.stringify(section.tonic)}, ${JSON.stringify(section.degrees.filter((d) => d !== null))}, { mode: ${JSON.stringify(section.mode)} });
 const chordBeats = ${JSON.stringify(lengths)};
 const chordIndices: readonly (number | null)[] = ${JSON.stringify(chordIndices)};
-${section.tracks.map((track, trackIndex) => composerTrackCode(track, trackIndex, total, rest)).join('\n')}
+${section.tracks.map((track, trackIndex) => composerTrackCode(track, trackIndex, total, bars)).join('\n')}
 return createSection({
   name: ${JSON.stringify(section.name)},
   bars: ${bars},

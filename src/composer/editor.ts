@@ -893,7 +893,12 @@ export function mountComposer(
   }
   function fillTrack(): void {
     const track = part().tracks[activeTrack];
-    melodyEditor.fill(track.melody, track.melodyWeights, track.melodyTies);
+    melodyEditor.fill(
+      track.melody,
+      track.melodyWeights,
+      track.melodyTies,
+      track.melodyTiming === 'beats',
+    );
     rhythm = [...track.rhythm];
     renderRhythm();
     field('trackName').value = track.name;
@@ -1020,6 +1025,9 @@ export function mountComposer(
                         name: field('trackName').value,
                         rhythm,
                         melody: melodyEditor.read(),
+                        melodyTiming: melodyEditor.fixed()
+                          ? 'beats'
+                          : undefined,
                         melodyWeights: melodyEditor.readWeights(),
                         melodyTies: melodyEditor.readTies(),
                         instrument: field('instrument').value,

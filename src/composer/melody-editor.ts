@@ -1,3 +1,4 @@
+import { noteLengths, noteLengthLabel } from './lib/chord-timing.js';
 import { renderPianoRoll } from './piano-roll.js';
 import { chromaticNotes } from '../notes/lib/note.js';
 import type { Pitch } from '../voicings/lib/voicing.js';
@@ -10,7 +11,7 @@ export function mountMelodyEditor(
   initialTies: readonly boolean[],
   onChange: () => void,
 ) {
-  container.innerHTML = `<div class="timeline-heading"><div><p class="eyebrow">THE MELODY</p><h3>Choose your notes.</h3></div><div class="track-actions"><button id="open-piano-roll" type="button">Open piano roll</button><button id="add-melody-step" type="button">＋ Add step</button></div></div><p class="field-help">Choose a note and octave, or a rest. Set each step’s length and tie repeated notes to sustain.</p><div id="melody-steps" class="melody-steps"></div><dialog class="piano-roll-dialog" aria-labelledby="piano-roll-title"><div class="piano-roll-dialog-heading"><div><p class="eyebrow">MELODY EDITOR</p><h3 id="piano-roll-title">Piano roll</h3></div><button id="close-piano-roll" type="button" aria-label="Close piano roll">Close</button></div><p class="field-help">Click a lane to set a note. Drag a note vertically to change pitch or drag its right edge to change length. Use the bottom lane to create a rest. Focus a note and use the arrow keys to edit it. Delete makes a rest.</p><div class="piano-roll" tabindex="0" aria-label="Scrollable piano roll"></div></dialog>`;
+  container.innerHTML = `<div class="timeline-heading"><div><p class="eyebrow">THE MELODY</p><h3>Choose your notes.</h3></div><div class="track-actions"><button id="open-piano-roll" type="button">Open piano roll</button><button id="add-melody-step" type="button">＋ Add step</button></div></div><p class="field-help">Choose a note and octave, or a rest. Set each step’s length and tie repeated notes to sustain.</p><div id="melody-steps" class="melody-steps"></div><dialog class="piano-roll-dialog" aria-labelledby="piano-roll-title"><div class="piano-roll-dialog-heading"><div><p class="eyebrow">MELODY EDITOR</p><h3 id="piano-roll-title">Piano roll</h3></div><button id="close-piano-roll" type="button" aria-label="Close piano roll">Close</button></div><p class="field-help">Click a lane to set a note. Drag a note vertically to change pitch or drag its right edge to change length. Use the bottom lane to create a rest. Focus a note and use the arrow keys to edit it. Delete makes a rest.</p><div class="roll-tools"><label class="duration-toggle"><input type="checkbox" id="fixed-melody" />Note durations</label><label>Step<select id="roll-step"></select></label><label>Duration<select id="roll-duration"></select></label><button type="button" id="roll-add">+ Step</button></div><p class="field-help" id="roll-help"></p><div class="piano-roll" tabindex="0" aria-label="Scrollable piano roll"></div></dialog>`;
   const rows = container.querySelector<HTMLDivElement>('#melody-steps')!;
   const add = container.querySelector<HTMLButtonElement>('#add-melody-step')!;
   let melody = initial;
@@ -54,13 +55,71 @@ export function mountMelodyEditor(
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
+  const fixed = dialog.querySelector<HTMLInputElement>('#fixed-melody')!;
+  const step = dialog.querySelector<HTMLSelectElement>('#roll-step')!;
+  const duration = dialog.querySelector<HTMLSelectElement>('#roll-duration')!;
+  const rollAdd = dialog.querySelector<HTMLButtonElement>('#roll-add')!;
+  let selected = 0;
+  function selectStep(index: number) {
+    selected = index;
+    step.value = String(index);
+    const value = readWeights()[index];
+    duration.replaceChildren();
+    const options = new Set([...noteLengths.keys(), value]);
+    for (const n of options)
+      duration.add(new Option(noteLengthLabel(n), String(n)));
+    duration.value = String(value);
+    roll
+      .querySelectorAll('.piano-roll-note')
+      .forEach((el, i) =>
+        el.classList.toggle('selected', fixed.checked && i === index),
+      );
+  }
+  step.onchange = () => {
+    selectStep(Number(step.value));
+    roll
+      .querySelectorAll('.piano-roll-note')
+      [selected]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  duration.onchange = () => {
+    const weights = readWeights();
+    weights[selected] = Number(duration.value);
+    fill(read(), weights, readTies());
+    onChange();
+  };
+  fixed.onchange = () => {
+    fill(read(), readWeights(), readTies());
+    onChange();
+  };
+  rollAdd.onclick = () => {
+    selected = read().length;
+    add.click();
+    roll.scrollLeft = roll.scrollWidth;
+  };
   function drawRoll(): void {
+    const pitches = read();
+    step.replaceChildren(
+      ...pitches.map(
+        (p, i) =>
+          new Option(`${i + 1} · ${p ? p.note + p.octave : 'Rest'}`, String(i)),
+      ),
+    );
+    rollAdd.disabled = pitches.length >= 32;
+    step.parentElement!.hidden = duration.parentElement!.hidden =
+      !fixed.checked;
+    dialog.querySelector('#roll-help')!.textContent = fixed.checked
+      ? 'Each length is in beats. Notes and rests keep their length when another step changes.'
+      : 'Relative weights share the chord phrase. Enable note durations to treat each weight as beats.';
+
     renderPianoRoll(
       roll,
       read(),
       readWeights(),
       readTies(),
+      fixed.checked,
+      selectStep,
       (index, pitch, weight) => {
+        selected = index;
         const pitches = [...read()];
         const weights = readWeights();
         pitches[index] = pitch;
@@ -69,6 +128,7 @@ export function mountMelodyEditor(
         onChange();
       },
     );
+    selectStep(Math.min(selected, pitches.length - 1));
   }
   function changed(): void {
     drawRoll();
@@ -93,7 +153,9 @@ export function mountMelodyEditor(
     next: readonly (Pitch | null)[],
     weights: readonly number[],
     ties: readonly boolean[],
+    absolute = fixed.checked,
   ): void {
+    fixed.checked = absolute;
     melody = parseMelody(next);
     rows.replaceChildren();
     melody.forEach((pitch, index) => {
@@ -149,7 +211,7 @@ export function mountMelodyEditor(
         changed();
       });
       const lengthLabel = document.createElement('label');
-      lengthLabel.textContent = `Length ×`;
+      lengthLabel.textContent = fixed.checked ? 'Beats' : 'Length ×';
       const length = document.createElement('input');
       length.type = 'number';
       length.min = '0.25';
@@ -157,7 +219,10 @@ export function mountMelodyEditor(
       length.step = 'any';
       length.className = 'melody-weight';
       length.value = String(weights[index]);
-      length.setAttribute('aria-label', `Length weight for step ${index + 1}`);
+      length.setAttribute(
+        'aria-label',
+        `${fixed.checked ? 'Beats' : 'Length weight'} for step ${index + 1}`,
+      );
       length.addEventListener('input', changed);
       lengthLabel.append(length);
       const tieLabel = document.createElement('label');
@@ -187,5 +252,5 @@ export function mountMelodyEditor(
   });
   fill(initial, initialWeights, initialTies);
   roll.scrollTop = 420;
-  return { read, fill, readWeights, readTies };
+  return { read, fill, readWeights, readTies, fixed: () => fixed.checked };
 }
