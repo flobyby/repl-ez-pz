@@ -41,7 +41,7 @@ body {
   width: 35px;
   height: 32px;
   margin-right: 10px;
-  background: url("./lemon.svg") center / contain no-repeat;
+  background: url('./lemon.svg') center / contain no-repeat;
 }
 .site-header nav button {
   background: var(--gold);
@@ -175,7 +175,8 @@ body
   border-radius: 0;
   border-bottom: 2px solid var(--ink);
 }
-.studio-fold > summary::after {
+.studio-fold > summary::after,
+#section-heading::after {
   content: '';
   float: right;
   width: 42px;
@@ -291,4 +292,166 @@ body
 }
 .rename-track::backdrop {
   background: #1b193380;
+}
+
+/* Section editor */
+#section-dialog {
+  border: 3px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: 5px 5px var(--ink);
+}
+#section-dialog .preview-bar {
+  margin-inline: calc(-1 * var(--dialog-space));
+  padding: 12px var(--dialog-space) 15px;
+  background: var(--violet);
+  border-bottom: 2px solid var(--ink);
+}
+#section-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#section-heading::after {
+  margin: 0;
+}
+#section-dialog
+  :is(.preview-bar, .chord-heading, .track-actions, .chord-row)
+  button,
+#preview-instrument {
+  border: 1.5px solid var(--ink);
+  background: white;
+  color: var(--ink);
+  box-shadow: var(--key-shadow);
+  font-size: 12px;
+}
+#section-dialog :is(#preview-section, #preview-instrument, #add-chord) {
+  background: var(--mint);
+}
+#section-dialog :is(.stop-preview, #remove-section, #remove-track):enabled {
+  background: var(--coral);
+}
+#section-dialog button:enabled:hover {
+  filter: brightness(0.92);
+}
+#section-dialog button:enabled:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+#section-dialog
+  :is(.track-settings, .editor-group, .badge, .chord-timeline li) {
+  border-radius: 2px;
+}
+#section-dialog :is(input, select) {
+  border-color: var(--ink);
+}
+#section-dialog > .track-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px 14px;
+  border: 2px solid var(--ink);
+  background: #f0ebff;
+}
+#section-dialog > .track-settings > :is(label, .track-actions) {
+  margin: 0;
+}
+#section-dialog > .track-settings .track-actions {
+  padding-bottom: 5px;
+}
+#section-dialog legend,
+#section-dialog .badge {
+  background: var(--ink);
+  color: white;
+  font:
+    700 11px/1.5 ui-monospace,
+    monospace;
+  padding: 4px 9px;
+}
+#section-dialog .chord-heading,
+#section-dialog .editor-group {
+  border: 2px solid var(--ink);
+  box-shadow: var(--key-shadow);
+}
+#section-dialog .chord-heading {
+  background: var(--gold);
+  padding: 9px 12px 12px;
+  margin: 12px 0 18px;
+}
+#section-dialog .chord-heading h3 {
+  flex: auto;
+}
+#section-dialog #degree-view[aria-pressed='true'] {
+  background: var(--violet);
+}
+#section-dialog .chord-row strong {
+  color: var(--ink);
+  font-family: ui-monospace, monospace;
+}
+#section-dialog .chord-row button {
+  height: 35px;
+  font-size: 18px;
+  margin-bottom: 3px;
+}
+#section-dialog .chord-timeline {
+  margin: 6px 0 12px;
+  padding-block: 4px 7px;
+}
+#section-dialog .chord-timeline li {
+  background: #d7fff2;
+  border: 2px solid var(--ink);
+  border-top: 6px solid var(--ink);
+  box-shadow: var(--key-shadow);
+  padding: 9px 12px;
+}
+#section-dialog .chord-timeline li[aria-current='time'] {
+  background: var(--gold);
+}
+#section-dialog .chord-timeline strong {
+  font-family: inherit;
+  letter-spacing: -0.04em;
+}
+#section-dialog .chord-timeline :is(span, small),
+#section-dialog summary span {
+  color: var(--ink);
+}
+#section-dialog .editor-group {
+  margin: 0;
+  background: var(--surface);
+}
+#section-dialog .editor-group summary {
+  background: var(--coral);
+  font-size: 16px;
+  padding: 12px;
+}
+#section-dialog .editor-group[open] summary {
+  border-bottom: 2px solid var(--ink);
+}
+#section-dialog .editor-group .track-settings {
+  background: transparent;
+}
+@media (max-width: 700px) {
+  #section-dialog > .track-settings {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+  }
+  #section-dialog .chord-heading {
+    padding: 7px 8px 10px;
+  }
+  #section-dialog .chord-heading button {
+    font-size: 11px;
+    padding: 5px;
+  }
+}
+#section-dialog #preview-instrument {
+  margin-bottom: 12px;
+}
+#section-dialog .track-rhythm button[aria-pressed='true'] {
+  background: var(--mint);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+@media (max-width: 480px) {
+  #section-dialog .editor-group .field-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

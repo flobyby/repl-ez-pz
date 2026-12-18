@@ -1430,15 +1430,14 @@ fieldset.track-settings {
   width: min(890px, 96vw);
   max-width: 96vw;
   max-height: 92dvh;
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  --dialog-space: 20px;
   background: var(--surface);
   color: var(--ink);
-  padding: 0 24px 24px;
+  padding: 0 var(--dialog-space) var(--dialog-space);
   overscroll-behavior: contain;
 }
 #section-dialog::backdrop {
-  background: #15291fcc;
+  background: #1b1933bb;
   backdrop-filter: blur(4px);
 }
 .preview-bar,
@@ -1486,8 +1485,10 @@ fieldset.track-settings {
   overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
-  .fold-body,
   #section-dialog {
+    --dialog-space: 12px;
+  }
+  .fold-body {
     padding: 12px;
   }
   .project-basics,
