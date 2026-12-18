@@ -6,6 +6,14 @@ Build a small TypeScript library on top of Strudel for **musical composition**, 
 
 Strudel remains responsible for sound generation and playback. The library should provide higher-level abstractions for composing songs.
 
+## Compose with an AI agent
+
+Download [SKILL.md](public/skills/repl-ez-pz-song/SKILL.md) or find it in
+**Show code and JSON → Edit project JSON**. Give the file to your agent
+along with a music request. For example, try “Use this skill to make a
+16-bar bossa nova in D minor at 104 BPM with guitar, bass and a piano
+melody. Return an importable JSON file.” Open the result with **Import JSON**.
+
 ## Composition studio
 
 Run `npm run dev` and open the URL printed by Vite (usually

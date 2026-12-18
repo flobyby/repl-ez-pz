@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repl EZ PZ Song Composer"
+  short_description: "Compose importable studio songs in JSON"
+  default_prompt: "Use $repl-ez-pz-song to create a mellow 16-bar song with piano, bass and drums as an importable JSON file."
