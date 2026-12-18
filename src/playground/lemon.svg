@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 32">
+  <title>repl ez pz lemon woofer</title>
+  <path fill="#58e6bf" d="M21 8Q21 6 19 5C14 9 8 8 4 4C9 -1 16 -1 19 4Q22 4 23 8Z"/>
+  <path fill="#ffda55" d="M2 25C-1 14 13 3 25 7C27 8 29 4 31 7C32 9 30 10 31 12C35 24 19 35 8 31C6 30 4 33 2 31C0 29 3 27 2 25Z"/>
+  <circle cx="16.5" cy="19" r="9" fill="#1b1933" stroke="#bba8ff" stroke-width="2"/>
+  <circle cx="16.5" cy="19" r="3.6" fill="#ff9078"/>
+</svg>

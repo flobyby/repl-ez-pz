@@ -41,12 +41,7 @@ body {
   width: 35px;
   height: 32px;
   margin-right: 10px;
-  background:
-    linear-gradient(var(--mint) 0 0) left center / 6px 40%,
-    linear-gradient(var(--violet) 0 0) 33% center / 6px 80%,
-    linear-gradient(var(--coral) 0 0) 66% center / 6px 100%,
-    linear-gradient(var(--gold) 0 0) right center / 6px 55%;
-  background-repeat: no-repeat;
+  background: url("./lemon.svg") center / contain no-repeat;
 }
 .site-header nav button {
   background: var(--gold);
