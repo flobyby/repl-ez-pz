@@ -29,3 +29,14 @@ export function phraseTiming(section: ComposerSection) {
   const bars = Math.ceil(total / 4);
   return { lengths, total, bars, rest: bars * 4 - total };
 }
+
+/** One unit fits a readable chord label. Tiny padding rests never enlarge the whole phrase. */
+export function chordTileUnits({
+  lengths,
+  rest,
+}: ReturnType<typeof phraseTiming>) {
+  const shortest = Math.min(...lengths);
+  const units = lengths.map((length) => length / shortest);
+  if (rest > 0) units.push(Math.max(1, rest / shortest));
+  return units;
+}

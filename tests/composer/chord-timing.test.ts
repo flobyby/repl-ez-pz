@@ -1,3 +1,7 @@
+import {
+  chordTileUnits,
+  phraseTiming,
+} from '../../src/composer/lib/chord-timing.js';
 import { expect, it } from 'vitest';
 import {
   exampleChordLengths as song,
@@ -69,4 +73,15 @@ it('rejects invalid or mismatched durations even when inactive', () => {
   ])
     expect(() => timed({ enabled: false, beats })).toThrow();
   expect(() => timed({ enabled: 'true', beats: [1, 1, 1, 1] })).toThrow();
+});
+
+it('sizes chord tiles by duration and keeps padding rests readable', () => {
+  expect(chordTileUnits(phraseTiming(section))).toEqual([4, 2, 1, 1]);
+  expect(
+    chordTileUnits(phraseTiming(exampleMelodyProject.sections[0])),
+  ).toEqual([1, 1, 1, 1]);
+  const padded = timed({ enabled: true, beats: [1.5, 1, 0.5, 0.75] });
+  expect(chordTileUnits(phraseTiming(padded.sections[0]))).toEqual([
+    3, 2, 1, 1.5, 1,
+  ]);
 });

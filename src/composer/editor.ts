@@ -1,4 +1,5 @@
 import {
+  chordTileUnits,
   noteLengths,
   noteLengthLabel,
   phraseTiming,
@@ -460,6 +461,9 @@ export function mountComposer(
       `${timing.bars} ${timing.bars === 1 ? 'bar' : 'bars'} · ${project.bpm} BPM`;
     const timeline = get<HTMLOListElement>('#chord-timeline');
     timeline.replaceChildren();
+    timeline.style.gridTemplateColumns = chordTileUnits(timing)
+      .map((units) => `minmax(calc(var(--tile-width) * ${units}), ${units}fr)`)
+      .join(' ');
     const picker = chordPicker(part().tonic, part().mode);
     createProgression(part().tonic, part().degrees, {
       mode: part().mode,
@@ -1100,6 +1104,15 @@ export function mountComposer(
                 if (element) {
                   element.setAttribute('aria-current', 'time');
                   marked.add(element);
+                  const strip = element.parentElement;
+                  if (strip?.id === 'chord-timeline' && sectionDialog.open) {
+                    const tile = element.getBoundingClientRect();
+                    const bounds = strip.getBoundingClientRect();
+                    if (tile.left < bounds.left || tile.width > bounds.width)
+                      strip.scrollLeft += tile.left - bounds.left;
+                    else if (tile.right > bounds.right)
+                      strip.scrollLeft += tile.right - bounds.right;
+                  }
                 }
               }
               function tick() {

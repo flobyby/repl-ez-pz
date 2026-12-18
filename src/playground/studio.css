@@ -329,9 +329,10 @@ main {
   white-space: nowrap;
 }
 .chord-timeline {
+  --tile-width: 100px;
   list-style: none;
   padding: 0;
-  display: flex;
+  display: grid;
   gap: 8px;
   overflow: auto;
   margin: 16px 0 28px;
@@ -339,8 +340,8 @@ main {
 }
 .chord-timeline li {
   background: #e7eee5;
-  min-width: 100px;
-  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 18px 12px;
   border-left: 3px solid #729982;
   border-radius: 6px;
@@ -353,7 +354,6 @@ main {
 .chord-timeline span,
 .chord-timeline small {
   display: block;
-  white-space: nowrap;
   font-size: 10px;
   margin-top: 7px;
   color: #4f6659;
