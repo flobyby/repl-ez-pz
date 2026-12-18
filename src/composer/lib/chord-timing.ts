@@ -35,15 +35,9 @@ export function phraseTiming(section: ComposerSection) {
   return { lengths, total, bars, rest: bars * 4 - total, chordIndices };
 }
 
-/** One unit fits a readable chord label. Tiny padding rests never enlarge the whole phrase. */
-export function chordTileUnits({
-  lengths,
-  rest,
-}: ReturnType<typeof phraseTiming>) {
-  const shortest = Math.min(...lengths);
-  const units = lengths.map((length) => length / shortest);
-  if (rest > 0) units.push(Math.max(1, rest / shortest));
-  return units;
+/** Compact widths in pixels on a fixed scale independent of adjacent notes. */
+export function chordTileWidth(beats: number) {
+  return Math.min(164, 80 + 14 * beats);
 }
 
 /** Move a whole slot, including any duration saved while shared timing is active. */

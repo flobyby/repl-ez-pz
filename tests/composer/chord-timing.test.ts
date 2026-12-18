@@ -1,5 +1,5 @@
 import {
-  chordTileUnits,
+  chordTileWidth,
   moveChordSlot,
   phraseTiming,
 } from '../../src/composer/lib/chord-timing.js';
@@ -76,15 +76,13 @@ it('rejects invalid or mismatched durations even when inactive', () => {
   expect(() => timed({ enabled: 'true', beats: [1, 1, 1, 1] })).toThrow();
 });
 
-it('sizes chord tiles by duration and keeps padding rests readable', () => {
-  expect(chordTileUnits(phraseTiming(section))).toEqual([4, 2, 1, 1]);
-  expect(
-    chordTileUnits(phraseTiming(exampleMelodyProject.sections[0])),
-  ).toEqual([1, 1, 1, 1]);
-  const padded = timed({ enabled: true, beats: [1.5, 1, 0.5, 0.75] });
-  expect(chordTileUnits(phraseTiming(padded.sections[0]))).toEqual([
-    3, 2, 1, 1.5, 1,
-  ]);
+it('uses a stable compact width even when a shorter slot is added', () => {
+  const before = phraseTiming(section).lengths.map(chordTileWidth);
+  const after = [...phraseTiming(section).lengths, 0.25].map(chordTileWidth);
+  expect(after.slice(0, 4)).toEqual(before);
+  expect(after[0]).toBeGreaterThan(after[1]);
+  expect(after[2]).toBeGreaterThan(after[4]);
+  expect(chordTileWidth(16)).toBeLessThan(180);
 });
 
 it('rests chord and bass parts while melody and drums continue', () => {

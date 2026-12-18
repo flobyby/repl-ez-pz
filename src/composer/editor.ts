@@ -1,5 +1,5 @@
 import {
-  chordTileUnits,
+  chordTileWidth,
   moveChordSlot,
   noteLengths,
   noteLengthLabel,
@@ -490,9 +490,6 @@ export function mountComposer(
       `${timing.bars} ${timing.bars === 1 ? 'bar' : 'bars'} · ${project.bpm} BPM`;
     const timeline = get<HTMLOListElement>('#chord-timeline');
     timeline.replaceChildren();
-    timeline.style.gridTemplateColumns = chordTileUnits(timing)
-      .map((units) => `minmax(calc(var(--tile-width) * ${units}), ${units}fr)`)
-      .join(' ');
     const picker = chordPicker(part().tonic, part().mode);
     let dragging: number | undefined;
     part().degrees.forEach((value, index) => {
@@ -515,6 +512,7 @@ export function mountComposer(
       }
       const duration = document.createElement('small');
       const beats = timing.lengths[index];
+      item.style.width = `${chordTileWidth(beats)}px`;
       const label = individual.checked
         ? noteLengthLabel(beats)
         : `${beats} ${beats === 1 ? 'beat' : 'beats'}`;
@@ -558,6 +556,7 @@ export function mountComposer(
     if (rest > 0) {
       const item = document.createElement('li');
       item.className = 'rest';
+      item.style.width = `${chordTileWidth(rest)}px`;
       item.textContent = `${rest} beat rest`;
       timeline.append(item);
     }
@@ -1170,15 +1169,6 @@ export function mountComposer(
                 if (element) {
                   element.setAttribute('aria-current', 'time');
                   marked.add(element);
-                  const strip = element.parentElement;
-                  if (strip?.id === 'chord-timeline' && sectionDialog.open) {
-                    const tile = element.getBoundingClientRect();
-                    const bounds = strip.getBoundingClientRect();
-                    if (tile.left < bounds.left || tile.width > bounds.width)
-                      strip.scrollLeft += tile.left - bounds.left;
-                    else if (tile.right > bounds.right)
-                      strip.scrollLeft += tile.right - bounds.right;
-                  }
                 }
               }
               function tick() {

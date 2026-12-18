@@ -329,12 +329,11 @@ main {
   white-space: nowrap;
 }
 .chord-timeline {
-  --tile-width: 100px;
   list-style: none;
   padding: 0;
-  display: grid;
-  gap: 8px;
-  overflow: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 6px;
   margin: 16px 0 28px;
   padding-bottom: 8px;
 }
