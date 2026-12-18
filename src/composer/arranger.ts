@@ -1,4 +1,4 @@
-import { instrumentIcons } from './instrument-icons.js';
+import { instrumentIcons, setIcon } from './instrument-icons.js';
 import {
   columnPlan,
   lane,
@@ -177,14 +177,14 @@ export function renderArranger(
     });
     part.tracks.forEach((t, track) =>
       choices.instrument.push({
-        name: instrumentIcons[t.instrument] + ' ' + part.name + ' / ' + t.name,
+        name: part.name + ' / ' + t.name,
         clip: { kind: 'instrument', section, track },
       }),
     );
   });
   project.drumPatterns.forEach((pattern, i) =>
     choices.drums.push({
-      name: '🥁 ' + pattern.name,
+      name: pattern.name,
       clip: { kind: 'drums', pattern: i },
     }),
   );
@@ -282,6 +282,14 @@ export function renderArranger(
         assign(select.value === '' ? null : options[Number(select.value)].clip);
       box.append(select);
       if (clip) {
+        if (clip.kind === 'drums') setIcon(select, instrumentIcons.drums);
+        if (clip.kind === 'instrument')
+          setIcon(
+            select,
+            instrumentIcons[
+              project.sections[clip.section].tracks[clip.track].instrument
+            ],
+          );
         const edit = button('⠿ Edit', 'Edit source or drag to swap clips', () =>
           actions.edit(clip),
         );

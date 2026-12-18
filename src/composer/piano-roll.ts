@@ -1,3 +1,5 @@
+import { notation } from './instrument-icons.js';
+import { noteLengthLabel } from './lib/chord-timing.js';
 import type { Pitch } from '../voicings/lib/voicing.js';
 import {
   pitchRow,
@@ -55,6 +57,17 @@ export function renderPianoRoll(
     button.style.width = `calc((100% - 44px) * ${slot.width})`;
     button.style.top = `${pitch ? pitchRow(pitch) * 20 : 1200}px`;
     button.textContent = `${index + 1}${ties[index] ? ' ↔' : ''}`;
+    if (fixed) {
+      const beats = weights[index];
+      if (beats <= 0.25) button.textContent = '';
+      button.prepend(
+        notation(
+          beats,
+          !pitch,
+          noteLengthLabel(beats) + (pitch ? ' note' : ' rest'),
+        ),
+      );
+    }
     button.setAttribute(
       'aria-label',
       `Step ${index + 1}: ${pitch ? pitch.note + pitch.octave : 'rest'}, length ${weights[index]}. Arrow up/down changes pitch; left/right changes length; Delete rests.`,

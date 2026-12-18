@@ -5,7 +5,12 @@ import {
   noteLengthLabel,
   phraseTiming,
 } from './lib/chord-timing.js';
-import { instrumentIcons } from './instrument-icons.js';
+import {
+  instrumentIcons,
+  setIcon,
+  notation,
+  durationIcon,
+} from './instrument-icons.js';
 import { replCode } from './repl.js';
 import { renderArranger, type Drag } from './arranger.js';
 import {
@@ -234,9 +239,9 @@ export function mountComposer(
     update,
   );
   const labels: Record<string, string> = {
-    piano: instrumentIcons.piano + ' Piano',
-    guitar: instrumentIcons.guitar + ' Guitar',
-    bass: instrumentIcons.bass + ' Bass',
+    piano: 'Piano',
+    guitar: 'Guitar',
+    bass: 'Bass',
     major: 'Major',
     minor: 'Natural minor',
     harmonicMinor: 'Harmonic minor',
@@ -320,6 +325,15 @@ export function mountComposer(
           select.className = 'chord-type';
         }
         select.value = selected;
+        if (name === 'duration') {
+          const syncIcon = () =>
+            setIcon(
+              select,
+              durationIcon(Number(select.value), degree === null),
+            );
+          syncIcon();
+          select.addEventListener('input', syncIcon);
+        }
         select.addEventListener('input', () => change(select.value as T));
         row.append(select);
       }
@@ -516,7 +530,8 @@ export function mountComposer(
       const label = individual.checked
         ? noteLengthLabel(beats)
         : `${beats} ${beats === 1 ? 'beat' : 'beats'}`;
-      duration.textContent = value === null ? label : `${value} · ${label}`;
+      if (value !== null) duration.append(value + ' ');
+      duration.append(notation(beats, value === null, label));
       item.append(degree, pitches, duration);
       const controls = document.createElement('div');
       controls.className = 'slot-actions';
@@ -557,7 +572,7 @@ export function mountComposer(
       const item = document.createElement('li');
       item.className = 'rest';
       item.style.width = `${chordTileWidth(rest)}px`;
-      item.textContent = `${rest} beat rest`;
+      item.append('Rest ', notation(rest, true, `${rest} beat rest`));
       timeline.append(item);
     }
     get<HTMLButtonElement>('#add-chord').disabled = degrees.length >= 16;
@@ -629,7 +644,8 @@ export function mountComposer(
     grooves.replaceChildren();
     project.drumPatterns.forEach(({ name }, index) => {
       const edit = document.createElement('button');
-      edit.textContent = '🥁 ' + name;
+      edit.textContent = name;
+      setIcon(edit, instrumentIcons.drums);
       edit.title = 'Edit pattern or drag to playlist';
       edit.draggable = true;
       edit.onclick = () => editGroove(index);
@@ -862,10 +878,13 @@ export function mountComposer(
     part().tracks.forEach((track, index) => {
       const option = document.createElement('option');
       option.value = String(index);
-      option.textContent = `${index + 1}. ${instrumentIcons[track.instrument]} ${track.name}${track.muted ? ' · muted' : ''}`;
+      option.textContent = `${index + 1}. ${track.name}${track.muted ? ' · muted' : ''}`;
       trackSelect.append(option);
     });
     trackSelect.value = String(activeTrack);
+    const icon = instrumentIcons[part().tracks[activeTrack].instrument];
+    setIcon(trackSelect, icon);
+    setIcon(field('instrument'), icon);
     get<HTMLButtonElement>('#add-track').disabled =
       part().tracks.length >= maxComposerTracks;
     get<HTMLButtonElement>('#add-melody-track').disabled =

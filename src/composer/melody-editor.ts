@@ -1,3 +1,4 @@
+import { durationIcon, setIcon } from './instrument-icons.js';
 import { noteLengths, noteLengthLabel } from './lib/chord-timing.js';
 import { renderPianoRoll } from './piano-roll.js';
 import { chromaticNotes } from '../notes/lib/note.js';
@@ -69,6 +70,7 @@ export function mountMelodyEditor(
     for (const n of options)
       duration.add(new Option(noteLengthLabel(n), String(n)));
     duration.value = String(value);
+    setIcon(duration, durationIcon(value, read()[index] === null));
     roll
       .querySelectorAll('.piano-roll-note')
       .forEach((el, i) =>

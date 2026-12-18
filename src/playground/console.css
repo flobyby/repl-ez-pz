@@ -574,3 +574,21 @@ body
   outline: 2px solid var(--ink);
   z-index: 1;
 }
+
+#composer .music-icon {
+  background-size: 21px 21px;
+  background-repeat: no-repeat;
+  background-position: 6px center;
+  padding-left: 32px;
+}
+.notation {
+  width: 21px;
+  height: 21px;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.piano-roll-note .notation {
+  width: 14px;
+  height: 14px;
+  filter: brightness(0) invert(1);
+}

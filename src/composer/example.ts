@@ -237,3 +237,16 @@ export const exampleFixedMelody = parseProject({
     ),
   })),
 });
+
+/** In the section editor these four slots show a dotted note, an eighth rest,
+ * a quarter note and a quarter rest. */
+export const exampleNotation = parseProject({
+  ...exampleChordRest,
+  sections: [
+    {
+      ...exampleChordRest.sections[0],
+      degrees: ['I', null, 'V', null],
+      chordTiming: { enabled: true, beats: [1.5, 0.5, 1, 1] },
+    },
+  ],
+});
