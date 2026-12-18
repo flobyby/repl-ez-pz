@@ -1,3 +1,4 @@
+import { legacySections } from './legacy-fixtures.js';
 import { describe, expect, it } from 'vitest';
 import {
   BrowserProjectLibrary,
@@ -71,7 +72,7 @@ describe('browser project library', () => {
   });
   it('migrates the old slot once and retains its exact backup after deletion', () => {
     const { data, library } = setup();
-    const part = exampleProject.sections[0];
+    const part = legacySections(exampleProject)[0];
     const legacy = JSON.stringify({ ...part, version: 3, bpm: 100 });
     data.set(legacyProjectKey, legacy);
     const [migrated] = library.list();

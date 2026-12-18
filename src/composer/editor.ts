@@ -8,7 +8,7 @@ import {
   type Lane,
 } from './lib/lanes.js';
 import { instrumentPreview } from './lib/project.js';
-import { drumPreview } from './lib/drums.js';
+import { drumPreview, defaultComposerDrums } from './lib/drums.js';
 import { createPlaybackCursor } from './lib/cursor.js';
 import { ProjectHistory } from './lib/history.js';
 import { mountMelodyEditor } from './melody-editor.js';
@@ -86,17 +86,17 @@ export function mountComposer(
       <div class="field-pair"><label>Voicing<select name="voicing"><option value="smooth">Smooth voice leading</option><option value="root">Root position</option><option value="bass">Bass · chord roots</option><option value="melody">Melody · own notes</option></select></label><label>Spacing<select name="spacing"><option value="closed">Closed</option><option value="drop2">Open · drop-2</option></select></label></div>
       <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays chord roots.</p><div id="pitched-rhythm-controls"><div class="rhythm-heading"><label>Steps per chord<select id="rhythm-size"></select></label><div class="track-actions"><button id="rhythm-hold" type="button">Sustain</button><button id="rhythm-pulse" type="button">Four pulses</button><button id="rhythm-offbeat" type="button">Offbeats</button></div></div><div id="track-rhythm" class="track-rhythm" role="group" aria-label="Pitched track rhythm"></div><p class="field-help">Each chord is divided equally. Active steps retrigger the notes; empty steps are rests. The rhythm repeats for every chord.</p></div></fieldset></details>
               <section id="melody-editor" class="melody-editor" aria-label="Melody editor" hidden></section>
-      <section id="drum-editor" class="drum-editor" aria-label="Drum composer"></section>
       </dialog>
     </form>
+    <div id="drum-editor"></div>
     <details class="studio-fold sections-fold" open><summary>Sections</summary>
       <div class="fold-body"><button type="button" id="new-section">+ New section</button>
-            <p class="field-help">A section groups chords and instruments. Click to edit, or press + to add it with the selected beat.</p>
+            <p class="field-help">Click a section to edit its chords and instruments. Press + to add it to the arrangement.</p>
       <ul id="section-library" class="section-timeline" aria-label="Available sections"></ul></div></details>
     <details class="studio-fold drums-fold"><summary>Drum patterns</summary>
       <div class="fold-body groove-library"><button type="button" id="new-pattern">+ New pattern</button>
             <div id="grooves"></div>
-      <label>Drums for new sections in the playlist<select id="next-groove"></select></label>
+      <label>Pair new placements with a pattern<select id="next-groove"></select></label>
       <p class="field-help">Choose a groove, then add a section to place both together. Drag a pattern onto a playlist column to replace its drums.</p></div></details>
     <details class="studio-fold playlist-fold" open><summary>Arrangement</summary>
       <div class="fold-body"><p id="song-length" class="muted"></p><p class="field-help">Columns play left to right. Stack rows to play together. Section plays all its instruments, Instrument plays one part, and Drums plays a beat. Short clips loop to fill the longest part. M mutes a row and S solos it.</p>
@@ -158,7 +158,7 @@ export function mountComposer(
   document.addEventListener('keydown', (event) => {
     if (
       container.hidden ||
-      get('#pattern-fields').hidden === false ||
+      drumDialog.open ||
       event.defaultPrevented ||
       event.altKey ||
       !(event.ctrlKey || event.metaKey)
@@ -188,10 +188,8 @@ export function mountComposer(
   const trackSelect = get<HTMLSelectElement>('#active-track');
   let valid = true;
   let jsonDirty = false;
-  const drumEditor = mountDrumEditor(get('#drum-editor'), part().drums, update);
+  const drumEditor = mountDrumEditor(get('#drum-editor'));
   const drumDialog = get<HTMLDialogElement>('.drum-machine-dialog');
-  // Library patterns can be opened while the section editor is closed.
-  container.append(drumDialog);
   for (const [dialog, id] of [
     [sectionDialog, 'composer-section'],
     [drumDialog, 'composer-drums'],
@@ -453,7 +451,6 @@ export function mountComposer(
     for (const name of ['tonic', 'mode', 'beatsPerChord', 'repeat'] as const)
       field(name).value = String(part()[name]);
     fillTrack();
-    drumEditor.fill(part().drums);
     renderChords(part().degrees);
   }
   function fill(next: ComposerProject, resetHistory = true): void {
@@ -477,10 +474,7 @@ export function mountComposer(
   const palette = get('#section-library');
   const nextGroove = get<HTMLSelectElement>('#next-groove');
   function options(select: HTMLSelectElement, value: string) {
-    select.replaceChildren(
-      new Option('Section drums', 'default'),
-      new Option('No drums', 'off'),
-    );
+    select.replaceChildren(new Option('No drums', 'off'));
     project.drumPatterns.forEach(({ name }, i) =>
       select.add(new Option(name, String(i))),
     );
@@ -492,7 +486,10 @@ export function mountComposer(
     const patterns = [...project.drumPatterns];
     const initial =
       index === undefined
-        ? { name: 'Groove ' + (patterns.length + 1), drums: part().drums }
+        ? {
+            name: 'Groove ' + (patterns.length + 1),
+            drums: { ...defaultComposerDrums(), enabled: true },
+          }
         : patterns[index];
     drumEditor.editPattern(initial, (pattern) => {
       const id = index ?? patterns.length;
@@ -581,11 +578,7 @@ export function mountComposer(
     };
     put({ kind: 'section', section });
     if (nextGroove.value !== 'off')
-      put(
-        nextGroove.value === 'default'
-          ? { kind: 'drums', section }
-          : { kind: 'drums', pattern: Number(nextGroove.value) },
-      );
+      put({ kind: 'drums', pattern: Number(nextGroove.value) });
     playlist.splice(position, 0, {
       repeat: project.sections[section].repeat,
       clips,
@@ -608,7 +601,6 @@ export function mountComposer(
       get<HTMLDetailsElement>('.editor-group').open = true;
       trackSelect.focus();
     }
-    if (clip.kind === 'drums') get('#open-drum-machine').click();
   }
   function renderSections(): void {
     renderGrooves();
@@ -913,7 +905,6 @@ export function mountComposer(
                       }
                     : track,
                 ),
-                drums: drumEditor.read(),
                 tonic: field('tonic').value,
                 mode: field('mode').value,
                 degrees,
@@ -940,7 +931,7 @@ export function mountComposer(
     if (
       !(
         event.target instanceof Element &&
-        event.target.closest('#drum-editor, #melody-editor')
+        event.target.closest('#melody-editor')
       ) &&
       event.target !== trackSelect &&
       event.target !== sectionSelect &&

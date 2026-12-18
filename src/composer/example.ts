@@ -1,6 +1,6 @@
 import lemonAfterglow from '../../Lemon-Afterglow.json?raw';
 import { replCode } from './repl.js';
-import { lane } from './lib/lanes.js';
+import { lane, sectionEntry, defaultLanes } from './lib/lanes.js';
 import { createPlaybackCursor } from './lib/cursor.js';
 import { ProjectHistory } from './lib/history.js';
 import { parseProjectLibrary } from './lib/library.js';
@@ -13,16 +13,16 @@ import {
 import { parseProject, readProject } from './lib/project.js';
 
 export const exampleProject = parseProject({
-  version: 10,
+  version: 12,
+  lanes: defaultLanes(),
   drumPatterns: [],
-  playlist: [{ section: 0, repeat: 1 }],
+  playlist: [sectionEntry(0, 1)],
   name: 'My first progression',
   bpm: 100,
   sections: [
     {
       name: 'My first progression',
       repeat: 1,
-      drums: defaultComposerDrums(),
       tracks: [{ ...defaultComposerTrack(), name: 'piano' }],
       tonic: 'C',
       mode: 'major',
@@ -36,10 +36,10 @@ export const exampleProject = parseProject({
 export const exampleDrumProject = parseProject({
   ...exampleProject,
   name: 'Chords and backbeat',
-  sections: exampleProject.sections.map((section) => ({
-    ...section,
-    drums: { ...section.drums, enabled: true },
-  })),
+  drumPatterns: [
+    { name: 'Backbeat', drums: { ...defaultComposerDrums(), enabled: true } },
+  ],
+  playlist: [sectionEntry(0, 1, 0)],
 });
 
 /** Piano chords and root-note bass share the progression, with a drum backbeat. */
@@ -56,10 +56,7 @@ export const exampleBandProject = parseProject({
 export const exampleSongProject = parseProject({
   ...exampleBandProject,
   name: 'Verse and chorus',
-  playlist: [
-    { section: 0, repeat: 2 },
-    { section: 1, repeat: 1 },
-  ],
+  playlist: [sectionEntry(0, 2, 0), sectionEntry(1, 1, 0)],
   sections: [
     { ...exampleBandProject.sections[0], name: 'Verse', repeat: 2 },
     {
@@ -168,7 +165,7 @@ export const examplePlaybackCursor = createPlaybackCursor(
 /** The same verse returns after the chorus with a different repeat count. */
 export const exampleReusableSong = parseProject({
   ...exampleSongProject,
-  playlist: [...exampleSongProject.playlist, { section: 0, repeat: 1 }],
+  playlist: [...exampleSongProject.playlist, sectionEntry(0, 1, 0)],
 });
 
 /** The returning verse uses a different groove from the opening verse. */
@@ -177,11 +174,7 @@ export const exampleDrumPlaylist = parseProject({
   drumPatterns: [
     { name: 'Backbeat', drums: { ...defaultComposerDrums(), enabled: true } },
   ],
-  playlist: [
-    { section: 0, repeat: 2, drumPattern: null },
-    { section: 1, repeat: 1 },
-    { section: 0, repeat: 1, drumPattern: 0 },
-  ],
+  playlist: [sectionEntry(0, 2), sectionEntry(1, 1, 0), sectionEntry(0, 1, 0)],
 });
 
 /** Layer two individual instruments with the same groove in a single column. */

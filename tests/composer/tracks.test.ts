@@ -80,7 +80,7 @@ describe('composer pitched tracks', () => {
     };
     const migrated = parseProject(legacy);
     expect(migrated.sections[0].tracks).toEqual([track]);
-    expect(migrated.sections[0].drums).toEqual(exampleBandProject.drums);
+    expect(migrated.drumPatterns[0].drums).toEqual(exampleBandProject.drums);
     expect(projectArrangement(migrated)).toEqual(
       projectArrangement(
         parseProject({ ...exampleBandProject, tracks: [track] }),

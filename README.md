@@ -38,8 +38,8 @@ Saving is explicit; there is no cloud sync or automatic project opening.
 **Export JSON / Import JSON** transfers one portable song between browsers.
 Imported songs become unsaved projects and cannot overwrite the previously
 open library entry. Imports are validated before replacing the composition.
-Version-11 projects store an ordered playlist and a library of
-1–16 reusable sections, each with 1–8 pitched tracks and an optional drum track.
+Version-12 projects store an ordered playlist and a library of
+1–16 reusable sections, each with 1–8 pitched tracks. Drum patterns live in a separate library.
 Version-1/2/3 files and browser saves migrate into a single section, preserving
 the original musical recipe; version-1 projects receive disabled drums.
 Version-4 sections migrate with sustained notes in each pitched track;
@@ -62,7 +62,7 @@ you need and use the cell menus or drag clips into place.
 - A **section** row plays the section’s pitched instruments together.
 - An **instrument** row plays one part from a section. Use several rows to
   layer parts from different sections.
-- A **drums** row plays linked section drums or a reusable pattern.
+- A **drums** row plays only reusable patterns. Section previews omit drums.
   Use **New pattern** to make a variation and **Play drums** to preview it.
 
 Editing a source updates every use. Use **M** to mute a row and **S** to solo it.
@@ -126,11 +126,11 @@ note, octave, rest, and removal edits clear ties that no longer match. Invalid
 JSON ties are rejected before replacing the open song. See
 `exampleTiedMelodyProject` in `src/composer/example.ts`.
 
-The **Build a groove** panel provides a one-bar, four-voice drum grid (kick,
+The **Drum patterns** panel provides a one-bar, four-voice drum grid (kick,
 snare, hi-hat, rimshot). Toggle hits, choose a kit and volume, or use **Rock
 preset / Clear hits**. There are 32 steps per 4/4 bar: eight steps per beat.
-Enable drums to play the groove alongside the chords, repeating through the
-whole phrase. Disabling drums retains the pattern for later. The grid, JSON,
+Save the pattern and place it in a drums row. Clear the cell to silence the
+beat without deleting the pattern. The grid, JSON,
 save/load, and generated TypeScript all share the same drum settings; presets
 and clearing only replace hits. See `exampleDrumProject` in
 `src/composer/example.ts`.

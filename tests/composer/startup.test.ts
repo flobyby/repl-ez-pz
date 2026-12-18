@@ -7,6 +7,10 @@ import { replCode } from '../../src/composer/repl.js';
 
 it('opens Lemon Afterglow while keeping New project a single progression', () => {
   expect(startupProject.name).toBe('Lemon Afterglow');
+  expect(startupProject.drumPatterns).toHaveLength(5);
+  expect(
+    startupProject.sections.every((section) => !('drums' in section)),
+  ).toBe(true);
   expect(startupProject.bpm).toBe(108);
   expect(startupProject.playlist).toHaveLength(7);
   expect(arrangementDurationInBeats(projectArrangement(startupProject))).toBe(

@@ -1,3 +1,4 @@
+import { legacySections } from './legacy-fixtures.js';
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import * as composition from '../../src/index.js';
@@ -92,9 +93,10 @@ describe('melody ties', () => {
   it('migrates version-7 weights with ties disabled, preserving repeated attacks', () => {
     const project = parseProject({
       ...exampleWeightedMelodyProject,
+      sections: legacySections(exampleWeightedMelodyProject),
       version: 7,
     });
-    expect(project.version).toBe(11);
+    expect(project.version).toBe(12);
     expect(project.sections[0].tracks[2].melodyTies).toEqual([
       false,
       false,

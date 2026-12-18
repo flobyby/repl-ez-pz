@@ -1,3 +1,4 @@
+import { legacySections } from './legacy-fixtures.js';
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import * as composition from '../../src/index.js';
@@ -100,9 +101,13 @@ describe('independent melody tracks', () => {
     ).toBe(true);
   });
   it('migrates version-5 rhythms without altering existing playback', () => {
-    const legacy = { ...exampleRhythmProject, version: 5 };
+    const legacy = {
+      ...exampleRhythmProject,
+      sections: legacySections(exampleRhythmProject),
+      version: 5,
+    };
     const migrated = parseProject(legacy);
-    expect(migrated.version).toBe(11);
+    expect(migrated.version).toBe(12);
     expect(migrated.sections[0].tracks[1].rhythm).toEqual([
       false,
       true,

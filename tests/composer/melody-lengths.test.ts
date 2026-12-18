@@ -1,3 +1,4 @@
+import { legacySections } from './legacy-fixtures.js';
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import * as composition from '../../src/index.js';
@@ -28,8 +29,12 @@ describe('variable melody lengths', () => {
     );
   });
   it('migrates equal-slot version-6 melodies without changing playback', () => {
-    const migrated = parseProject({ ...exampleMelodyProject, version: 6 });
-    expect(migrated.version).toBe(11);
+    const migrated = parseProject({
+      ...exampleMelodyProject,
+      sections: legacySections(exampleMelodyProject),
+      version: 6,
+    });
+    expect(migrated.version).toBe(12);
     expect(migrated.sections[0].tracks[2].melodyWeights).toEqual([1, 1, 1, 1]);
     expect(projectArrangement(migrated)).toEqual(
       projectArrangement(exampleMelodyProject),

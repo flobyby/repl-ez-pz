@@ -623,32 +623,6 @@ code,
   }
 }
 
-.drum-editor {
-  margin: 0 0 28px;
-  padding: 20px 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.drum-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.drum-heading h3 {
-  margin-bottom: 0;
-}
-.drum-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-.drum-toggle input {
-  width: auto;
-  margin: 0;
-  accent-color: var(--green);
-}
 .drum-settings {
   display: flex;
   flex-wrap: wrap;
@@ -701,9 +675,6 @@ code,
   background: var(--green);
   border-color: var(--green);
   box-shadow: inset 0 0 0 5px #ffffff22;
-}
-.drums-disabled .drum-grid {
-  opacity: 0.6;
 }
 
 .track-settings {
@@ -1111,20 +1082,6 @@ fieldset.track-settings {
   }
 }
 
-.drum-editor {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #f7f8f3;
-  padding: 18px;
-}
-.drum-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.drum-pattern-summary {
-  margin-bottom: 0;
-}
 .drum-machine-dialog {
   width: min(1080px, calc(100vw - 32px));
   max-width: none;
@@ -1151,19 +1108,7 @@ fieldset.track-settings {
   font-family: 'Fraunces', Georgia, serif;
   font-size: 24px;
 }
-.drum-machine-dialog .drum-editor {
-  border: 0;
-  background: transparent;
-  padding: 8px 0;
-}
 @media (max-width: 700px) {
-  .drum-editor {
-    padding: 14px;
-  }
-  .drum-summary {
-    flex-wrap: wrap;
-    justify-content: end;
-  }
   .drum-machine-dialog {
     width: calc(100vw - 16px);
     max-height: calc(100dvh - 16px);
@@ -1278,13 +1223,6 @@ fieldset.track-settings {
 }
 .piano-roll-note.rest {
   background: #9c7d91;
-}
-.drum-editor {
-  border-top: 3px solid #4e97ac;
-  background: var(--drum-tint);
-}
-.drum-machine-dialog .drum-editor {
-  background: transparent;
 }
 .drum-hit[aria-pressed='true'] {
   background: #347f96;
@@ -1564,8 +1502,7 @@ fieldset.track-settings {
     font-size: 12px;
     padding: 8px;
   }
-  #section-dialog .timeline-heading,
-  #section-dialog .drum-heading {
+  #section-dialog .timeline-heading {
     flex-wrap: wrap;
   }
   #section-dialog .field-pair {

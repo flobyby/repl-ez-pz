@@ -27,8 +27,8 @@ describe('composer drums and project migration', () => {
         voicing: track.voicing,
       }),
     );
-    expect(migrated.version).toBe(11);
-    expect(migrated.sections[0].drums.enabled).toBe(false);
+    expect(migrated.version).toBe(12);
+    expect(migrated.drumPatterns).toEqual([]);
     expect(projectArrangement(migrated)).toEqual(
       projectArrangement(parseProject(exampleProject)),
     );
@@ -44,7 +44,7 @@ describe('composer drums and project migration', () => {
     expect(drumTrackDurationInBeats(section.drums[0], arrangement.timing)).toBe(
       4,
     );
-    expect(section.drums[0].hits).toEqual(project.sections[0].drums.hits);
+    expect(section.drums[0].hits).toEqual(project.drumPatterns[0].drums.hits);
     expect(readProject(serializeProject(project))).toEqual(project);
     expect(
       projectArrangement(parseProject(exampleProject)).entries[0].section.drums,
@@ -57,9 +57,9 @@ describe('composer drums and project migration', () => {
       drums: { ...exampleProject.drums, hits },
     });
     hits.kick[0] = 2;
-    expect(project.sections[0].drums.hits.kick).toEqual([0, 31]);
+    expect(project.drumPatterns[0].drums.hits.kick).toEqual([0, 31]);
     expect(
-      readProject(serializeProject(project)).sections[0].drums.hits.kick,
+      readProject(serializeProject(project)).drumPatterns[0].drums.hits.kick,
     ).toEqual([0, 31]);
     expect(projectArrangement(project).entries[0].section.drums).toEqual([]);
   });

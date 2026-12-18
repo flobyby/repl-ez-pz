@@ -10,8 +10,7 @@ export interface Lane {
 export type Clip =
   | { kind: 'section'; section: number }
   | { kind: 'instrument'; section: number; track: number }
-  | { kind: 'drums'; pattern: number }
-  | { kind: 'drums'; section: number };
+  | { kind: 'drums'; pattern: number };
 export interface PlaylistEntry {
   readonly clips: readonly (Clip | null)[];
   readonly repeat: number;
@@ -42,6 +41,7 @@ export function parseClips(
   lanes: readonly Lane[],
   sections: readonly ComposerSection[],
   patterns: number,
+  legacyBeats?: readonly (number | null)[],
 ): (Clip | null)[] {
   if (!Array.isArray(value) || value.length !== lanes.length)
     throw new RangeError('Each column needs one clip or null per row.');
@@ -84,9 +84,13 @@ export function parseClips(
         throw new RangeError('Invalid instrument reference.');
       return { kind, section, track };
     }
-    return kind === 'section'
-      ? { kind: 'section', section }
-      : { kind: 'drums', section };
+    if (kind === 'drums') {
+      if (!legacyBeats)
+        throw new RangeError('Drums require a pattern reference.');
+      const pattern = legacyBeats[section];
+      return pattern === null ? null : { kind, pattern };
+    }
+    return { kind, section };
   });
 }
 export function sectionEntry(
@@ -98,11 +102,7 @@ export function sectionEntry(
     repeat,
     clips: [
       { kind: 'section', section },
-      pattern === null
-        ? null
-        : pattern === undefined
-          ? { kind: 'drums', section }
-          : { kind: 'drums', pattern },
+      pattern == null ? null : { kind: 'drums', pattern },
     ],
   };
 }

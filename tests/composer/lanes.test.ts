@@ -1,3 +1,4 @@
+import { legacySections } from './legacy-fixtures.js';
 import { expect, it } from 'vitest';
 import {
   exampleLayeredProject as project,
@@ -41,6 +42,7 @@ it('migrates v10 placements and rejects invalid cell types or missing tracks', (
   const migrated = parseProject({
     ...exampleDrumPlaylist,
     version: 10,
+    sections: legacySections(exampleDrumPlaylist),
     playlist: [{ section: 0, repeat: 1, drumPattern: 0 }],
   });
   expect(migrated.playlist[0].clips).toEqual([
@@ -55,4 +57,36 @@ it('migrates v10 placements and rejects invalid cell types or missing tracks', (
     expect(() =>
       parseProject({ ...project, playlist: [{ repeat: 1, clips }] }),
     ).toThrow();
+});
+
+it('converts linked v11 beats once and keeps silent slots and explicit patterns', () => {
+  const legacy = {
+    ...exampleDrumPlaylist,
+    version: 11,
+    sections: legacySections(exampleDrumPlaylist),
+    playlist: [
+      { kind: 'drums', section: 0 },
+      { kind: 'drums', section: 0 },
+      null,
+      { kind: 'drums', pattern: 0 },
+    ].map((beat) => ({
+      repeat: 1,
+      clips: [{ kind: 'section', section: 0 }, beat],
+    })),
+  };
+  const song = parseProject(legacy);
+  expect(song.sections[0]).not.toHaveProperty('drums');
+  expect(song.playlist.map((e) => e.clips[1])).toEqual([
+    { kind: 'drums', pattern: 1 },
+    { kind: 'drums', pattern: 1 },
+    null,
+    { kind: 'drums', pattern: 0 },
+  ]);
+  expect(readProject(serializeProject(song))).toEqual(song);
+  expect(() => parseProject({ ...song, playlist: legacy.playlist })).toThrow(
+    'pattern reference',
+  );
+  expect(() => parseProject({ ...song, sections: legacy.sections })).toThrow(
+    'drum patterns',
+  );
 });

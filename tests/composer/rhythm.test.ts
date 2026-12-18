@@ -1,3 +1,4 @@
+import { legacySections } from './legacy-fixtures.js';
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import * as composition from '../../src/index.js';
@@ -61,9 +62,13 @@ describe('independent pitched rhythms', () => {
     expect(trackDurationInBeats(silent, arrangement.timing)).toBe(4);
   });
   it('migrates version-4 tracks to sustained notes and keeps library-song compatibility', () => {
-    const legacy = { ...exampleRhythmProject, version: 4 };
+    const legacy = {
+      ...exampleRhythmProject,
+      sections: legacySections(exampleRhythmProject),
+      version: 4,
+    };
     const migrated = parseProject(legacy);
-    expect(migrated.version).toBe(11);
+    expect(migrated.version).toBe(12);
     expect(
       migrated.sections[0].tracks.every(
         (track) => track.rhythm.length === 1 && track.rhythm[0],

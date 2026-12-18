@@ -1,3 +1,4 @@
+import { legacySections } from './legacy-fixtures.js';
 import { exampleDrumPlaylist } from '../../src/composer/example.js';
 import { expect, it } from 'vitest';
 import { exampleReusableSong as song } from '../../src/composer/example.js';
@@ -31,9 +32,11 @@ it('shares edits across placements with independent repeats and omits unused sec
   expect(readProject(serializeProject(project))).toEqual(project);
 });
 it('migrates the original order and accepts an empty playlist', () => {
-  expect(parseProject({ ...song, version: 8 }).playlist).toEqual(
-    song.playlist.slice(0, 2),
-  );
+  expect(
+    projectArrangement(
+      parseProject({ ...song, sections: legacySections(song), version: 8 }),
+    ).entries,
+  ).toEqual(projectArrangement(song).entries.slice(0, 2));
   const empty = parseProject({ ...song, playlist: [] });
   expect(readProject(serializeProject(empty)).playlist).toEqual([]);
   expect(createPlaybackCursor(empty)(0, 0)).toBeUndefined();
@@ -64,12 +67,13 @@ it('assigns drums per placement and preserves references through JSON', () => {
   const legacy = parseProject({
     ...song,
     version: 9,
+    sections: legacySections(song),
     playlist: [
       { section: 0, repeat: 2 },
       { section: 1, repeat: 1 },
       { section: 0, repeat: 1 },
     ],
   });
-  expect(legacy.drumPatterns).toEqual([]);
-  expect(legacy.playlist).toEqual(song.playlist);
+  expect(legacy.drumPatterns).toHaveLength(2);
+  expect(projectArrangement(legacy)).toEqual(projectArrangement(song));
 });

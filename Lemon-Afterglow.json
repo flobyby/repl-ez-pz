@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "lanes": [
     {
       "kind": "instrument",
@@ -27,7 +27,153 @@
       "solo": false
     }
   ],
-  "drumPatterns": [],
+  "drumPatterns": [
+    {
+      "name": "Intro beat",
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0,
+            16
+          ],
+          "snare": [],
+          "hiHat": [
+            8,
+            24
+          ],
+          "rimshot": [
+            12,
+            28
+          ]
+        }
+      }
+    },
+    {
+      "name": "Verse beat",
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0,
+            12,
+            20
+          ],
+          "snare": [
+            8,
+            24
+          ],
+          "hiHat": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            30
+          ],
+          "rimshot": [
+            14,
+            30
+          ]
+        }
+      }
+    },
+    {
+      "name": "Chorus beat",
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0,
+            8,
+            16,
+            24,
+            28
+          ],
+          "snare": [
+            8,
+            24
+          ],
+          "hiHat": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24,
+            26,
+            28,
+            30
+          ],
+          "rimshot": [
+            6,
+            22,
+            30
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bridge beat",
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0,
+            14,
+            20
+          ],
+          "snare": [
+            16
+          ],
+          "hiHat": [
+            0,
+            8,
+            16,
+            24
+          ],
+          "rimshot": [
+            10,
+            26
+          ]
+        }
+      }
+    },
+    {
+      "name": "Outro beat",
+      "drums": {
+        "enabled": true,
+        "kit": "808",
+        "gain": 0.52,
+        "hits": {
+          "kick": [
+            0
+          ],
+          "snare": [],
+          "hiHat": [],
+          "rimshot": []
+        }
+      }
+    }
+  ],
   "name": "Lemon Afterglow",
   "bpm": 108,
   "sections": [
@@ -217,26 +363,6 @@
           ]
         }
       ],
-      "drums": {
-        "enabled": true,
-        "kit": "808",
-        "gain": 0.52,
-        "hits": {
-          "kick": [
-            0,
-            16
-          ],
-          "snare": [],
-          "hiHat": [
-            8,
-            24
-          ],
-          "rimshot": [
-            12,
-            28
-          ]
-        }
-      },
       "tonic": "C",
       "mode": "major",
       "degrees": [
@@ -530,37 +656,6 @@
           ]
         }
       ],
-      "drums": {
-        "enabled": true,
-        "kit": "808",
-        "gain": 0.52,
-        "hits": {
-          "kick": [
-            0,
-            12,
-            20
-          ],
-          "snare": [
-            8,
-            24
-          ],
-          "hiHat": [
-            0,
-            4,
-            8,
-            12,
-            16,
-            20,
-            24,
-            28,
-            30
-          ],
-          "rimshot": [
-            14,
-            30
-          ]
-        }
-      },
       "tonic": "C",
       "mode": "major",
       "degrees": [
@@ -870,47 +965,6 @@
           ]
         }
       ],
-      "drums": {
-        "enabled": true,
-        "kit": "808",
-        "gain": 0.52,
-        "hits": {
-          "kick": [
-            0,
-            8,
-            16,
-            24,
-            28
-          ],
-          "snare": [
-            8,
-            24
-          ],
-          "hiHat": [
-            0,
-            2,
-            4,
-            6,
-            8,
-            10,
-            12,
-            14,
-            16,
-            18,
-            20,
-            22,
-            24,
-            26,
-            28,
-            30
-          ],
-          "rimshot": [
-            6,
-            22,
-            30
-          ]
-        }
-      },
       "tonic": "C",
       "mode": "major",
       "degrees": [
@@ -1217,37 +1271,6 @@
           ]
         }
       ],
-      "drums": {
-        "enabled": true,
-        "kit": "808",
-        "gain": 0.52,
-        "hits": {
-          "kick": [
-            0,
-            12,
-            20
-          ],
-          "snare": [
-            8,
-            24
-          ],
-          "hiHat": [
-            0,
-            4,
-            8,
-            12,
-            16,
-            20,
-            24,
-            28,
-            30
-          ],
-          "rimshot": [
-            14,
-            30
-          ]
-        }
-      },
       "tonic": "C",
       "mode": "major",
       "degrees": [
@@ -1457,31 +1480,6 @@
           ]
         }
       ],
-      "drums": {
-        "enabled": true,
-        "kit": "808",
-        "gain": 0.52,
-        "hits": {
-          "kick": [
-            0,
-            14,
-            20
-          ],
-          "snare": [
-            16
-          ],
-          "hiHat": [
-            0,
-            8,
-            16,
-            24
-          ],
-          "rimshot": [
-            10,
-            26
-          ]
-        }
-      },
       "tonic": "C",
       "mode": "major",
       "degrees": [
@@ -1675,19 +1673,6 @@
           ]
         }
       ],
-      "drums": {
-        "enabled": true,
-        "kit": "808",
-        "gain": 0.52,
-        "hits": {
-          "kick": [
-            0
-          ],
-          "snare": [],
-          "hiHat": [],
-          "rimshot": []
-        }
-      },
       "tonic": "C",
       "mode": "major",
       "degrees": [
@@ -1717,7 +1702,7 @@
         null,
         {
           "kind": "drums",
-          "section": 0
+          "pattern": 0
         }
       ]
     },
@@ -1742,7 +1727,7 @@
         null,
         {
           "kind": "drums",
-          "section": 1
+          "pattern": 1
         }
       ]
     },
@@ -1771,7 +1756,7 @@
         },
         {
           "kind": "drums",
-          "section": 2
+          "pattern": 2
         }
       ]
     },
@@ -1800,7 +1785,7 @@
         },
         {
           "kind": "drums",
-          "section": 3
+          "pattern": 1
         }
       ]
     },
@@ -1825,7 +1810,7 @@
         null,
         {
           "kind": "drums",
-          "section": 4
+          "pattern": 3
         }
       ]
     },
@@ -1854,7 +1839,7 @@
         },
         {
           "kind": "drums",
-          "section": 2
+          "pattern": 2
         }
       ]
     },
@@ -1879,7 +1864,7 @@
         null,
         {
           "kind": "drums",
-          "section": 5
+          "pattern": 4
         }
       ]
     }

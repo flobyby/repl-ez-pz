@@ -37,7 +37,6 @@ export interface ComposerSection {
   readonly name: string;
   readonly repeat: number;
   readonly tracks: readonly ComposerTrack[];
-  readonly drums: ComposerDrums;
   readonly tonic: NoteInput;
   readonly mode: ProgressionMode;
   readonly degrees: readonly Degree[];
@@ -48,7 +47,7 @@ export interface DrumPattern {
   readonly drums: ComposerDrums;
 }
 export interface ComposerProject {
-  readonly version: 11;
+  readonly version: 12;
   readonly lanes: readonly Lane[];
   readonly drumPatterns: readonly DrumPattern[];
   readonly playlist: readonly PlaylistEntry[];
@@ -198,7 +197,6 @@ export function parseComposerSection(value: unknown): ComposerSection {
     name: data.name.trim(),
     repeat,
     tracks: parseTracks({ ...data, version: 8 }),
-    drums: parseComposerDrums(data.drums),
     tonic: choice(data.tonic, projectTonics, 'tonic'),
     mode: choice(data.mode, projectModes, 'scale'),
     degrees: data.degrees.map((degree) =>
@@ -215,8 +213,14 @@ export function parseProject(value: unknown): ComposerProject {
   if (typeof value !== 'object' || value === null || Array.isArray(value))
     throw new RangeError('Project must be a JSON object.');
   const data = value as Record<string, unknown>;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(data.version as number))
-    throw new RangeError('This editor supports project versions 1–11.');
+  const version = data.version;
+  if (
+    typeof version !== 'number' ||
+    !Number.isInteger(version) ||
+    version < 1 ||
+    version > 12
+  )
+    throw new RangeError('This editor supports project versions 1–12.');
   if (
     typeof data.name !== 'string' ||
     !data.name.trim() ||
@@ -224,14 +228,7 @@ export function parseProject(value: unknown): ComposerProject {
   )
     throw new RangeError('Project name must contain 1–80 characters.');
   const sections =
-    data.version === 4 ||
-    data.version === 5 ||
-    data.version === 6 ||
-    data.version === 7 ||
-    data.version === 8 ||
-    data.version === 9 ||
-    data.version === 10 ||
-    data.version === 11
+    version >= 4
       ? data.sections
       : [
           {
@@ -247,24 +244,24 @@ export function parseProject(value: unknown): ComposerProject {
     sections.length > maxComposerSections
   )
     throw new RangeError(`Use 1–${maxComposerSections} sections.`);
-  const library = sections.map((section) => {
-    if (
-      (data.version === 4 ||
-        data.version === 5 ||
-        data.version === 6 ||
-        data.version === 7) &&
-      typeof section === 'object' &&
-      section !== null &&
-      !Array.isArray(section)
-    )
-      return parseComposerSection({
-        ...section,
-        tracks: parseTracks({ ...section, version: data.version }),
-      });
-    return parseComposerSection(section);
+  const legacyDrums: ComposerDrums[] = [];
+  const library = sections.map((section: unknown) => {
+    if (!section || typeof section !== 'object' || Array.isArray(section))
+      throw new RangeError('Section must be an object.');
+    if (version < 12)
+      legacyDrums.push(
+        parseComposerDrums('drums' in section ? section.drums : undefined),
+      );
+    else if ('drums' in section)
+      throw new RangeError('Use drum patterns instead of section drums.');
+    return version >= 4 && version <= 7
+      ? parseComposerSection({
+          ...section,
+          tracks: parseTracks({ ...section, version }),
+        })
+      : parseComposerSection(section);
   });
-  const patterns =
-    data.version === 10 || data.version === 11 ? data.drumPatterns : [];
+  const patterns = version >= 10 ? data.drumPatterns : [];
   if (!Array.isArray(patterns))
     throw new RangeError('Expected a drum pattern library.');
   const drumPatterns = patterns.map((pattern: unknown): DrumPattern => {
@@ -283,22 +280,43 @@ export function parseProject(value: unknown): ComposerProject {
       throw new RangeError('Library drum patterns must be enabled.');
     return { name: pattern.name.trim(), drums };
   });
+  // Preserve old placements, including muted grids, without linking future edits to a section.
+  const originalCount = drumPatterns.length;
+  const legacyBeats = legacyDrums.map((drums, i) => {
+    if (
+      !drums.enabled &&
+      JSON.stringify(drums) === JSON.stringify(defaultComposerDrums())
+    )
+      return null;
+    const pattern =
+      drumPatterns.push({
+        name: library[i].name.slice(0, 72) + ' · drums',
+        drums: { ...drums, enabled: true },
+      }) - 1;
+    return drums.enabled ? pattern : null;
+  });
   const entries =
-    data.version === 9 || data.version === 10 || data.version === 11
+    version >= 9
       ? data.playlist
       : library.map(({ repeat }, section) => ({ section, repeat }));
   if (!Array.isArray(entries)) throw new RangeError('Expected a playlist.');
-  const lanes = data.version === 11 ? parseLanes(data.lanes) : defaultLanes();
+  const lanes = version >= 11 ? parseLanes(data.lanes) : defaultLanes();
   const playlist = entries.map((entry: unknown): PlaylistEntry => {
     if (!entry || typeof entry !== 'object' || !('repeat' in entry))
       throw new RangeError('Invalid playlist entry.');
     const repeat = number(entry.repeat, 1, 16, 'Playlist repeats');
     if (!Number.isInteger(repeat))
       throw new RangeError('Playlist repeats must be integers.');
-    if (data.version === 11 && 'clips' in entry)
+    if (version >= 11 && 'clips' in entry)
       return {
         repeat,
-        clips: parseClips(entry.clips, lanes, library, drumPatterns.length),
+        clips: parseClips(
+          entry.clips,
+          lanes,
+          library,
+          originalCount,
+          version === 11 ? legacyBeats : undefined,
+        ),
       };
     if (!('section' in entry))
       throw new RangeError('Expected a section reference.');
@@ -315,17 +333,22 @@ export function parseProject(value: unknown): ComposerProject {
       pattern != null &&
       (typeof pattern !== 'number' ||
         !Number.isInteger(pattern) ||
-        !drumPatterns[pattern])
+        pattern < 0 ||
+        pattern >= originalCount)
     )
       throw new RangeError('Invalid drum pattern reference.');
-    const legacy = sectionEntry(section, repeat, pattern);
+    const legacy = sectionEntry(
+      section,
+      repeat,
+      pattern === undefined ? legacyBeats[section] : pattern,
+    );
     return {
       repeat,
       clips: parseClips(legacy.clips, lanes, library, drumPatterns.length),
     };
   });
   return {
-    version: 11,
+    version: 12,
     lanes,
     drumPatterns,
     name: data.name.trim(),
@@ -345,7 +368,6 @@ export function composerSection(section: ComposerSection) {
     tracks: section.tracks.map((track) =>
       composerTrack(track, chords, section.beatsPerChord, bars),
     ),
-    drums: section.drums.enabled ? [composerDrumTrack(section.drums)] : [],
   });
 }
 /** Section order and repeats compile directly to the existing pure arrangement. */
@@ -364,10 +386,8 @@ export function projectArrangement(project: ComposerProject) {
               ? parts[section].tracks
               : [parts[section].tracks[track]],
           ),
-          drums: drums.flatMap((clip) =>
-            'pattern' in clip
-              ? [composerDrumTrack(project.drumPatterns[clip.pattern].drums)]
-              : parts[clip.section].drums,
+          drums: drums.map(({ pattern }) =>
+            composerDrumTrack(project.drumPatterns[pattern].drums),
           ),
         }),
       };
@@ -395,9 +415,6 @@ export function projectCode(input: ComposerProject): string {
   const definitions = project.sections.map((section, index) => {
     const total = section.degrees.length * section.beatsPerChord;
     const bars = Math.ceil(total / 4);
-    const drumCode = section.drums.enabled
-      ? `  drums: [${trackCode(section.drums)}],\n`
-      : '';
     return `const section${index} = (() => {
 const chords = createProgression(${JSON.stringify(section.tonic)}, ${JSON.stringify(section.degrees)}, { mode: ${JSON.stringify(section.mode)} });
 ${section.tracks.map((track, trackIndex) => composerTrackCode(track, trackIndex, section.beatsPerChord, bars * 4 - total)).join('\n')}
@@ -405,7 +422,7 @@ return createSection({
   name: ${JSON.stringify(section.name)},
   bars: ${bars},
   tracks: [${section.tracks.map((_, trackIndex) => `track${trackIndex}`).join(', ')}],
-${drumCode}});
+});
 })();`;
   });
   return `import { createProgression, voiceLead, voiceChord, polyphony, timedStep, beats, bass, guitar, piano, createSection, createArrangement, createTiming, createDrumTrack, type Pitch } from './src/index.js';
@@ -422,10 +439,8 @@ ${project.playlist
         ? `...section${section}.tracks`
         : `section${section}.tracks[${track}]`,
     );
-    const beats = drums.map((clip) =>
-      'pattern' in clip
-        ? trackCode(project.drumPatterns[clip.pattern].drums)
-        : `...section${clip.section}.drums`,
+    const beats = drums.map(({ pattern }) =>
+      trackCode(project.drumPatterns[pattern].drums),
     );
     return `  { section: createSection({ name: ${JSON.stringify(name)}, bars: ${bars}, tracks: [${tracks.join(', ')}], drums: [${beats.join(', ')}] }), repeat: ${entry.repeat} },`;
   })

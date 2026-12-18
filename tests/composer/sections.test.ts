@@ -1,3 +1,4 @@
+import { defaultComposerDrums } from '../../src/composer/lib/drums.js';
 import { describe, expect, it } from 'vitest';
 import ts from 'typescript';
 import * as composition from '../../src/index.js';
@@ -35,9 +36,13 @@ describe('composer song sections', () => {
     expect(readProject(serializeProject(project))).toEqual(project);
   });
   it('pads sections individually and preserves independent keys, sounds, mutes, and drums', () => {
-    const section = exampleProject.sections[0];
+    const section = {
+      ...exampleProject.sections[0],
+      drums: defaultComposerDrums(),
+    };
     const project = parseProject({
       ...exampleProject,
+      version: 10,
       playlist: [
         { section: 0, repeat: 1 },
         { section: 1, repeat: 3 },
@@ -94,9 +99,15 @@ describe('composer song sections', () => {
   });
   it('migrates version-3 projects to one section without changing their musical recipe', () => {
     const part = exampleSongProject.sections[0];
-    const legacy = { ...part, version: 3, name: 'Legacy song', bpm: 120 };
+    const legacy = {
+      ...part,
+      drums: defaultComposerDrums(),
+      version: 3,
+      name: 'Legacy song',
+      bpm: 120,
+    };
     const migrated = parseProject(legacy);
-    expect(migrated.version).toBe(11);
+    expect(migrated.version).toBe(12);
     expect(migrated.sections).toEqual([
       { ...part, name: 'Legacy song', repeat: 1 },
     ]);

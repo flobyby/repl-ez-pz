@@ -179,14 +179,9 @@ export function renderArranger(
         clip: { kind: 'instrument', section, track },
       }),
     );
-    choices.drums.push({
-      name:
-        part.name + ' · section beat' + (part.drums.enabled ? '' : ' (off)'),
-      clip: { kind: 'drums', section },
-    });
   });
   project.drumPatterns.forEach((pattern, i) =>
-    choices.drums.unshift({
+    choices.drums.push({
       name: pattern.name,
       clip: { kind: 'drums', pattern: i },
     }),
