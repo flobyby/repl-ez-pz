@@ -16,7 +16,7 @@ available from the header.
 
 In **Compose**, choose a key, scale, instrument, tempo, voicing, spacing, and
 chords. Choose a root letter, accidental and chord type in each row. For
-B♭maj9, select **B**, **♭** and **Major 9**. Toggle **Roman numerals** to edit
+B♭maj9, select **B**, **♭** and **maj9**. Toggle **Roman numerals** to edit
 scale degrees directly. Changing the key transposes the progression.
 **Edit project JSON** provides an editable in-browser project definition: apply
 it to update the controls, or reset an unapplied draft. Playback uses a snapshot;

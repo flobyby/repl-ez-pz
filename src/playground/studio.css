@@ -271,6 +271,9 @@ main {
 .chord-row select:not(:last-of-type) {
   flex: 0 0 45px;
 }
+.chord-row .chord-type {
+  max-width: 90px;
+}
 .chord-row strong {
   font-size: 12px;
   color: var(--muted);
@@ -1467,7 +1470,7 @@ fieldset.track-settings {
 }
 #section-dialog #chord-inputs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
   gap: 10px 24px;
 }
 #section-dialog .track-settings > label {

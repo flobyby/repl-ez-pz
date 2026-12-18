@@ -77,9 +77,9 @@ export function mountComposer(
         <fieldset class="track-settings"><legend>Section settings</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">+ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Default repeats for new placements<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
         <div class="section-key">      <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
       <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
-        <div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
-              <div class="chord-heading"><h3>Chord progression</h3><button type="button" id="degree-view" aria-pressed="false">Roman numerals</button><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
+              <div class="chord-heading"><h3>Chords</h3><button type="button" id="degree-view" aria-pressed="false">Roman numerals</button><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Choose a root, accidental and chord type. Changing the key transposes the progression.</p>
+        <div class="timeline-heading"><div><p class="eyebrow">CHORD PROGRESSION</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
               <details class="editor-group"><summary>Instruments <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>One part of this section</legend><button type="button" id="preview-instrument">▶ Play instrument</button><label>Edit instrument<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">+ Add bass</button><button id="add-melody-track" type="button">+ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
       <label>Part name<input name="trackName" maxlength="80" /></label>
       <div class="field-pair"><label>Instrument<select name="instrument"></select></label><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label></div>
@@ -281,6 +281,14 @@ export function mountComposer(
         select.setAttribute('aria-label', `Chord ${index + 1} ${name}`);
         for (const value of options)
           select.add(new Option(label(value), value));
+        if (name === 'type') {
+          for (const option of select.options) {
+            const full = qualities[option.value as ChordChoice['quality']][0];
+            option.title = full;
+            option.setAttribute('aria-label', full);
+          }
+          select.className = 'chord-type';
+        }
         select.value = selected;
         select.addEventListener('input', () => change(select.value as T));
         row.append(select);
@@ -319,7 +327,7 @@ export function mountComposer(
           'type',
           choice.quality,
           Object.keys(qualities) as ChordChoice['quality'][],
-          (v) => qualities[v][0],
+          (v) => qualities[v][1] || 'maj',
           (quality) => setChoice({ quality }),
         );
       }
