@@ -250,3 +250,31 @@ it('stops only its own engine when another arrangement has started', async () =>
   second.stop();
   await vi.advanceTimersByTimeAsync(100);
 });
+
+it('can cancel a pending stop and finish at the end of a later pass', async () => {
+  vi.useFakeTimers();
+  const engine = mockEngine();
+  const onEnded = vi.fn();
+  let toggle!: (enabled: boolean) => void;
+  const arrangement = createArrangement([
+    { section: createSection({ name: 'Verse', bars: 1 }), repeat: 2 },
+  ]);
+  await playArrangement(arrangement, undefined, {
+    mode: 'once',
+    onEnded,
+    onLoopControl: (set) => {
+      toggle = set;
+    },
+  });
+  toggle(true);
+  engine.scheduler.now.mockReturnValue(10);
+  await vi.advanceTimersByTimeAsync(100);
+  toggle(false);
+  engine.scheduler.now.mockReturnValue(15.99);
+  await vi.advanceTimersByTimeAsync(100);
+  expect(onEnded).not.toHaveBeenCalled();
+  engine.scheduler.now.mockReturnValue(16);
+  await vi.advanceTimersByTimeAsync(100);
+  expect(onEnded).toHaveBeenCalledOnce();
+  expect(engine.stop).toHaveBeenCalledOnce();
+});

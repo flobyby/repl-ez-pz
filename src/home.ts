@@ -71,6 +71,7 @@ syncComposer = mountComposer(
   get('#composer'),
   player,
   get<HTMLButtonElement>('#play-song'),
+  get<HTMLButtonElement>('#loop-song'),
 );
 stop.addEventListener('click', () => {
   void player.stop();
@@ -172,6 +173,7 @@ function filter(): void {
 }
 search.addEventListener('input', filter);
 function show(view: 'composer' | 'demos'): void {
+  get('#loop-song').hidden = view !== 'composer';
   get('#play-song').hidden = view !== 'composer';
   get('#composer').hidden = view !== 'composer';
   get('#demo-browser').hidden = view !== 'demos';

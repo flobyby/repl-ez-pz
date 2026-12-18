@@ -15,6 +15,8 @@ export interface ArrangementPlaybackOptions {
   readonly mode?: 'loop' | 'once';
   /** Called after a one-shot arrangement finishes, but not after manual Stop. */
   readonly onEnded?: () => void;
+  /** Change looping during playback without restarting the current pass. */
+  readonly onLoopControl?: (setLoop: (enabled: boolean) => void) => void;
   readonly signal?: AbortSignal;
   /** Read the scheduler position in beats after playback starts. */
   readonly onClock?: (readBeat: () => number) => void;
@@ -73,8 +75,15 @@ export async function playArrangement(
   });
   if (options.signal?.aborted) return;
   // Strudel installs its mini-notation parser during initialization.
-  const pattern = toStrudelArrangement(checked, sound, options);
-  if (options.mode !== 'once' && !options.onClock) {
+  const duration = arrangementDurationInBeats(checked);
+  let end = options.mode === 'once' ? duration : Infinity;
+  // A live toggle must be able to restore events beyond the first pass.
+  const pattern = options.onLoopControl
+    ? toStrudelArrangement(checked, sound).filterWhen(
+        (time) => Number(time) >= 0 && Number(time) < end,
+      )
+    : toStrudelArrangement(checked, sound, options);
+  if (options.mode !== 'once' && !options.onClock && !options.onLoopControl) {
     pattern.play();
     return;
   }
@@ -87,8 +96,11 @@ export async function playArrangement(
     return;
   }
   options.onClock?.(() => engine.scheduler.now());
-  if (options.mode !== 'once') return;
-  const duration = arrangementDurationInBeats(checked);
+  if (options.mode !== 'once' && !options.onLoopControl) return;
+  options.onLoopControl?.((enabled) => {
+    const beat = Math.max(0, engine.scheduler.now());
+    end = enabled ? Infinity : (Math.floor(beat / duration) + 1) * duration;
+  });
   // Follow the audio clock, including suspended audio contexts. The pattern
   // itself excludes the next loop even when browser timers are delayed.
   // Keep this engine's reference so completion cannot stop a newer song.
@@ -98,7 +110,7 @@ export async function playArrangement(
       engine.stop();
       return;
     }
-    if (engine.scheduler.now() >= duration) {
+    if (engine.scheduler.now() >= end) {
       engine.stop();
       options.onEnded?.();
       return;

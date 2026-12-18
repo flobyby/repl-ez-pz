@@ -45,6 +45,7 @@ export function mountComposer(
   container: HTMLElement,
   player: PlaygroundPlayer,
   playSong: HTMLButtonElement,
+  loopSong: HTMLButtonElement,
 ): () => void {
   container.innerHTML = `
     <div class="composer-heading"><div><p class="eyebrow">YOUR MUSICAL SKETCHBOOK</p><h2>Start with a few chords.</h2></div><div class="project-actions"><button id="undo" title="Undo (Ctrl/⌘ Z)">Undo</button><button id="redo" title="Redo (Ctrl/⌘ Shift Z)">Redo</button><button id="new-project">New project</button><button id="save-project">Save project</button><button id="save-copy">Save as copy</button><button id="export-project">Export JSON ↓</button><button id="export-wav">Export WAV ↓</button><label class="file-button">Import JSON ↑<input id="import-project" type="file" accept=".json,application/json" /></label></div></div>
@@ -95,7 +96,7 @@ export function mountComposer(
       <div id="repl-panel"><div class="code-toolbar"><span>Paste into <a href="https://strudel.cc/" target="_blank" rel="noopener">strudel.cc ↗</a> and press Play</span><button id="copy-repl">Copy Strudel code</button></div><pre tabindex="0" aria-label="Strudel REPL code"><code id="repl-code"></code></pre></div>
       <div id="typescript-panel" hidden><div class="code-toolbar"><span>Save as composition.ts in the repository root</span><button id="copy-project-code">Copy TypeScript</button></div><pre tabindex="0" aria-label="Generated TypeScript"><code id="project-code"></code></pre></div>
       <div id="json-panel" hidden><p class="muted">Tweak the project definition, then apply it to update the controls and preview. TypeScript is generated from this project.</p><label for="project-json">Project JSON</label><textarea id="project-json" class="json-editor" spellcheck="false"></textarea><div class="json-actions"><button id="apply-json" class="primary">Apply JSON</button><button id="reset-json">Reset to controls</button></div></div>
-      </div><p class="field-help">4/4 song · plays sections in order and loops until stopped. Changes are heard on the next Play. A short rest completes the last bar when needed.</p>
+      </div><p class="field-help">4/4 song · Turn Loop off to finish after the current pass. Changes are heard on the next Play. A short rest completes the last bar when needed.</p>
     </div>`;
   const get = <T extends HTMLElement>(selector: string): T => {
     const node = container.querySelector<T>(selector);
@@ -908,6 +909,14 @@ export function mountComposer(
   }
   get('#preview-instrument').onclick = () =>
     playInstrument(activeSection, activeTrack);
+  let looping = true;
+  let changeLoop: ((enabled: boolean) => void) | undefined;
+  loopSong.addEventListener('click', () => {
+    looping = !looping;
+    loopSong.setAttribute('aria-pressed', String(looping));
+    loopSong.textContent = looping ? '↻ Loop on' : '↻ Loop off';
+    changeLoop?.(looping);
+  });
   function play(scope: 'song' | 'section'): void {
     if (!valid || (scope === 'song' && !project.playlist.length)) return;
     const snapshot = parseProject(
@@ -932,7 +941,25 @@ export function mountComposer(
         async play(context) {
           const { playArrangement } =
             await import('../arrangements/strudel.js');
+          let stopCursor: (() => void) | undefined;
+          function cleanup() {
+            stopCursor?.();
+            if (scope === 'song') changeLoop = undefined;
+          }
+          context?.signal.addEventListener('abort', cleanup, { once: true });
           await playArrangement(projectArrangement(snapshot), undefined, {
+            mode: scope === 'song' && !looping ? 'once' : 'loop',
+            onLoopControl:
+              scope === 'song'
+                ? (setLoop) => {
+                    changeLoop = setLoop;
+                    setLoop(looping);
+                  }
+                : undefined,
+            onEnded() {
+              cleanup();
+              context?.onEnded();
+            },
             signal: context?.signal,
             onClock(readBeat) {
               let frame = 0;
@@ -994,14 +1021,10 @@ export function mountComposer(
                   }
                 }
               }
-              context?.signal?.addEventListener(
-                'abort',
-                () => {
-                  cancelAnimationFrame(frame);
-                  clear();
-                },
-                { once: true },
-              );
+              stopCursor = () => {
+                cancelAnimationFrame(frame);
+                clear();
+              };
               tick();
             },
           });

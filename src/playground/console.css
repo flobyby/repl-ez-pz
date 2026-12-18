@@ -242,3 +242,22 @@ body
     text-align: center;
   }
 }
+#loop-song[aria-pressed='true'] {
+  background: var(--gold);
+}
+@media (max-width: 520px) {
+  .transport:has(#loop-song:not([hidden])) {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px;
+  }
+  .transport:has(#loop-song:not([hidden])) .transport-info {
+    flex: 1 1 85%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .transport-info p {
+    margin: 0;
+  }
+}

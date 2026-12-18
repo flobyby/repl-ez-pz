@@ -65,7 +65,9 @@ pitched clips. Shorter parts loop. Use **−/+** to repeat the column 1–16
 times and drag its header to move all its clips together. Older projects
 retain their song order and repeats on import.
 
-**Play whole song** follows the complete sequence and loops. **Play section**
+**Play whole song** loops by default. Switch **Loop** off before playing to
+play once, or during playback to finish the current pass. Switch it back on
+before the end to keep playing. The toggle applies only to studio song playback. **Play section**
 loops the selected phrase once per cycle, ignoring its song repeat count.
 All sections use **Song tempo**. Tracks restart at section boundaries.
 Correct invalid settings before switching parts. `exampleSongProject` in
