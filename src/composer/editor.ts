@@ -61,13 +61,13 @@ export function mountComposer(
           <button id="close-section" type="button">Close</button>
         </header>
         <p class="preview-status muted" role="status"></p><p id="section-error" class="error" role="alert"></p>
-        <fieldset class="track-settings"><legend>Section settings</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">＋ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Default repeats for new placements<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
+        <fieldset class="track-settings"><legend>Section settings</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">+ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Default repeats for new placements<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
         <div class="section-key">      <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
       <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
         <div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
-              <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
+              <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
-              <details class="editor-group"><summary>Instruments <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>One part of this section</legend><button type="button" id="preview-instrument">▶ Play instrument</button><label>Edit instrument<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="add-melody-track" type="button">＋ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
+              <details class="editor-group"><summary>Instruments <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>One part of this section</legend><button type="button" id="preview-instrument">▶ Play instrument</button><label>Edit instrument<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">+ Add bass</button><button id="add-melody-track" type="button">+ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
       <label>Part name<input name="trackName" maxlength="80" /></label>
       <div class="field-pair"><label>Instrument<select name="instrument"></select></label><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label></div>
       <div class="field-pair"><label>Voicing<select name="voicing"><option value="smooth">Smooth voice leading</option><option value="root">Root position</option><option value="bass">Bass · chord roots</option><option value="melody">Melody · own notes</option></select></label><label>Spacing<select name="spacing"><option value="closed">Closed</option><option value="drop2">Open · drop-2</option></select></label></div>
@@ -77,11 +77,11 @@ export function mountComposer(
       </dialog>
     </form>
     <details class="studio-fold sections-fold" open><summary>Sections</summary>
-      <div class="fold-body"><button type="button" id="new-section">＋ New section</button>
+      <div class="fold-body"><button type="button" id="new-section">+ New section</button>
             <p class="field-help">A section groups chords and instruments. Click to edit, or press + to add it with the selected beat.</p>
       <ul id="section-library" class="section-timeline" aria-label="Available sections"></ul></div></details>
     <details class="studio-fold drums-fold"><summary>Drum patterns</summary>
-      <div class="fold-body groove-library"><button type="button" id="new-pattern">＋ New pattern</button>
+      <div class="fold-body groove-library"><button type="button" id="new-pattern">+ New pattern</button>
             <div id="grooves"></div>
       <label>Drums for new sections in the playlist<select id="next-groove"></select></label>
       <p class="field-help">Choose a groove, then add a section to place both together. Drag a pattern onto a playlist column to replace its drums.</p></div></details>

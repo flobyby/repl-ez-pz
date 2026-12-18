@@ -13,6 +13,7 @@ import {
 } from './playground/lib/player.js';
 import { mountComposer } from './composer/editor.js';
 import './playground/studio.css';
+import './playground/console.css';
 
 const modules = import.meta.glob<{ default: Song }>('./songs/*.ts', {
   eager: true,

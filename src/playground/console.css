@@ -1,0 +1,249 @@
+/* Studio console */
+:root {
+  --ink: #1b1933;
+  --green: #4537af;
+  --muted: #56546b;
+  --border: #b6b3be;
+  --gold: #ffda55;
+  --mint: #58e6bf;
+  --coral: #ff9078;
+  --violet: #bba8ff;
+  --key-shadow: 0 3px var(--ink);
+  color: var(--ink);
+}
+body {
+  background:
+    radial-gradient(#22204321 0.8px, transparent 1px) 0 0 / 14px 14px,
+    #f5f3ed;
+}
+.site-header,
+.transport {
+  color: white;
+  background: var(--ink);
+  border: 0;
+}
+.site-header {
+  padding-block: 14px;
+}
+.site-header a {
+  color: white;
+  font-weight: 700;
+}
+.brand span,
+.transport-info .eyebrow {
+  color: var(--gold);
+}
+.brand small {
+  color: #ded8fd;
+}
+.brand::before {
+  content: '';
+  width: 35px;
+  height: 32px;
+  margin-right: 10px;
+  background:
+    linear-gradient(var(--mint) 0 0) left center / 6px 40%,
+    linear-gradient(var(--violet) 0 0) 33% center / 6px 80%,
+    linear-gradient(var(--coral) 0 0) 66% center / 6px 100%,
+    linear-gradient(var(--gold) 0 0) right center / 6px 55%;
+  background-repeat: no-repeat;
+}
+.site-header nav button {
+  background: var(--gold);
+  border-color: transparent;
+}
+.workspace-tabs {
+  gap: 0;
+  margin: 20px 0 16px;
+  border-bottom: 2px solid var(--ink);
+}
+.workspace-tabs button {
+  color: var(--ink);
+  padding: 10px clamp(8px, 2vw, 24px);
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+  background: white;
+}
+.workspace-tabs button + button {
+  border-left: 0;
+}
+.workspace-tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--mint);
+  border-color: var(--ink);
+}
+h2,
+.eyebrow,
+.studio-fold summary {
+  font-family: inherit;
+  font-weight: 700;
+}
+h2 {
+  letter-spacing: -0.045em;
+}
+.eyebrow,
+.transport-info,
+.brand small {
+  font-family: ui-monospace, monospace;
+}
+body
+  :is(
+    button,
+    input,
+    select,
+    textarea,
+    .file-button,
+    dialog,
+    .studio-fold,
+    summary,
+    .composer-heading,
+    .transport,
+    .section-timeline,
+    .section-timeline li,
+    .editor-group,
+    .source-panel,
+    .groove-library,
+    .arrange-grid > div
+  ) {
+  border-radius: 2px;
+}
+.composer-heading,
+.project-library,
+.studio-fold {
+  border: 2px solid var(--ink);
+}
+.composer-heading {
+  background: var(--gold);
+  padding: 18px 20px;
+}
+.composer-heading .eyebrow {
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.composer-heading h2 {
+  font-size: clamp(22px, 2.2vw, 30px);
+}
+.project-library {
+  border-top: 0;
+  background: #fffdf8;
+  box-shadow: var(--key-shadow);
+}
+.project-actions {
+  max-width: 760px;
+}
+.project-actions :is(button, .file-button),
+.fold-body > button,
+.transport > button {
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--key-shadow);
+  background: white;
+  color: var(--ink);
+}
+.project-actions #save-project,
+#play-song {
+  background: var(--mint);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.project-actions #export-wav {
+  background: var(--violet);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.project-actions :is(#save-project, #export-wav):hover {
+  color: white;
+  background: var(--ink);
+}
+.project-basics input {
+  border: 1.5px solid var(--ink);
+  font-weight: 700;
+}
+.studio-fold {
+  box-shadow: var(--key-shadow);
+  margin-bottom: 16px;
+}
+.sections-fold {
+  --fold-color: var(--violet);
+}
+.drums-fold {
+  --fold-color: var(--coral);
+}
+.playlist-fold {
+  --fold-color: var(--mint);
+}
+.studio-fold > summary {
+  padding: 12px 18px;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+.studio-fold[open] > summary {
+  border-radius: 0;
+  border-bottom: 2px solid var(--ink);
+}
+.studio-fold > summary::after {
+  content: '';
+  float: right;
+  width: 42px;
+  height: 16px;
+  margin-top: 5px;
+  background: repeating-linear-gradient(
+    115deg,
+    transparent 0 4px,
+    var(--ink) 4px 8px
+  );
+}
+.arrange-grid .section {
+  --lane: #ded4ff;
+}
+.arrange-grid .instrument {
+  --lane: #ffecab;
+}
+.arrange-grid .drums {
+  --lane: #ffd2c8;
+}
+.arrange-grid .row-head {
+  border-left: 6px solid color-mix(in srgb, var(--lane), var(--ink) 35%);
+}
+.transport {
+  box-shadow:
+    0 4px var(--violet),
+    0 8px 18px #19173230;
+}
+.transport-dot.playing {
+  background: var(--mint);
+  box-shadow: 0 0 10px var(--mint);
+}
+.transport #stop:enabled {
+  background: var(--coral);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  :is(.project-actions, .transport, .site-header, .workspace-tabs)
+    button:enabled:hover,
+  .file-button:hover,
+  .fold-body > button:hover,
+  .studio-fold > summary:hover {
+    filter: brightness(0.94);
+  }
+}
+:is(.project-actions, .transport, .fold-body) > button:enabled:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+#section-library,
+#section-timeline,
+#section-dialog,
+#section-library li,
+#section-library button {
+  border-radius: 2px;
+}
+@media (max-width: 700px) {
+  .composer-heading .project-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .project-actions .file-button {
+    text-align: center;
+  }
+}
