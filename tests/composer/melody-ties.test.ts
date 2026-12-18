@@ -94,7 +94,7 @@ describe('melody ties', () => {
       ...exampleWeightedMelodyProject,
       version: 7,
     });
-    expect(project.version).toBe(10);
+    expect(project.version).toBe(11);
     expect(project.sections[0].tracks[2].melodyTies).toEqual([
       false,
       false,

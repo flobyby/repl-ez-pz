@@ -1,4 +1,14 @@
 import {
+  columnPlan,
+  defaultLanes,
+  parseClips,
+  parseLanes,
+  sectionEntry,
+  type Lane,
+  type PlaylistEntry,
+} from './lanes.js';
+export type { PlaylistEntry } from './lanes.js';
+import {
   defaultComposerDrums,
   parseComposerDrums,
   composerDrumTrack,
@@ -36,15 +46,9 @@ export interface DrumPattern {
   readonly name: string;
   readonly drums: ComposerDrums;
 }
-export interface PlaylistEntry {
-  /** Omitted uses the section's drums. Null silences them. */
-  readonly drumPattern?: number | null;
-  /** Index in the project's reusable section library. */
-  readonly section: number;
-  readonly repeat: number;
-}
 export interface ComposerProject {
-  readonly version: 10;
+  readonly version: 11;
+  readonly lanes: readonly Lane[];
   readonly drumPatterns: readonly DrumPattern[];
   readonly playlist: readonly PlaylistEntry[];
   readonly name: string;
@@ -228,8 +232,8 @@ export function parseProject(value: unknown): ComposerProject {
   if (typeof value !== 'object' || value === null || Array.isArray(value))
     throw new RangeError('Project must be a JSON object.');
   const data = value as Record<string, unknown>;
-  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(data.version as number))
-    throw new RangeError('This editor supports project versions 1–10.');
+  if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(data.version as number))
+    throw new RangeError('This editor supports project versions 1–11.');
   if (
     typeof data.name !== 'string' ||
     !data.name.trim() ||
@@ -243,7 +247,8 @@ export function parseProject(value: unknown): ComposerProject {
     data.version === 7 ||
     data.version === 8 ||
     data.version === 9 ||
-    data.version === 10
+    data.version === 10 ||
+    data.version === 11
       ? data.sections
       : [
           {
@@ -275,7 +280,8 @@ export function parseProject(value: unknown): ComposerProject {
       });
     return parseComposerSection(section);
   });
-  const patterns = data.version === 10 ? data.drumPatterns : [];
+  const patterns =
+    data.version === 10 || data.version === 11 ? data.drumPatterns : [];
   if (!Array.isArray(patterns))
     throw new RangeError('Expected a drum pattern library.');
   const drumPatterns = patterns.map((pattern: unknown): DrumPattern => {
@@ -295,40 +301,49 @@ export function parseProject(value: unknown): ComposerProject {
     return { name: pattern.name.trim(), drums };
   });
   const entries =
-    data.version === 9 || data.version === 10
+    data.version === 9 || data.version === 10 || data.version === 11
       ? data.playlist
       : library.map(({ repeat }, section) => ({ section, repeat }));
   if (!Array.isArray(entries)) throw new RangeError('Expected a playlist.');
+  const lanes = data.version === 11 ? parseLanes(data.lanes) : defaultLanes();
   const playlist = entries.map((entry: unknown): PlaylistEntry => {
-    if (
-      !entry ||
-      typeof entry !== 'object' ||
-      !('section' in entry) ||
-      !('repeat' in entry)
-    )
+    if (!entry || typeof entry !== 'object' || !('repeat' in entry))
       throw new RangeError('Invalid playlist entry.');
+    const repeat = number(entry.repeat, 1, 16, 'Playlist repeats');
+    if (!Number.isInteger(repeat))
+      throw new RangeError('Playlist repeats must be integers.');
+    if (data.version === 11 && 'clips' in entry)
+      return {
+        repeat,
+        clips: parseClips(entry.clips, lanes, library, drumPatterns.length),
+      };
+    if (!('section' in entry))
+      throw new RangeError('Expected a section reference.');
     const section = number(
       entry.section,
       0,
       library.length - 1,
       'Section index',
     );
-    const repeat = number(entry.repeat, 1, 16, 'Playlist repeats');
-    if (!Number.isInteger(section) || !Number.isInteger(repeat))
-      throw new RangeError('Section index and repeats must be integers.');
-    if (data.version === 10 && 'drumPattern' in entry) {
-      const id = entry.drumPattern;
-      if (
-        id !== null &&
-        (typeof id !== 'number' || !Number.isInteger(id) || !drumPatterns[id])
-      )
-        throw new RangeError('Invalid drum pattern reference.');
-      return { section, repeat, drumPattern: id };
-    }
-    return { section, repeat };
+    if (!Number.isInteger(section))
+      throw new RangeError('Section index must be an integer.');
+    const pattern = 'drumPattern' in entry ? entry.drumPattern : undefined;
+    if (
+      pattern != null &&
+      (typeof pattern !== 'number' ||
+        !Number.isInteger(pattern) ||
+        !drumPatterns[pattern])
+    )
+      throw new RangeError('Invalid drum pattern reference.');
+    const legacy = sectionEntry(section, repeat, pattern);
+    return {
+      repeat,
+      clips: parseClips(legacy.clips, lanes, library, drumPatterns.length),
+    };
   });
   return {
-    version: 10,
+    version: 11,
+    lanes,
     drumPatterns,
     name: data.name.trim(),
     bpm: number(data.bpm, 40, 240, 'Tempo'),
@@ -352,19 +367,28 @@ export function composerSection(section: ComposerSection) {
 }
 /** Section order and repeats compile directly to the existing pure arrangement. */
 export function projectArrangement(project: ComposerProject) {
+  const parts = project.sections.map(composerSection);
   return createArrangement(
-    project.playlist.map(({ section, repeat, drumPattern }) => ({
-      section: composerSection({
-        ...project.sections[section],
-        drums:
-          drumPattern === undefined
-            ? project.sections[section].drums
-            : drumPattern === null
-              ? defaultComposerDrums()
-              : project.drumPatterns[drumPattern].drums,
-      }),
-      repeat,
-    })),
+    project.playlist.map((entry) => {
+      const { name, bars, instruments, drums } = columnPlan(project, entry);
+      return {
+        repeat: entry.repeat,
+        section: createSection({
+          name,
+          bars,
+          tracks: instruments.flatMap(({ section, track }) =>
+            track === undefined
+              ? parts[section].tracks
+              : [parts[section].tracks[track]],
+          ),
+          drums: drums.flatMap((clip) =>
+            'pattern' in clip
+              ? [composerDrumTrack(project.drumPatterns[clip.pattern].drums)]
+              : parts[clip.section].drums,
+          ),
+        }),
+      };
+    }),
     createTiming(project.bpm),
   );
 }
@@ -408,16 +432,44 @@ const projectName = ${JSON.stringify(project.name)};
 ${definitions.join('\n\n')}
 const arrangement = createArrangement([
 ${project.playlist
-  .map(({ section, repeat, drumPattern }) => {
-    const base = `section${section}`;
-    const part =
-      drumPattern === undefined
-        ? base
-        : `createSection({ ...${base}, drums: [${drumPattern === null ? '' : trackCode(project.drumPatterns[drumPattern].drums)}] })`;
-    return `  { section: ${part}, repeat: ${repeat} },`;
+  .map((entry) => {
+    const { name, bars, instruments, drums } = columnPlan(project, entry);
+    const tracks = instruments.map(({ section, track }) =>
+      track === undefined
+        ? `...section${section}.tracks`
+        : `section${section}.tracks[${track}]`,
+    );
+    const beats = drums.map((clip) =>
+      'pattern' in clip
+        ? trackCode(project.drumPatterns[clip.pattern].drums)
+        : `...section${clip.section}.drums`,
+    );
+    return `  { section: createSection({ name: ${JSON.stringify(name)}, bars: ${bars}, tracks: [${tracks.join(', ')}], drums: [${beats.join(', ')}] }), repeat: ${entry.repeat} },`;
   })
   .join('\n')}
 ], createTiming(${project.bpm}));
 await playArrangement(arrangement);
 `;
+}
+
+/** Audition a single part even when muted in the mix. */
+export function instrumentPreview(
+  project: ComposerProject,
+  section: number,
+  track: number,
+) {
+  const part = composerSection(project.sections[section]);
+  const source = part.tracks[track];
+  return createArrangement(
+    [
+      {
+        section: createSection({
+          name: source.name,
+          bars: part.bars,
+          tracks: [{ ...source, muted: false }],
+        }),
+      },
+    ],
+    createTiming(project.bpm),
+  );
 }

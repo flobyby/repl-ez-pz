@@ -102,7 +102,7 @@ describe('independent melody tracks', () => {
   it('migrates version-5 rhythms without altering existing playback', () => {
     const legacy = { ...exampleRhythmProject, version: 5 };
     const migrated = parseProject(legacy);
-    expect(migrated.version).toBe(10);
+    expect(migrated.version).toBe(11);
     expect(migrated.sections[0].tracks[1].rhythm).toEqual([
       false,
       true,

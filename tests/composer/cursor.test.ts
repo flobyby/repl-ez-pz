@@ -1,3 +1,4 @@
+import { sectionEntry } from '../../src/composer/lib/lanes.js';
 import { expect, it } from 'vitest';
 import {
   examplePlaybackCursor,
@@ -21,10 +22,7 @@ it('counts padded bars and resets at repeats and section boundaries', () => {
   const part = exampleProject.sections[0];
   const cursor = createPlaybackCursor({
     ...exampleProject,
-    playlist: [
-      { section: 0, repeat: 2 },
-      { section: 1, repeat: 1 },
-    ],
+    playlist: [sectionEntry(0, 2), sectionEntry(1, 1)],
     sections: [{ ...part, degrees: ['I'], beatsPerChord: 2, repeat: 2 }, part],
   });
   expect(cursor(2, 0)?.chord).toBe(1);

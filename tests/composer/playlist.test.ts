@@ -26,7 +26,7 @@ it('shares edits across placements with independent repeats and omits unused sec
     ['Chorus', 1],
     ['Changed', 1],
   ]);
-  expect(projectCode(project)).toContain('section: section0, repeat: 1');
+  expect(projectCode(project)).toContain('...section0.tracks');
   expect(createPlaybackCursor(project)(40, 0)?.section).toBe(2);
   expect(readProject(serializeProject(project))).toEqual(project);
 });
@@ -54,16 +54,22 @@ it('assigns drums per placement and preserves references through JSON', () => {
   const arrangement = projectArrangement(project);
   expect(arrangement.entries[0].section.drums).toHaveLength(0);
   expect(arrangement.entries[2].section.drums).toHaveLength(1);
-  expect(projectCode(project)).toContain(
-    '...section0, drums: [createDrumTrack',
-  );
+  expect(projectCode(project)).toContain('drums: [createDrumTrack');
   expect(() =>
     parseProject({
       ...project,
       playlist: [{ section: 0, repeat: 1, drumPattern: 1 }],
     }),
   ).toThrow('reference');
-  const legacy = parseProject({ ...song, version: 9 });
+  const legacy = parseProject({
+    ...song,
+    version: 9,
+    playlist: [
+      { section: 0, repeat: 2 },
+      { section: 1, repeat: 1 },
+      { section: 0, repeat: 1 },
+    ],
+  });
   expect(legacy.drumPatterns).toEqual([]);
   expect(legacy.playlist).toEqual(song.playlist);
 });

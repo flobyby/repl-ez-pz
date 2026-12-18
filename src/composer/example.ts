@@ -1,3 +1,4 @@
+import { lane } from './lib/lanes.js';
 import { createPlaybackCursor } from './lib/cursor.js';
 import { ProjectHistory } from './lib/history.js';
 import { parseProjectLibrary } from './lib/library.js';
@@ -178,5 +179,21 @@ export const exampleDrumPlaylist = parseProject({
     { section: 0, repeat: 2, drumPattern: null },
     { section: 1, repeat: 1 },
     { section: 0, repeat: 1, drumPattern: 0 },
+  ],
+});
+
+/** Layer two individual instruments with the same groove in a single column. */
+export const exampleLayeredProject = parseProject({
+  ...exampleDrumPlaylist,
+  lanes: [lane('instrument'), lane('instrument'), lane('drums')],
+  playlist: [
+    {
+      repeat: 2,
+      clips: [
+        { kind: 'instrument', section: 0, track: 0 },
+        { kind: 'instrument', section: 0, track: 1 },
+        { kind: 'drums', pattern: 0 },
+      ],
+    },
   ],
 });

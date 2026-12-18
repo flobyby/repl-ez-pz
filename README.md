@@ -36,7 +36,7 @@ Saving is explicit; there is no cloud sync or automatic project opening.
 **Export JSON / Import JSON** transfers one portable song between browsers.
 Imported songs become unsaved projects and cannot overwrite the previously
 open library entry. Imports are validated before replacing the composition.
-Version-10 projects store an ordered playlist and a library of
+Version-11 projects store an ordered playlist and a library of
 1–16 reusable sections, each with 1–8 pitched tracks and an optional drum track.
 Version-1/2/3 files and browser saves migrate into a single section, preserving
 the original musical recipe; version-1 projects receive disabled drums.
@@ -45,27 +45,25 @@ version-5 rhythm patterns are preserved. Older tracks receive an inactive
 default melody. Version-6 melodies migrate with equal length weights; older melodies
 migrate with ties disabled.
 
-Expand **Sections**, **Drums**, or **Tracklist · Song playlist** to work on each part.
-Click a section tile to edit and preview it. **Play drums** loops the current
-grid at song tempo, including unsaved edits. Press Play again after editing.
-Stop or close the preview dialog to end its loop.
+Create a section, then open its **Instruments** panel to add bass or melody.
+Use **Play instrument** to hear the selected part alone, including unsaved edits.
+You can also press **Listen** in the instrument library. Replay after editing.
 
-**New section** and **Duplicate** add independent parts to **Sections**.
-Drag a section into the **Song playlist** or press **+** to append it.
-Editing a section updates every placement. Each placement starts with the
-section’s default repeats and has its own **−/+** controls (1–16).
-Drag placements or use the arrows to reorder them. **×** removes one placement.
-Remove all uses before deleting a library section. An empty playlist still
-allows section previews and project saves. Earlier projects retain their
-original song order and repeat counts on import.
+Drag a section into the playlist or press **+** to append it with the selected
+drums. Creating a section leaves the playlist unchanged. Add as many rows as
+you need and use the cell menus or drag clips into place.
 
-The **Chords** and **Drums** rows share playlist columns. Use **New pattern**
-to start with the selected section’s drum settings, edit the groove, and save it.
-Choose a pattern before adding a section to place both together. Drag a saved
-pattern onto a column or use its drum menu to change just that placement.
-Choose **Section drums** to follow the original section or **No drums** for silence.
-Editing a named pattern changes every placement that uses it. Section preview
-uses the original drums. Play the whole song to hear placement overrides.
+- A **section** row plays the section’s pitched instruments together.
+- An **instrument** row plays one part from a section. Use several rows to
+  layer parts from different sections.
+- A **drums** row plays linked section drums or a reusable pattern.
+  Use **New pattern** to make a variation and **Play drums** to preview it.
+
+Editing a source updates every use. Use **M** to mute a row and **S** to solo it.
+Each column lasts as long as its longest pitched clip, or one bar without
+pitched clips. Shorter parts loop. Use **−/+** to repeat the column 1–16
+times and drag its header to move all its clips together. Older projects
+retain their song order and repeats on import.
 
 **Play whole song** follows the complete sequence and loops. **Play section**
 loops the selected phrase once per cycle, ignoring its song repeat count.

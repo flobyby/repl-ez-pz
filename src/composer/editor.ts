@@ -1,3 +1,12 @@
+import { renderArranger, type Drag } from './arranger.js';
+import {
+  lane,
+  defaultLanes,
+  sectionEntry,
+  type Clip,
+  type Lane,
+} from './lib/lanes.js';
+import { instrumentPreview } from './lib/project.js';
 import { drumPreview } from './lib/drums.js';
 import { createPlaybackCursor } from './lib/cursor.js';
 import { ProjectHistory } from './lib/history.js';
@@ -55,11 +64,11 @@ export function mountComposer(
         <fieldset class="track-settings"><legend>Section settings</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">＋ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Default repeats for new placements<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
         <div class="section-key">      <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
       <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
-        </div><div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
+        <div class="timeline-heading"><div><p class="eyebrow">THE PHRASE</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
               <div class="chord-heading"><h3>Chord progression</h3><button id="add-chord" type="button">＋ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Uppercase = major, lowercase = minor. Try ii7 · V7 · Imaj7. Smooth voicing uses equal voice counts.</p>
-              <details class="editor-group"><summary>Tracklist <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>Pitched tracks</legend><label>Edit track<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="add-melody-track" type="button">＋ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
-      <label>Track name<input name="trackName" maxlength="80" /></label>
+              <details class="editor-group"><summary>Instruments <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>One part of this section</legend><button type="button" id="preview-instrument">▶ Play instrument</button><label>Edit instrument<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">＋ Add bass</button><button id="add-melody-track" type="button">＋ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
+      <label>Part name<input name="trackName" maxlength="80" /></label>
       <div class="field-pair"><label>Instrument<select name="instrument"></select></label><label>Root octave<input name="octave" type="number" min="2" max="5" step="1" /></label></div>
       <div class="field-pair"><label>Voicing<select name="voicing"><option value="smooth">Smooth voice leading</option><option value="root">Root position</option><option value="bass">Bass · chord roots</option><option value="melody">Melody · own notes</option></select></label><label>Spacing<select name="spacing"><option value="closed">Closed</option><option value="drop2">Open · drop-2</option></select></label></div>
       <div class="field-pair"><label>Volume<input name="gain" type="number" min="0" max="1" step="any" /></label><label class="track-mute"><input name="muted" type="checkbox" /> Mute track</label></div><p class="field-help">Tracks share the progression and timing. Bass voicing plays chord roots.</p><div id="pitched-rhythm-controls"><div class="rhythm-heading"><label>Steps per chord<select id="rhythm-size"></select></label><div class="track-actions"><button id="rhythm-hold" type="button">Sustain</button><button id="rhythm-pulse" type="button">Four pulses</button><button id="rhythm-offbeat" type="button">Offbeats</button></div></div><div id="track-rhythm" class="track-rhythm" role="group" aria-label="Pitched track rhythm"></div><p class="field-help">Each chord is divided equally. Active steps retrigger the notes; empty steps are rests. The rhythm repeats for every chord.</p></div></fieldset></details>
@@ -69,15 +78,16 @@ export function mountComposer(
     </form>
     <details class="studio-fold sections-fold" open><summary>Sections</summary>
       <div class="fold-body"><button type="button" id="new-section">＋ New section</button>
-            <p class="field-help">Select a section to edit every use. Drag it into the playlist or press + to append it.</p>
+            <p class="field-help">A section groups chords and instruments. Click to edit, or press + to add it with the selected beat.</p>
       <ul id="section-library" class="section-timeline" aria-label="Available sections"></ul></div></details>
-    <details class="studio-fold drums-fold"><summary>Drums</summary>
+    <details class="studio-fold drums-fold"><summary>Drum patterns</summary>
       <div class="fold-body groove-library"><button type="button" id="new-pattern">＋ New pattern</button>
             <div id="grooves"></div>
       <label>Drums for new sections in the playlist<select id="next-groove"></select></label>
       <p class="field-help">Choose a groove, then add a section to place both together. Drag a pattern onto a playlist column to replace its drums.</p></div></details>
-    <details class="studio-fold playlist-fold" open><summary>Tracklist · Song playlist</summary>
-      <div class="fold-body"><p id="song-length" class="muted"></p><div class="song-lanes"><div class="lane-labels" aria-hidden="true"><span>Chords</span><span>Drums</span></div><ol id="section-timeline" class="section-timeline" aria-label="Song section order"></ol></div>
+    <details class="studio-fold playlist-fold" open><summary>Arrangement</summary>
+      <div class="fold-body"><p id="song-length" class="muted"></p><p class="field-help">Columns play left to right. Stack rows to play together. Section plays all its instruments, Instrument plays one part, and Drums plays a beat. Short clips loop to fill the longest part. M mutes a row and S solos it.</p>
+      <div id="section-timeline" tabindex="0" aria-label="Arrangement tracks"></div>
       <button id="preview-project" class="primary" type="submit" form="composer-form">▶ Play whole song</button></div></details>
       <button id="toggle-code" class="code-disclosure" type="button" aria-expanded="false" aria-controls="project-code-area">Show code and JSON <span>⌄</span></button><div id="project-code-area" hidden>
       <div class="code-tabs" role="group" aria-label="Project code view"><button id="show-typescript" aria-pressed="true">Generated TypeScript</button><button id="show-json" aria-pressed="false">Edit project JSON</button></div>
@@ -272,6 +282,8 @@ export function mountComposer(
     get('#section-error').textContent = error.textContent;
     const { phase, id } = player.state;
     const playing = phase === 'playing';
+    get<HTMLButtonElement>('#preview-instrument').disabled =
+      !valid || player.busy;
     get<HTMLButtonElement>('#preview-drums').disabled = player.busy;
     for (const button of container.querySelectorAll<HTMLButtonElement>(
       '.stop-preview',
@@ -404,23 +416,6 @@ export function mountComposer(
     select.value = value;
     if (select.selectedIndex < 0) select.selectedIndex = 0;
   }
-  function withGroove(entry: PlaylistEntry, value: string): PlaylistEntry {
-    const { section, repeat } = entry;
-    return value === 'default'
-      ? { section, repeat }
-      : {
-          section,
-          repeat,
-          drumPattern: value === 'off' ? null : Number(value),
-        };
-  }
-  function assign(position: number, value: string) {
-    setPlaylist(
-      project.playlist.map((entry, i) =>
-        i === position ? withGroove(entry, value) : entry,
-      ),
-    );
-  }
   function editGroove(index?: number) {
     if (!valid) return;
     const patterns = [...project.drumPatterns];
@@ -458,8 +453,8 @@ export function mountComposer(
       const remove = document.createElement('button');
       remove.textContent = '×';
       remove.setAttribute('aria-label', 'Delete ' + name);
-      remove.disabled = project.playlist.some(
-        (entry) => entry.drumPattern === index,
+      remove.disabled = project.playlist.some((entry) =>
+        entry.clips.some((c) => c && 'pattern' in c && c.pattern === index),
       );
       remove.title = remove.disabled
         ? 'Remove this pattern from the playlist first'
@@ -467,10 +462,10 @@ export function mountComposer(
       remove.onclick = () => {
         if (!valid) return;
         const drumPatterns = project.drumPatterns.filter((_, i) => i !== index);
-        const playlist = project.playlist.map((entry) =>
-          typeof entry.drumPattern === 'number' && entry.drumPattern > index
-            ? { ...entry, drumPattern: entry.drumPattern - 1 }
-            : entry,
+        const playlist = mapClips((c) =>
+          'pattern' in c && c.pattern > index
+            ? { ...c, pattern: c.pattern - 1 }
+            : c,
         );
         project = parseProject({ ...project, drumPatterns, playlist });
         nextGroove.selectedIndex = 0;
@@ -481,160 +476,110 @@ export function mountComposer(
       grooves.append(chip);
     });
   }
-  let drag:
-    { source: 'library' | 'playlist' | 'drums'; index: number } | undefined;
-  function setPlaylist(playlist: readonly PlaylistEntry[]) {
+  let drag: Drag | undefined;
+  function mapClips(transform: (clip: Clip) => Clip) {
+    return project.playlist.map((entry) => ({
+      ...entry,
+      clips: entry.clips.map((c) => c && transform(c)),
+    }));
+  }
+  function changeArrangement(
+    lanes: readonly Lane[],
+    playlist: readonly PlaylistEntry[],
+  ) {
     if (!valid) return;
     history.endGroup();
-    project = parseProject({ ...project, playlist });
+    project = parseProject({ ...project, lanes, playlist });
     render();
     history.endGroup();
   }
-  function place(
-    source: 'library' | 'playlist',
-    index: number,
-    target: number,
-  ) {
-    const list = [...project.playlist];
-    const entry =
-      source === 'library'
-        ? withGroove(
-            { section: index, repeat: project.sections[index].repeat },
-            nextGroove.value,
-          )
-        : list.splice(index, 1)[0];
-    list.splice(target, 0, entry);
-    setPlaylist(list);
+  function append(section: number, position: number) {
+    const lanes = [...project.lanes];
+    const playlist = project.playlist.map((e) => ({
+      ...e,
+      clips: [...e.clips],
+    }));
+    const clips: (Clip | null)[] = lanes.map(() => null);
+    const put = (clip: Clip) => {
+      let row = lanes.findIndex((l) => l.kind === clip.kind);
+      if (row < 0) {
+        row = lanes.push(lane(clip.kind)) - 1;
+        playlist.forEach((e) => e.clips.push(null));
+      }
+      clips[row] = clip;
+    };
+    put({ kind: 'section', section });
+    if (nextGroove.value !== 'off')
+      put(
+        nextGroove.value === 'default'
+          ? { kind: 'drums', section }
+          : { kind: 'drums', pattern: Number(nextGroove.value) },
+      );
+    playlist.splice(position, 0, {
+      repeat: project.sections[section].repeat,
+      clips,
+    });
+    changeArrangement(lanes, playlist);
+    if (position === playlist.length - 1)
+      timeline.scrollLeft = timeline.scrollWidth;
   }
-  timeline.addEventListener('dragover', (event) => {
-    if (!drag || !valid) return;
-    event.preventDefault();
-    timeline.classList.add('receiving');
-  });
-  timeline.addEventListener('drop', (event) => {
-    if (!drag) return;
-    event.preventDefault();
-    const tile =
-      event.target instanceof Element ? event.target.closest('li') : null;
-    const target = tile
-      ? Array.from(timeline.children).indexOf(tile)
-      : project.playlist.length;
-    timeline.classList.remove('receiving');
-    if (drag.source === 'drums') {
-      if (tile) assign(target, String(drag.index));
-      else nextGroove.value = String(drag.index);
-    } else place(drag.source, drag.index, target);
-    drag = undefined;
-  });
+  function editClip(clip: Clip) {
+    if ('pattern' in clip) {
+      editGroove(clip.pattern);
+      return;
+    }
+    selectSection(clip.section);
+    sectionDialog.showModal();
+    if (clip.kind === 'instrument') {
+      activeTrack = clip.track;
+      fillTrack();
+      render();
+      get<HTMLDetailsElement>('.editor-group').open = true;
+      trackSelect.focus();
+    }
+    if (clip.kind === 'drums') get('#open-drum-machine').click();
+  }
   function renderSections(): void {
     renderGrooves();
     sectionSelect.replaceChildren();
     palette.replaceChildren();
-    timeline.replaceChildren();
-    function tile(sectionIndex: number, position?: number) {
-      const section = project.sections[sectionIndex];
-      const item = document.createElement('li');
-      const title = document.createElement('button');
-      title.type = 'button';
-      title.className = 'section-title';
-      title.textContent = `${section.name} · ${composerSection(section).bars} bars`;
-      title.setAttribute(
-        'aria-pressed',
-        String(sectionIndex === activeSection),
-      );
-      title.style.setProperty(
-        '--section-color',
-        `hsl(${(sectionIndex * 137 + 150) % 360} 70% 88%)`,
-      );
-      title.addEventListener('click', () => {
-        selectSection(sectionIndex);
-        sectionDialog.showModal();
-      });
-      title.draggable = true;
-      title.addEventListener('dragstart', (event) => {
-        drag =
-          position === undefined
-            ? { source: 'library', index: sectionIndex }
-            : { source: 'playlist', index: position };
-        event.dataTransfer?.setData('text/plain', section.name);
-      });
-      title.addEventListener('dragend', () => {
-        drag = undefined;
-        timeline.classList.remove('receiving');
-      });
-      const controls = document.createElement('span');
-      controls.className = 'section-repeat-control';
-      function action(
-        symbol: string,
-        label: string,
-        callback: () => void,
-        disabled = false,
-      ) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = symbol;
-        button.title = label + ' · ' + section.name;
-        button.setAttribute('aria-label', button.title);
-        button.disabled = disabled;
-        button.addEventListener('click', callback);
-        controls.append(button);
-      }
-      if (position === undefined) {
-        action('+', 'Append to playlist', () =>
-          place('library', sectionIndex, project.playlist.length),
-        );
-      } else {
-        const repeat = project.playlist[position].repeat;
-        const change = (delta: number) =>
-          setPlaylist(
-            project.playlist.map((entry, i) =>
-              i === position ? { ...entry, repeat: repeat + delta } : entry,
-            ),
-          );
-        action(
-          '←',
-          'Move earlier',
-          () => place('playlist', position, position - 1),
-          position === 0,
-        );
-        action('−', 'Decrease repeats', () => change(-1), repeat === 1);
-        controls.append('×' + repeat);
-        action('+', 'Increase repeats', () => change(1), repeat === 16);
-        action(
-          '→',
-          'Move later',
-          () => place('playlist', position, position + 1),
-          position === project.playlist.length - 1,
-        );
-        action('×', 'Remove from playlist', () =>
-          setPlaylist(project.playlist.filter((_, i) => i !== position)),
-        );
-      }
-      item.append(title);
-      if (position !== undefined) {
-        const select = document.createElement('select');
-        select.setAttribute(
-          'aria-label',
-          `Drums for ${section.name}, placement ${position + 1}`,
-        );
-        const id = project.playlist[position].drumPattern;
-        options(
-          select,
-          id === undefined ? 'default' : id === null ? 'off' : String(id),
-        );
-        select.onchange = () => assign(position, select.value);
-        item.append(select);
-      }
-      item.append(controls);
-      return item;
-    }
     project.sections.forEach((section, index) => {
       sectionSelect.add(new Option(section.name, String(index)));
-      palette.append(tile(index));
+      const item = document.createElement('li');
+      const title = document.createElement('button');
+      title.className = 'section-title';
+      title.textContent = `${section.name} · ${composerSection(section).bars} bars`;
+      title.setAttribute('aria-pressed', String(index === activeSection));
+      title.style.setProperty(
+        '--section-color',
+        `hsl(${(index * 137 + 150) % 360} 70% 88%)`,
+      );
+      title.onclick = () => editClip({ kind: 'section', section: index });
+      title.draggable = true;
+      title.ondragstart = (e) => {
+        drag = { source: 'library', index };
+        e.dataTransfer?.setData('text/plain', section.name);
+      };
+      title.ondragend = () => {
+        drag = undefined;
+      };
+      const add = document.createElement('button');
+      add.textContent = '+';
+      add.setAttribute('aria-label', 'Append ' + section.name);
+      add.onclick = () => append(index, project.playlist.length);
+      item.append(title, add);
+      palette.append(item);
     });
-    project.playlist.forEach((entry, index) =>
-      timeline.append(tile(entry.section, index)),
-    );
+    renderArranger(timeline, project, {
+      change: changeArrangement,
+      edit: editClip,
+      append,
+      drag: () => drag,
+      start: (value) => {
+        drag = value;
+      },
+      preview: playInstrument,
+    });
     sectionSelect.value = String(activeSection);
     get('#song-length').textContent = project.playlist.length
       ? `${arrangementDurationInBeats(projectArrangement(project)) / 4} bars total · ${project.bpm} BPM`
@@ -647,8 +592,10 @@ export function mountComposer(
       get<HTMLButtonElement>(selector).disabled =
         project.sections.length >= maxComposerSections;
     const remove = get<HTMLButtonElement>('#remove-section');
-    const used = project.playlist.some(
-      (entry) => entry.section === activeSection,
+    const used = project.playlist.some((entry) =>
+      entry.clips.some(
+        (c) => c && 'section' in c && c.section === activeSection,
+      ),
     );
     remove.disabled = project.sections.length === 1 || used;
     remove.title = used
@@ -678,11 +625,11 @@ export function mountComposer(
   ): void {
     const playlist =
       sections.length < project.sections.length
-        ? project.playlist.map((entry) => ({
-            ...entry,
-            section:
-              entry.section > activeSection ? entry.section - 1 : entry.section,
-          }))
+        ? mapClips((c) =>
+            'section' in c && c.section > activeSection
+              ? { ...c, section: c.section - 1 }
+              : c,
+          )
         : project.playlist;
     project = parseProject({ ...project, sections, playlist });
     activeSection = nextActive;
@@ -736,8 +683,19 @@ export function mountComposer(
       part().tracks.length >= maxComposerTracks;
     get<HTMLButtonElement>('#duplicate-track').disabled =
       part().tracks.length >= maxComposerTracks;
-    get<HTMLButtonElement>('#remove-track').disabled =
-      part().tracks.length === 1;
+    const used = project.playlist.some((e) =>
+      e.clips.some(
+        (c) =>
+          c?.kind === 'instrument' &&
+          c.section === activeSection &&
+          c.track === activeTrack,
+      ),
+    );
+    const remove = get<HTMLButtonElement>('#remove-track');
+    remove.disabled = used || part().tracks.length === 1;
+    remove.title = used
+      ? 'Clear this instrument from the arrangement first'
+      : 'Remove instrument';
     const isMelody = field('voicing').value === 'melody';
     field('spacing').disabled = isMelody || field('voicing').value === 'bass';
     field('octave').disabled = isMelody;
@@ -798,6 +756,16 @@ export function mountComposer(
   ): void {
     project = parseProject({
       ...project,
+      playlist:
+        tracks.length < part().tracks.length
+          ? mapClips((c) =>
+              c.kind === 'instrument' &&
+              c.section === activeSection &&
+              c.track > activeTrack
+                ? { ...c, track: c.track - 1 }
+                : c,
+            )
+          : project.playlist,
       sections: project.sections.map((section, index) =>
         index === activeSection ? { ...section, tracks } : section,
       ),
@@ -915,6 +883,26 @@ export function mountComposer(
       update();
     }
   });
+  function playInstrument(section: number, track: number) {
+    if (!valid || player.busy) return;
+    const arrangement = instrumentPreview(project, section, track);
+    void player.play(
+      sectionDialog.open ? 'composer-section' : 'instrument-preview',
+      {
+        title: project.sections[section].tracks[track].name,
+        description: 'Instrument preview',
+        async play(context) {
+          const { playArrangement } =
+            await import('../arrangements/strudel.js');
+          await playArrangement(arrangement, undefined, {
+            signal: context?.signal,
+          });
+        },
+      },
+    );
+  }
+  get('#preview-instrument').onclick = () =>
+    playInstrument(activeSection, activeTrack);
   function play(scope: 'song' | 'section'): void {
     if (!valid || (scope === 'song' && !project.playlist.length)) return;
     const snapshot = parseProject(
@@ -923,7 +911,8 @@ export function mountComposer(
         : {
             ...project,
             name: part().name,
-            playlist: [{ section: activeSection, repeat: 1 }],
+            lanes: defaultLanes(),
+            playlist: [sectionEntry(activeSection, 1)],
           },
     );
 
@@ -963,7 +952,7 @@ export function mountComposer(
                   previous = project;
                   matches = serializeProject(project) === original;
                 }
-                const position = cursor(readBeat(), activeTrack);
+                const position = cursor(readBeat(), activeTrack, activeSection);
                 const key =
                   position && valid && matches
                     ? [
@@ -983,11 +972,15 @@ export function mountComposer(
                 lastPosition = key;
                 clear();
                 if (position && key) {
-                  const section = snapshot.playlist[position.section].section;
-                  mark('#section-library .section-title', section);
+                  const column = snapshot.playlist[position.section];
+                  const sources = column.clips.flatMap((c) =>
+                    c && c.kind !== 'drums' ? [c.section] : [],
+                  );
+                  for (const section of sources)
+                    mark('#section-library .section-title', section);
                   if (scope === 'song')
-                    mark('#section-timeline .section-title', position.section);
-                  if (section === activeSection) {
+                    mark('#section-timeline .column-head', position.section);
+                  if (sources.includes(activeSection)) {
                     mark('#chord-timeline li', position.chord);
                     if (position.melody >= 0) {
                       mark('.melody-step', position.melody);
