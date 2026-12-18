@@ -74,8 +74,8 @@ share `node_modules`: dependencies can contain operating-system-specific binarie
 If you move an existing checkout between environments, run `npm ci` in the target
 environment to replace its dependencies using `package-lock.json`.
 
-The project instructions (`AGENTS.md`) and shared memory (`repl-ez-pz-vault/`)
-are tracked in Git and apply to both environments. Local Node installations,
+The tracked project instructions (`AGENTS.md`) apply to both environments.
+Project memory (`repl-ez-pz-vault/`) stays local to each checkout. Local Node installations,
 editor settings, and user-level agent configuration are environment-specific.
 
 Use the same validation scripts in either environment (use `npm.cmd` in
