@@ -495,3 +495,29 @@ body
     flex-basis: 100%;
   }
 }
+#section-dialog #insert-rest {
+  width: 96px;
+  padding: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--violet);
+  box-shadow: var(--key-shadow);
+  cursor: pointer;
+}
+#section-dialog .rest-label,
+#section-dialog .chord-timeline .rest:not([aria-current='time']) {
+  background: #e8e1ff;
+}
+.rest-label {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px;
+  border: 1px dashed var(--ink);
+}
+@media (max-width: 520px) {
+  #section-dialog .chord-heading h3 {
+    flex-basis: 100%;
+  }
+}

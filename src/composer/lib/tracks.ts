@@ -202,7 +202,7 @@ export function melodySegments(
 export function composerTrack(
   track: ComposerTrack,
   chords: readonly Chord[],
-  { lengths, total, rest }: ReturnType<typeof phraseTiming>,
+  { lengths, total, rest, chordIndices }: ReturnType<typeof phraseTiming>,
 ) {
   const pitches =
     track.voicing === 'melody'
@@ -236,11 +236,11 @@ export function composerTrack(
             ),
           ),
         )
-      : pitches.flatMap((pitches, chordIndex) =>
+      : chordIndices.flatMap((index, slot) =>
           track.rhythm.map((hit) =>
             timedStep(
-              polyphony(hit ? pitches : []),
-              beats(lengths[chordIndex] / track.rhythm.length),
+              polyphony(hit && index !== null ? pitches[index] : []),
+              beats(lengths[slot] / track.rhythm.length),
             ),
           ),
         );
@@ -279,7 +279,7 @@ ${rest > 0 ? `steps${index}.push(timedStep(polyphony([]), beats(${rest})));\n` :
         : `chords.map((chord) => voiceChord(chord, { octave: ${track.octave}, spacing: ${JSON.stringify(track.spacing)} }))`;
   return `const pitches${index} = ${voicing};
 const rhythm${index}: readonly boolean[] = ${JSON.stringify(track.rhythm)};
-const steps${index} = pitches${index}.flatMap((pitches, chordIndex) => rhythm${index}.map((hit) => timedStep(polyphony(hit ? pitches : []), beats(chordBeats[chordIndex] / rhythm${index}.length))));
+const steps${index} = chordIndices.flatMap((chordIndex, slot) => rhythm${index}.map((hit) => timedStep(polyphony(hit && chordIndex !== null ? pitches${index}[chordIndex] : []), beats(chordBeats[slot] / rhythm${index}.length))));
 ${rest > 0 ? `steps${index}.push(timedStep(polyphony([]), beats(${rest})));\n` : ''}const track${index} = ${track.instrument}({ name: ${JSON.stringify(track.name)}, gain: ${track.gain}, muted: ${track.muted}, steps: steps${index} });
 `;
 }

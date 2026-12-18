@@ -84,7 +84,7 @@ export function mountComposer(
         <fieldset class="track-settings"><legend>Section settings</legend><label>Edit section<select id="active-section"></select></label><div class="track-actions"><button id="add-section" type="button">+ Add</button><button id="duplicate-section" type="button">Duplicate</button><button id="remove-section" type="button">Remove</button></div><label>Section name<input name="sectionName" maxlength="80" /></label><label>Default repeats for new placements<input name="repeat" type="number" min="1" max="16" step="1" /></label></fieldset>
         <div class="section-key">      <div class="field-pair"><label>Key<select name="tonic"></select></label><label>Scale<select name="mode"></select></label></div>
       <label>Beats per chord<input name="beatsPerChord" type="number" min="0.25" max="16" step="any" /></label></div>
-              <div class="chord-heading"><h3>Chords</h3><label class="duration-toggle"><input id="individual-lengths" type="checkbox" />Individual note lengths</label><button type="button" id="degree-view" aria-pressed="false">Roman numerals</button><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
+              <div class="chord-heading"><h3>Chords</h3><label class="duration-toggle"><input id="individual-lengths" type="checkbox" />Individual note lengths</label><button type="button" id="degree-view" aria-pressed="false">Roman numerals</button><select id="insert-rest" aria-label="Insert rest"></select><button id="add-chord" type="button">+ Add chord</button></div><div id="chord-inputs"></div>
       <p class="field-help">Choose a root, accidental and chord type. Changing the key transposes the progression.</p>
         <div class="timeline-heading"><div><p class="eyebrow">CHORD PROGRESSION</p><h3 id="phrase-title"></h3></div><span id="phrase-length" class="badge"></span></div><ol id="chord-timeline" class="chord-timeline"></ol>
               <details class="editor-group"><summary>Instruments <span>Sound and rhythm</span></summary><fieldset class="track-settings"><legend>One part of this section</legend><button type="button" id="preview-instrument">▶ Play instrument</button><label>Edit instrument<select id="active-track"></select></label><div class="track-actions"><button id="add-track" type="button">+ Add bass</button><button id="add-melody-track" type="button">+ Add melody</button><button id="duplicate-track" type="button">Duplicate</button><button id="remove-track" type="button">Remove</button></div>
@@ -264,7 +264,15 @@ export function mountComposer(
     );
   }
   let roman = false;
-  let degrees: Degree[] = [];
+  const insertRest = get<HTMLSelectElement>('#insert-rest');
+  let degrees: (Degree | null)[] = [];
+  insertRest.addEventListener('input', () => {
+    if (!insertRest.value || degrees.length >= 16) return;
+    const index = Number(insertRest.value);
+    degrees.splice(index, 0, null);
+    lengths?.splice(index, 0, part().beatsPerChord);
+    renderChords(degrees);
+  });
   let lengths: number[] | undefined;
   const individual = get<HTMLInputElement>('#individual-lengths');
   const sharedLength = get<HTMLInputElement>('[name="beatsPerChord"]');
@@ -282,8 +290,18 @@ export function mountComposer(
     degreeView.setAttribute('aria-pressed', String(roman));
     renderChords(degrees);
   });
-  function renderChords(values: readonly Degree[]): void {
+  function renderChords(values: readonly (Degree | null)[]): void {
     degrees = [...values];
+    const prompt = new Option('+ Rest', '');
+    prompt.disabled = true;
+    insertRest.replaceChildren(prompt, new Option('At start', '0'));
+    degrees.forEach((degree, i) =>
+      insertRest.add(
+        new Option(`After ${i + 1} · ${degree ?? 'Rest'}`, String(i + 1)),
+      ),
+    );
+    insertRest.value = '';
+    insertRest.disabled = degrees.length >= 16;
     sharedLength.disabled = individual.checked;
     chords.classList.toggle('individual-lengths', individual.checked);
     const picker = chordPicker(part().tonic, part().mode);
@@ -302,7 +320,10 @@ export function mountComposer(
         change: (value: T) => void,
       ) {
         const select = document.createElement('select');
-        select.setAttribute('aria-label', `Chord ${index + 1} ${name}`);
+        select.setAttribute(
+          'aria-label',
+          `${degree === null ? 'Rest' : 'Chord'} ${index + 1} ${name}`,
+        );
         for (const value of options)
           select.add(new Option(label(value), value));
         if (name === 'degree') select.className = 'chord-degree';
@@ -318,7 +339,12 @@ export function mountComposer(
         select.addEventListener('input', () => change(select.value as T));
         row.append(select);
       }
-      if (roman) {
+      if (degree === null) {
+        const label = document.createElement('span');
+        label.className = 'rest-label';
+        label.textContent = 'Rest';
+        row.append(label);
+      } else if (roman) {
         control(
           'degree',
           degree,
@@ -373,7 +399,10 @@ export function mountComposer(
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = '×';
-      remove.setAttribute('aria-label', `Remove chord ${index + 1}`);
+      remove.setAttribute(
+        'aria-label',
+        `Remove ${degree === null ? 'rest' : 'chord'} ${index + 1}`,
+      );
       remove.disabled = degrees.length === 1;
       remove.addEventListener('click', () => {
         const values = [...degrees];
@@ -465,26 +494,30 @@ export function mountComposer(
       .map((units) => `minmax(calc(var(--tile-width) * ${units}), ${units}fr)`)
       .join(' ');
     const picker = chordPicker(part().tonic, part().mode);
-    createProgression(part().tonic, part().degrees, {
-      mode: part().mode,
-    }).forEach((chord, index) => {
+    part().degrees.forEach((value, index) => {
       const item = document.createElement('li');
       const degree = document.createElement('strong');
-      const { letter, accidental, quality } = picker.choice(
-        part().degrees[index],
-      );
-      degree.textContent =
-        letter +
-        (accidental ? accidentals[accidental] : '') +
-        qualities[quality][1];
       const pitches = document.createElement('span');
-      pitches.textContent = chordNoteNames(letter, chord.notes).join(' · ');
+      if (value === null) {
+        item.className = 'rest';
+        degree.textContent = 'Rest';
+      } else {
+        const [chord] = createProgression(part().tonic, [value], {
+          mode: part().mode,
+        });
+        const { letter, accidental, quality } = picker.choice(value);
+        degree.textContent =
+          letter +
+          (accidental ? accidentals[accidental] : '') +
+          qualities[quality][1];
+        pitches.textContent = chordNoteNames(letter, chord.notes).join(' · ');
+      }
       const duration = document.createElement('small');
       const beats = timing.lengths[index];
       const label = individual.checked
         ? noteLengthLabel(beats)
         : `${beats} ${beats === 1 ? 'beat' : 'beats'}`;
-      duration.textContent = `${part().degrees[index]} · ${label}`;
+      duration.textContent = value === null ? label : `${value} · ${label}`;
       item.append(degree, pitches, duration);
       timeline.append(item);
     });

@@ -27,7 +27,12 @@ export function phraseTiming(section: ComposerSection) {
     : section.degrees.map(() => section.beatsPerChord);
   const total = lengths.reduce((sum, value) => sum + value, 0);
   const bars = Math.ceil(total / 4);
-  return { lengths, total, bars, rest: bars * 4 - total };
+  // Voice leading only sees sounding chords. Map each timed slot back to its voicing.
+  let index = 0;
+  const chordIndices = section.degrees.map((degree) =>
+    degree === null ? null : index++,
+  );
+  return { lengths, total, bars, rest: bars * 4 - total, chordIndices };
 }
 
 /** One unit fits a readable chord label. Tiny padding rests never enlarge the whole phrase. */

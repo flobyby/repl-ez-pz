@@ -216,3 +216,11 @@ export const exampleChordLengths = parseProject({
     chordTiming: { enabled: true, beats: [2, 1, 0.5, 0.5] },
   })),
 });
+
+/** One quarter-note break in the chord and bass parts. */
+export const exampleChordRest = parseProject({
+  ...exampleChordLengths,
+  sections: [
+    { ...exampleChordLengths.sections[0], degrees: ['I', null, 'vi', 'IV'] },
+  ],
+});

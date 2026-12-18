@@ -65,6 +65,11 @@ The section grows with the sum of the durations. A rest completes the last
 bar when needed. Uncheck the box to use **Beats per chord** again. Your
 individual lengths stay saved. See `exampleChordLengths` in `src/composer/example.ts`.
 
+Use **+ Rest** to insert silence at the start or after any chord or rest.
+The slot counts toward the 16-step limit and uses the same duration controls
+as a chord. Chords and bass pause while independent melodies and drums continue.
+Remove it with **×**. See `exampleChordRest` in `src/composer/example.ts`.
+
 Create a section, then open its **Instruments** panel to add bass or melody.
 Use **Play instrument** to hear the selected part alone, including unsaved edits.
 You can also press **Listen** in the instrument library. Replay after editing.

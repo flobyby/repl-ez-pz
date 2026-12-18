@@ -40,7 +40,7 @@ export interface ComposerSection {
   readonly tracks: readonly ComposerTrack[];
   readonly tonic: NoteInput;
   readonly mode: ProgressionMode;
-  readonly degrees: readonly Degree[];
+  readonly degrees: readonly (Degree | null)[];
   readonly beatsPerChord: number;
   readonly chordTiming?: ChordTiming;
 }
@@ -212,7 +212,7 @@ export function parseComposerSection(value: unknown): ComposerSection {
     data.degrees.length < 1 ||
     data.degrees.length > 16
   )
-    throw new RangeError('Use 1–16 chord degrees per section.');
+    throw new RangeError('Use 1–16 chords or rests per section.');
   const repeat = number(data.repeat, 1, 16, 'Section repeats');
   if (!Number.isInteger(repeat))
     throw new RangeError('Section repeats must be an integer.');
@@ -223,7 +223,7 @@ export function parseComposerSection(value: unknown): ComposerSection {
     tonic: choice(data.tonic, projectTonics, 'tonic'),
     mode: choice(data.mode, projectModes, 'scale'),
     degrees: data.degrees.map((degree) =>
-      choice(degree, projectDegrees, 'chord degree'),
+      degree === null ? null : choice(degree, projectDegrees, 'chord degree'),
     ),
     ...(data.chordTiming === undefined
       ? {}
@@ -386,9 +386,13 @@ export function parseProject(value: unknown): ComposerProject {
   };
 }
 export function composerSection(section: ComposerSection) {
-  const chords = createProgression(section.tonic, section.degrees, {
-    mode: section.mode,
-  });
+  const chords = createProgression(
+    section.tonic,
+    section.degrees.filter((d) => d !== null),
+    {
+      mode: section.mode,
+    },
+  );
   const timing = phraseTiming(section);
   return createSection({
     name: section.name,
@@ -439,10 +443,11 @@ export function projectCode(input: ComposerProject): string {
   const trackCode = (drums: ComposerDrums) =>
     `createDrumTrack({ name: 'Drums', bars: 1, subdivisions: 8, kit: ${JSON.stringify(drums.kit)}, gain: ${drums.gain}, hits: ${JSON.stringify(drums.hits)} })`;
   const definitions = project.sections.map((section, index) => {
-    const { lengths, total, bars, rest } = phraseTiming(section);
+    const { lengths, total, bars, rest, chordIndices } = phraseTiming(section);
     return `const section${index} = (() => {
-const chords = createProgression(${JSON.stringify(section.tonic)}, ${JSON.stringify(section.degrees)}, { mode: ${JSON.stringify(section.mode)} });
+const chords = createProgression(${JSON.stringify(section.tonic)}, ${JSON.stringify(section.degrees.filter((d) => d !== null))}, { mode: ${JSON.stringify(section.mode)} });
 const chordBeats = ${JSON.stringify(lengths)};
+const chordIndices: readonly (number | null)[] = ${JSON.stringify(chordIndices)};
 ${section.tracks.map((track, trackIndex) => composerTrackCode(track, trackIndex, total, rest)).join('\n')}
 return createSection({
   name: ${JSON.stringify(section.name)},

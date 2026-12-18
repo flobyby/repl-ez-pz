@@ -85,3 +85,42 @@ it('sizes chord tiles by duration and keeps padding rests readable', () => {
     3, 2, 1, 1.5, 1,
   ]);
 });
+
+it('rests chord and bass parts while melody and drums continue', () => {
+  const project = parseProject({
+    ...song,
+    sections: [{ ...section, degrees: ['I', null, 'vi', 'IV'] }],
+  });
+  const saved = readProject(serializeProject(project));
+  const part = projectArrangement(saved).entries[0].section;
+  const [keys, bass, melody] = part.tracks;
+  expect(keys.steps.map((step) => step.duration?.value)).toEqual([
+    2, 1, 0.5, 0.5,
+  ]);
+  expect(keys.steps[1].pitches).toEqual([]);
+  expect(keys.steps[2].pitches.length).toBeGreaterThan(0);
+  expect(bass.steps.slice(4, 8).every((step) => !step.pitches.length)).toBe(
+    true,
+  );
+  expect(bass.steps[9].pitches[0].note).toBe('A');
+  expect(melody.steps[2].pitches.length).toBe(1);
+  expect(part.drums).toHaveLength(1);
+  expect(createPlaybackCursor(saved)(2.5, 0)?.chord).toBe(1);
+  expect(replCode(saved)).toContain('[1, note("~")]');
+});
+it('supports leading, trailing and consecutive rests in shared timing', () => {
+  for (const degrees of [
+    [null, 'I', null, null],
+    [null, null, null, null],
+  ]) {
+    const project = parseProject({
+      ...exampleMelodyProject,
+      sections: [{ ...exampleMelodyProject.sections[0], degrees }],
+    });
+    const steps =
+      projectArrangement(project).entries[0].section.tracks[0].steps;
+    expect(steps.map((s) => s.pitches.length === 0)).toEqual(
+      degrees.map((d) => d === null),
+    );
+  }
+});
